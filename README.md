@@ -70,7 +70,13 @@ The bare domain [tenali.fun](https://tenali.fun) is served from the `tenali-root
 | [Features](docs/features.md) | Learning design, game modes, all puzzle types |
 | [Add a puzzle](docs/add-a-puzzle.md) | The five steps, file by file |
 | [Architecture](docs/architecture.md) | How it fits together and where it runs |
+| [Repository Map](docs/map.md) | Single navigation index & source-of-truth boundaries |
 | [Contributing](CONTRIBUTING.md) | Branches, tests, review rules |
+| [Agent Governance](AGENTS.md) | Canonical rules for AI coding agents & contributors |
+| [Orientation Guide](docs/contributing/orientation.md) | First-time contributor & intern walkthrough |
+| [RFC Workflow](docs/contributing/rfc-process.md) | Two-stage proposal process for major features |
+| [SRS](SRS.md) | Main software requirements specification |
+| [Central Archive](archive/README.md) | Relocated legacy prototypes, scripts, and snapshots |
 
 ## The people building it
 
