@@ -25,3 +25,12 @@ __pycache__/
 
 # Local npm backup files
 client/*.backup
+
+# Operating system metadata
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
