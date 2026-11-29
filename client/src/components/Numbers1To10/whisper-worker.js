@@ -25,7 +25,7 @@ if (env.backends?.onnx?.wasm) {
   env.backends.onnx.wasm.proxy = false;
 }
 
-const PRIMARY_MODEL = 'gradient-queen/whisper-tiny-indian-digits-final';
+const PRIMARY_MODEL = 'onnx-community/whisper-tiny';
 const FALLBACK_MODEL = 'onnx-community/whisper-tiny';
 const TASK = 'automatic-speech-recognition';
 

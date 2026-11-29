@@ -83,7 +83,8 @@ function getOrCreateSharedWorker() {
  */
 export function useWhisperVoice({
   onNumberDetected,
-  onTextHeard
+  onTextHeard,
+  continuous = false
 } = {}) {
   const [modelStatus, setModelStatus] = useState(sharedModelStatus);
   const [loadingProgress, setLoadingProgress] = useState(sharedLoadingProgress);
@@ -101,6 +102,7 @@ export function useWhisperVoice({
   const liveDigitRef = useRef(null);
   const onNumberDetectedRef = useRef(onNumberDetected);
   const onTextHeardRef = useRef(onTextHeard);
+  const continuousRef = useRef(continuous);
   const isRecordingRef = useRef(false);
   const autoStopTimerRef = useRef(null);
   const nativeStopTimerRef = useRef(null);
@@ -111,6 +113,10 @@ export function useWhisperVoice({
   const lastToggleTimeRef = useRef(0);
   const lastWorkerErrorRef = useRef(null);
   const numberEmittedForCurrentRecordingRef = useRef(false);
+
+  useEffect(() => {
+    continuousRef.current = continuous;
+  }, [continuous]);
 
   useEffect(() => {
     onNumberDetectedRef.current = onNumberDetected;
@@ -205,7 +211,8 @@ export function useWhisperVoice({
         speechDetectedInSessionRef.current &&
         isRecordingRef.current &&
         !silenceTimerRef.current &&
-        !numberEmittedForCurrentRecordingRef.current
+        !numberEmittedForCurrentRecordingRef.current &&
+        !continuousRef.current
       ) {
         // User spoke and has now been quiet for >650ms: trigger quick auto-stop for instant processing
         silenceTimerRef.current = setTimeout(() => {
@@ -498,13 +505,23 @@ export function useWhisperVoice({
                     onNumberDetectedRef.current(matchedNum, matchedText);
                   }
 
-                  // Automatically close recording after 700ms (tracked in ref to avoid cutting off next step)
-                  if (nativeStopTimerRef.current) clearTimeout(nativeStopTimerRef.current);
-                  nativeStopTimerRef.current = setTimeout(() => {
-                    if (isRecordingRef.current && stopRecordingRef.current) {
-                      stopRecordingRef.current();
-                    }
-                  }, 700);
+                  if (continuousRef.current) {
+                    // Continuous mode: reset latch after 500ms so next spoken number can trigger cleanly
+                    if (nativeStopTimerRef.current) clearTimeout(nativeStopTimerRef.current);
+                    nativeStopTimerRef.current = setTimeout(() => {
+                      numberEmittedForCurrentRecordingRef.current = false;
+                      liveSpeechRef.current = '';
+                      liveDigitRef.current = null;
+                    }, 500);
+                  } else {
+                    // Automatically close recording after 700ms (tracked in ref to avoid cutting off next step)
+                    if (nativeStopTimerRef.current) clearTimeout(nativeStopTimerRef.current);
+                    nativeStopTimerRef.current = setTimeout(() => {
+                      if (isRecordingRef.current && stopRecordingRef.current) {
+                        stopRecordingRef.current();
+                      }
+                    }, 700);
+                  }
                 }
               }
             }

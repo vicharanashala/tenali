@@ -31,14 +31,17 @@ export function PushToTalkButton({
     toggleRecording
   } = whisperState;
 
+  const hasNativeSpeech = typeof window !== 'undefined' && ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window);
+  const isBlockedLoading = modelStatus === 'loading' && !hasNativeSpeech;
+
   const handleClick = (e) => {
     e.preventDefault();
     toggleRecording();
   };
 
   const getButtonClass = () => {
-    if (modelStatus === 'loading') return 'whisper-ptt-btn loading';
-    if (modelStatus === 'error') return 'whisper-ptt-btn error';
+    if (isBlockedLoading) return 'whisper-ptt-btn loading';
+    if (modelStatus === 'error' && !hasNativeSpeech) return 'whisper-ptt-btn error';
     if (isRecording) return 'whisper-ptt-btn recording';
     if (isTranscribing) return 'whisper-ptt-btn transcribing';
     return 'whisper-ptt-btn muted';
@@ -56,16 +59,16 @@ export function PushToTalkButton({
         type: 'button',
         className: getButtonClass(),
         onClick: handleClick,
-        disabled: modelStatus === 'loading' || isTranscribing,
+        disabled: isBlockedLoading || isTranscribing,
         title: isRecording
           ? 'Mic is LISTENING! Speak clearly or click to stop.'
           : 'Click to speak number name'
       },
-      modelStatus === 'loading' && [
+      isBlockedLoading && [
         React.createElement('span', { key: 'spin', className: 'ptt-spinner' }),
-        React.createElement('span', { key: 'txt' }, `Loading Whisper AI (${loadingProgress}%)...`)
+        React.createElement('span', { key: 'txt' }, `Loading Voice AI (${loadingProgress}%)...`)
       ],
-      modelStatus !== 'loading' && isRecording && [
+      !isBlockedLoading && isRecording && [
         React.createElement('span', {
           key: 'dot',
           className: 'mic-active-dot',
@@ -94,11 +97,11 @@ export function PushToTalkButton({
           listeningPrompt || (isHearingSound ? '🎙️ Hearing voice... Keep talking!' : '🔴 Listening... Say a number from 1 to 10!')
         )
       ],
-      modelStatus !== 'loading' && isTranscribing && [
+      !isBlockedLoading && isTranscribing && [
         React.createElement('span', { key: 'spin', className: 'ptt-spinner' }),
         React.createElement('span', { key: 'txt' }, 'Processing speech...')
       ],
-      modelStatus !== 'loading' && !isRecording && !isTranscribing && [
+      !isBlockedLoading && !isRecording && !isTranscribing && [
         React.createElement('span', { key: 'icon', style: { fontSize: '1.15rem' } }, '🎙️'),
         React.createElement('span', { key: 'lbl' }, label)
       ]

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import confetti from 'canvas-confetti';
 import SpaceMazeAdventure from './SpaceMazeAdventure.jsx';
 import NumberTracingApp from './NumberTracingApp.jsx';
+import CarrotMarketApp from './CarrotMarketApp.jsx';
 import { useWhisperVoice, PushToTalkButton } from './index.js';
 import './Numbers1To10App.css';
 import './PushToTalkButton.css';
@@ -721,6 +722,13 @@ export default function Numbers1To10App({
         >
           <span>🚀</span> <span>Space Maze</span>
         </button>
+        <button
+          type="button"
+          className={`numbers-tab-btn ${activeTab === 'market' ? 'active' : ''}`}
+          onClick={() => { sfxClick(); setActiveTab('market'); }}
+        >
+          <span>🥕</span> <span>Carrot Market</span>
+        </button>
       </nav>
 
       {/* Universal Test Mic & Voice Model Readiness Bar (Visible across all tabs) */}
@@ -733,8 +741,8 @@ export default function Numbers1To10App({
           />
           <div className="voice-model-badge">
             {hopscotchVoice.modelStatus === 'loading' ? (
-              <span className="badge-loading">
-                ⏳ Loading Whisper AI ({hopscotchVoice.loadingProgress}%)...
+              <span className="badge-loading" title="Browser voice recognition is active immediately. Whisper neural model is caching in background.">
+                ⏳ Whisper AI ({hopscotchVoice.loadingProgress}%) • Mic Ready
               </span>
             ) : (
               <span className="badge-ready">
@@ -1079,6 +1087,16 @@ export default function Numbers1To10App({
           onAwardStars={awardStars}
           onTopicComplete={markTopicCompleted}
           sfxTone={sfxTone}
+        />
+      )}
+
+      {/* ============================================================ */}
+      {/* TAB 4: CARROT MARKET ADVENTURE GAME                          */}
+      {/* ============================================================ */}
+      {activeTab === 'market' && (
+        <CarrotMarketApp
+          markTopicCompleted={markTopicCompleted}
+          onNavigateTrace={() => { sfxClick(); setActiveTab('trace'); }}
         />
       )}
       </NumbersErrorBoundary>
