@@ -7,7 +7,7 @@
  *
  * Exclusively tuned for Indian digits and numbers 1 to 10.
  * Runs 100% in-browser via WebAssembly (zero server required).
- * Primary: Local Olive-quantized INT8 fine-tuned Indian digits Whisper model.
+ * Primary: Fine-tuned Indian digits Whisper Tiny ONNX model (gradient-queen/whisper-tiny-indian-digits-final).
  * Fallback: onnx-community/whisper-tiny.
  */
 
@@ -25,7 +25,7 @@ if (env.backends?.onnx?.wasm) {
   env.backends.onnx.wasm.proxy = false;
 }
 
-const PRIMARY_MODEL = 'onnx-community/whisper-tiny';
+const PRIMARY_MODEL = 'gradient-queen/whisper-tiny-indian-digits-final';
 const FALLBACK_MODEL = 'onnx-community/whisper-tiny';
 const TASK = 'automatic-speech-recognition';
 
