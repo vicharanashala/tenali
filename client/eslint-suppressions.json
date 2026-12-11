@@ -1,7 +1,7 @@
 {
   "src/App.jsx": {
     "no-empty": {
-      "count": 144
+      "count": 143
     },
     "no-restricted-syntax": {
       "count": 1
