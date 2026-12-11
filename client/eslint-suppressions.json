@@ -1,7 +1,7 @@
 {
   "src/App.jsx": {
     "no-empty": {
-      "count": 144
+      "count": 143
     },
     "no-restricted-syntax": {
       "count": 1
@@ -10,7 +10,7 @@
       "count": 5
     },
     "no-unused-vars": {
-      "count": 205
+      "count": 204
     },
     "no-useless-escape": {
       "count": 4
@@ -25,7 +25,7 @@
       "count": 62
     },
     "react-hooks/refs": {
-      "count": 78
+      "count": 77
     },
     "react-hooks/rules-of-hooks": {
       "count": 6
@@ -164,11 +164,6 @@
     }
   },
   "src/components/learning/GSTLearnPage.jsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
-  "src/detective-app.jsx": {
     "react-hooks/set-state-in-effect": {
       "count": 1
     }
