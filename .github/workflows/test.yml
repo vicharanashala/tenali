@@ -24,8 +24,11 @@ jobs:
           node-version-file: '.nvmrc'
       - run: node server/lib/bkt.test.js
 
-    # Lint the client. ESLint suppressions baseline existing issues so new
-    # unsuppressed lint errors fail CI.
+  # Lint the client. BLOCKING (#338): ESLint suppressions baseline existing
+  # issues so new unsuppressed lint errors fail CI. ESLint also fails while
+  # client/eslint-suppressions.json lists errors that no longer exist, so a
+  # PR that fixes a baselined error must run `npx eslint . --prune-suppressions`
+  # in client/ and commit the updated file; otherwise main goes red.
   client-lint:
     name: Client lint
     runs-on: ubuntu-latest
@@ -102,7 +105,7 @@ jobs:
   # limiter keys on). The lockfile is what `npm ci` installs on every
   # deploy, so the lockfile is what has to be audited.
   #
-  # NON-BLOCKING today, exactly like client-lint: the client tree still
+  # NON-BLOCKING today, unlike client-lint: the client tree still
   # carries one high advisory that can only be cleared by replacing
   # face-api.js (tracked in #468), and a permanently red check trains
   # everyone to ignore CI. Flip it to blocking when both trees are clean.
