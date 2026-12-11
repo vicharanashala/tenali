@@ -142,7 +142,7 @@ According to the project README, Tenali provides:
 
 - 93 distinct puzzle API route pairs.
 
-- 69 topic areas in the prerequisite graph.
+- 69 topic nodes in the prerequisite graph.
 
 - 101 entries in the home-screen tile registry.
 
@@ -154,7 +154,7 @@ According to the project README, Tenali provides:
 
 - Real-time multiplayer battles.
 
-- Programming playground supporting multiple languages.
+- A programming playground supporting multiple programming languages.
 
 - Guest and authenticated learning.
 
@@ -229,7 +229,7 @@ The following observations are based on the reviewed repository state and practi
 
 A substantial number of application components and shared functions remain inside `App.jsx`.
 
-The reviewed file returned 65,783 lines using PowerShell's line measurement. Actual source line numbers extend further because of differences in line-counting methods.
+The reviewed version of App.jsx contains tens of thousands of lines of source code, with several independent mathematical application components and shared functions remaining within the same file.
 
 Although several components have already been extracted, many independent mathematical applications still share the same source file.
 
@@ -333,7 +333,7 @@ Pruning the obsolete suppressions resolved the lint failure.
 
 **What:**
 
-Dependency audit checks associated with PR #500 reported three client-side vulnerabilities and six server-side vulnerabilities.
+Dependency audit checks associated with PR #500 reported three vulnerabilities in the frontend dependency tree and six vulnerabilities in the backend dependency tree.
 
 The pull request did not modify the dependency manifests or lockfiles relative to the reviewed upstream baseline.
 
@@ -505,7 +505,7 @@ Following the maintainer's instructions, the branch was rebased onto upstream `m
 
 The frontend production build passed. After obsolete suppressions were pruned, ESLint completed with exit code zero, zero errors and 123 warnings.
 
-The API contract, BKT unit tests, client tests and client lint CI checks passed. The client and server dependency audit checks remained unsuccessful.
+The API contract, BKT unit tests, client tests and client lint CI checks passed. The client and server dependency audit checks failed due to reported dependency vulnerabilities.
 
 No unrelated dependency upgrades were introduced.
 
@@ -513,11 +513,11 @@ No unrelated dependency upgrades were introduced.
 
 My immediate plan is to continue the remaining component extraction work associated with issue #239 according to the maintainer-approved merge sequence.
 
-I will update each pull request when authorized, resolve conflicts carefully and verify that existing functionality remains unchanged.
+I will update each pull request when instructed by the maintainers, resolve merge conflicts carefully and perform regression testing to verify that existing functionality is preserved.
 
 The guest XP issue and other improvement ideas identified in this document can be considered for separate contributions after discussion with the maintainers.
 
-My goal is to contribute towards a more modular, maintainable and reliable frontend while preserving Tenali's existing educational functionality.
+My goal is to contribute to a more modular, maintainable and reliable frontend while preserving Tenali's existing educational functionality.
 
 ---
 
