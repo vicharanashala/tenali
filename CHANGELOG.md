@@ -19,9 +19,21 @@
 ---
 
 <!-- live-changelog:start -->
-### 📊 Total: 1216 commits · 99 active days · 63 unique authors
+### 📊 Total: 1219 commits · 100 active days · 64 unique authors
 
 > **📖 How to read this:** Each entry shows a clickable SHA, the author, and a one-line subject. Sub-bullets show the **exact files touched** with per-file `+additions −deletions`, the **total line stats**, and (when present) the **commit body** explaining what & why.
+
+#### 📅 2026-12-11  <sub>(3 commits)</sub>
+
+- ♻️ [`bc385e00`](https://github.com/vicharanashala/tenali/commit/bc385e0022ec0be11908678434ed393ad88c7f2b) — **laxman-y** — extract IntervalSchedulingApp into apps/ (#499)
+    - 📁 **2 files:** `client/src/App.jsx` `+1 −424`, `client/src/apps/IntervalSchedulingApp.jsx` `+427 −0`
+    - 📊 **`+428 −424`** · 2 files
+- ♻️ [`c73e2c27`](https://github.com/vicharanashala/tenali/commit/c73e2c275c8c87bd3f615c095349b57b4287159c) — **laxman-y** — Extract CustomApp into a separate component (#490)
+    - 📁 **3 files:** `client/eslint-suppressions.json` `+23 −6`, `client/src/App.jsx` `+11 −1079`, `client/src/apps/CustomApp.jsx` `+1075 −0`
+    - 📊 **`+1109 −1085`** · 3 files
+- ♻️ [`d1762b88`](https://github.com/vicharanashala/tenali/commit/d1762b885c487099995961f7b2b3d0418aa12848) — **laxman-y** — extract TatsavitApp into apps/ (#487)
+    - 📁 **2 files:** `client/src/App.jsx` `+3 −614`, `client/src/apps/TatsavitApp.jsx` `+624 −0`
+    - 📊 **`+627 −614`** · 2 files
 
 #### 📅 2026-11-17  <sub>(4 commits)</sub>
 
