@@ -82,6 +82,18 @@ The module therefore appears to be an unconnected earlier diagnostic prototype r
 
 It is not suitable as the foundation for Fraction Fusser because its current rule interface does not receive the question operands required to identify the specific numerator-plus-denominator misconception.
 
+### Investigation of Bracketeer Fallback Behaviour
+
+During the investigation of the existing Misconception Monsters system, it was found that when a Monster ID does not have its own data, five components fall back to using Bracketeer's data:
+
+- `client/src/monsters/CureFlow.jsx` (line 89)
+- `client/src/monsters/GuidedSolver.jsx` (line 378)
+- `client/src/monsters/MonsterAvatar.jsx` (line 263)
+- `client/src/monsters/MonsterCard.jsx` (line 148)
+- `client/src/monsters/MonsterDetail.jsx` (line 617)
+
+This behaviour was identified during the repository investigation, but it has not yet been confirmed whether it is intentional or an oversight. The `monsters/CHANGELOG.md` (line 210) mentions that helpers return safe defaults for unknown IDs and never throw, which may indicate that this fallback behaviour serves as a safety mechanism. However, its intention has not been confirmed. Therefore, Fraction Fusser will need its own Monster-specific entries in each of these five components; otherwise, it may display Bracketeer's data instead of its own content.
+
 ## 5. Proposed Fraction Fusser Architecture
 
 ### 5.1 Recommended Approach: Extend the Existing Monster Classifier
