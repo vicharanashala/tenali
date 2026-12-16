@@ -11,7 +11,7 @@
   <a href="https://github.com/vicharanashala/tenali/stargazers"><img src="https://img.shields.io/github/stars/vicharanashala/tenali?style=for-the-badge&logo=github&color=FFD93D" alt="Stars"/></a>
   <a href="https://github.com/vicharanashala/tenali/network/members"><img src="https://img.shields.io/github/forks/vicharanashala/tenali?style=for-the-badge&logo=github&color=6BCB77" alt="Forks"/></a>
   <a href="https://github.com/vicharanashala/tenali/issues"><img src="https://img.shields.io/github/issues/vicharanashala/tenali?style=for-the-badge&logo=github&color=FF6B6B" alt="Issues"/></a>
-  <a href="CONTRIBUTORS.md"><img src="https://img.shields.io/badge/Contributors-20-4D96FF?style=for-the-badge&logo=github" alt="Contributors"/></a>
+  <a href="CONTRIBUTORS.md"><img src="https://img.shields.io/github/contributors/vicharanashala/tenali?style=for-the-badge&logo=github&color=4D96FF" alt="Contributors"/></a>
 </p>
 
 <p>
@@ -26,11 +26,108 @@
 
 ---
 
-### ✨ **69 math topics · Algorithmically generated · Adaptive difficulty · Live multiplayer · Step-by-step solutions**
+### ✨ **93 puzzle types (API routes) across 69 topic areas (graph nodes) · Algorithmically generated · Adaptive difficulty · Live multiplayer · Step-by-step solutions**
 
 </div>
 
 ---
+
+## 🧭 Orientation: What is Tenali, Who is it For, and How to Contribute
+
+### 🌟 What is Tenali?
+
+**Tenali** (named after the legendary scholar **Tenali Raman**, known for his sharp logic and wit) is an **open-source adaptive math learning platform** featuring algorithmically-generated practice puzzles, interactive concept labs, real-time 1-vs-1 multiplayer duels, and step-by-step explanations for every problem.
+
+Most maths questions are generated dynamically on the fly while some modules also use saved question banks (such as general knowledge in `chitragupta/questions/`, vocabulary in `vocab/questions/`, and riddles in `server/riddles/riddles.json`) — so practice is infinite and never repeats. Difficulty adapts in real time to each learner's performance across **93 distinct puzzle endpoints** spanning **69 topic areas**.
+
+### 🎯 Who is Tenali For?
+
+- 🎓 **K-12 Students & Learners**: Master mathematical concepts through interactive visual labs, adaptive practice, gamified rewards (badges, streaks, XP), and real-time multiplayer battles.
+- 🏫 **Educators & Schools**: Access a structured curriculum from basic arithmetic through linear algebra and calculus, with automated difficulty scaling and step-by-step explanations.
+- 💻 **Student Developers & Open-Source Contributors**: Gain real-world experience contributing to a full-stack production ed-tech codebase (React 19, Vite 8, Node.js 20+, Express 5, Socket.IO, MongoDB).
+
+### 🌿 Branch & Deployment Model (`main` vs `tenali-root`)
+
+Understanding how branches map to live production environments is crucial before contributing:
+
+```text
+  Contributor PRs ──▶ main branch ──▶ Live at https://tenali.fun/summership/
+                                            │
+                                            ▼ (Maintainer Sync)
+                                        tenali-root branch ──▶ Live at https://tenali.fun/
+```
+
+- **`main` Branch (Live at `/summership/`)**: All contributor pull requests target the `main` branch. When a PR is merged into `main`, GitHub Actions automatically deploys the code live to **`https://tenali.fun/summership/`**.
+- **`tenali-root` Branch (Live at Root `/`)**: The bare root domain **`https://tenali.fun/`** is served directly by the `tenali-root` branch on the server (configured in `server/deploy/tenali-nginx.conf`). Direct pushes to `tenali-root` are disabled.
+- **Why this matters**: Merging a PR to `main` deploys your change live to `tenali.fun/summership/`. Landing on `main` is not shipping to the bare root domain — core maintainers periodically sync tested releases from `main` into `tenali-root` to update the bare root site (`tenali.fun`).
+
+### 🤝 What Does Contributing Look Like?
+
+1. **Pick an Issue**: Check the [GitHub Issues tracker](https://github.com/vicharanashala/tenali/issues) for open tasks. All PRs must close an existing issue.
+2. **Submit Onboarding Document**: Every first-time contributor must submit an onboarding markdown file in `Ideas/ONBOARDING-<your-name>.md` before their first code PR (see [📝 Contributor Onboarding](#-contributor-onboarding-mandatory)).
+3. **Fork & Branch**: Fork `vicharanashala/tenali`, clone your fork, and create a branch named `fix/<issue-num>-<short-name>` or `feat/<issue-num>-<short-name>`.
+4. **Implement & Test**: Make concise changes, run `npm test` in `server`, and run `npm run build` in `client`.
+5. **Open Pull Request**: Create a PR targeting `main` with `Closes #N` in the description. Once merged, your contribution goes live at `https://tenali.fun/summership/`!
+
+---
+
+## 🧠 Pedagogical Features: Progressive & Interactive Learning
+
+### The Problem
+
+Students may rush through theoretical content to reach quizzes, while
+text-heavy learning can be less engaging for younger learners.
+
+### Our Solution
+
+Tenali combines **Progressive Disclosure** with a child-friendly
+**"Learn by Playing"** approach:
+
+**Understand → Interact → Discover → Practice → Test**
+
+### 1. Progressive Disclosure
+
+Learning content is revealed step-by-step to reduce cognitive overload
+and encourage focused learning. In the enhanced **Angles** module,
+students progress through:
+
+1. What Is an Angle?
+2. Types of Angles
+3. Find 90° Challenge
+4. Rules & Examples
+5. Angle Detective
+6. Completion & Test
+
+### 2. Interactive Learning
+
+Instead of relying only on text, students actively explore concepts through:
+
+- 🖐️ Draggable angle visualization
+- 📐 Angle-type discovery
+- 🎯 90° challenge
+- 🔍 Real-world Angle Detective activity
+
+### 3. Learn → Test Gateway
+
+The learning flow connects directly to the existing assessment:
+
+**Learn → Explore → Practice → Complete → Test**
+
+The existing quiz logic remains unchanged.
+
+### 4. Child-Friendly Design
+
+The experience uses simple explanations, interactive SVG visuals,
+large touch targets, rounded cards, and subtle feedback to make
+mathematical concepts easier and more engaging for young learners.
+
+### 5. Data-Driven Architecture
+
+Learning content remains separated from UI logic:
+
+```text
+Learning JSON → learnContent.js → Learning Page → Interactive Components
+```
 
 ## 📑 Table of Contents
 
@@ -40,6 +137,9 @@
 
 **🧭 Orientation**
 - [🌟 What is Tenali?](#-what-is-tenali)
+- [🎯 Who is Tenali For?](#-who-is-tenali-for)
+- [🌿 Branch & Deployment Model](#-branch--deployment-model-main-vs-tenali-root)
+- [🤝 How to Contribute](#-what-does-contributing-look-like)
 - [📊 At a Glance](#-at-a-glance)
 - [🎯 User Workflow](#-user-workflow)
 
@@ -47,8 +147,9 @@
 <td width="33%" valign="top">
 
 **🧠 Capabilities**
+- [🧠 Pedagogical Features](#-pedagogical-features-progressive--interactive-learning)
 - [🚀 Features in Depth](#-features-in-depth)
-- [🛠️ The 69 Puzzle Types](#-the-69-puzzle-types)
+- [🛠️ The Puzzle Types](#-the-puzzle-types)
 - [🏗️ Architecture](#-architecture)
 
 </td>
@@ -66,9 +167,9 @@
 
 ---
 
-## 🌟 What is Tenali?
+## 🧩 Content & Puzzle System Architecture
 
-Tenali (named after the legendary **Tenali Raman** — the witty Indian scholar who outwitted entire courts with logic) is an **adaptive math learning platform** featuring 69 algorithmically-generated puzzle types, real-time multiplayer battles, and step-by-step solutions for every problem. Every question is generated on the fly — there is no question database — so practice is infinite and never repeats. Difficulty adapts to each learner in real time.
+There isn't one canonical "puzzle count" — different parts of the codebase group content differently, and that's worth naming instead of collapsing into a single number: the server exposes **93 distinct `*-api` route pairs** (the real unit of "a puzzle type"), grouped under **69 topic areas** in the `/graph` prerequisite map, and the home-screen tile registry (`client/src/features/tiles.js`) lists **101 tiles**, because several route pairs surface as more than one tile (e.g. an MCQ "gym" drill and a full-form drill on the same topic, via `foldInto`). Use whichever number matches what you're actually counting.
 
 It is built to run on a single VPS — `tenali.fun` — with one Node process serving the React app, the puzzle APIs, the JWT auth, the Socket.IO Battle Arena, and the multi-language code playground.
 
@@ -80,12 +181,12 @@ It is built to run on a single VPS — `tenali.fun` — with one Node process se
 <p align="center">
   <table>
     <tr>
-      <td align="center"><b>882</b><br/><sub>commits</sub></td>
-      <td align="center"><b>80</b><br/><sub>PRs merged</sub></td>
-      <td align="center"><b>25</b><br/><sub>GitHub contributors</sub></td>
-      <td align="center"><b>⭐ 6</b><br/><sub>stars</sub></td>
-      <td align="center"><b>🍴 67</b><br/><sub>forks</sub></td>
-      <td align="center"><b>🐛 59</b><br/><sub>open issues</sub></td>
+      <td align="center"><b>1219</b><br/><sub>commits</sub></td>
+      <td align="center"><b>131</b><br/><sub>PRs merged</sub></td>
+      <td align="center"><b>69</b><br/><sub>GitHub contributors</sub></td>
+      <td align="center"><b>⭐ 20</b><br/><sub>stars</sub></td>
+      <td align="center"><b>🍴 127</b><br/><sub>forks</sub></td>
+      <td align="center"><b>🐛 110</b><br/><sub>open issues</sub></td>
     </tr>
   </table>
 </p>
@@ -167,8 +268,40 @@ Each quiz instance maintains a float `adaptScore` (0 – 3). Correct answers add
 ### 🔍 3. Detective Agency
 `detective-app.jsx` ships story-driven mystery puzzles — each case is a chain of math clues, solving one unlocks the next.
 
-### 📐 4. Concept Lab
-`conceptPlay.js` + `conceptSession.js` provide a 5-stage concept mastery loop: **Predict → Grid → Guided → Independent → Review**.
+### 📐 4. Concept Playgrounds
+A five-stage conceptual loop that fronts a topic's drill. Two skills ship today:
+
+| Tile | Mode key | Stages |
+|---|---|---|
+| Quadratics: Concept Lab | `qformula-concept` | Predict → Derivation → Guided → Independent → Review |
+| Sim. Equations: Concept Lab | `simul-concept` | Predict → Grid → Precision → Elimination → Cases |
+
+Both are login-gated and reached from the home grid; the existing `qformula` and
+`simul` drill tiles are unchanged and still go straight to the quiz. Finishing the
+stages lands on a completion screen offering **Free Practice**, which opens that
+topic's normal quiz.
+
+**API** (all routes require a Bearer token; the learner is the JWT `sub`, never a
+request parameter):
+
+| Route | Purpose |
+|---|---|
+| `GET /api/concept-session/:skillId/state` | Current stage, grounding score, review schedule, mastery |
+| `POST /api/concept-session/:skillId/session` | Persist a completed stage |
+| `POST /api/concept-session/:skillId/review/start` | Begin a due spaced review |
+| `POST /api/concept-playgrounds/attempt` | Playground struggle telemetry |
+
+**Persistence.** `SkillMasteryState` holds per-learner progress; `QformulaConceptSession`
+and `SimulConceptSession` hold each completed run; `ConceptPlayAttempt` holds telemetry.
+
+Two fields on `SkillMasteryState` are deliberately separate and must stay that way:
+`currentStage` is progress through the stage flow, `conceptReviewRung` is position on
+the spaced-repetition ladder.
+
+**Mastery is server-authoritative.** A completed stage is reported to
+`lil/processAttempt`, the same pipeline every topic quiz uses, so Concept Playgrounds
+is not a separate mastery model. The client renders the mastery value the server
+returns and computes none of its own.
 
 ### 📚 5. Guided Learning Journey
 Linear curriculum with concept checkpoints. Completing one unlocks the next. Server enforces progression via `UserTopicProgress` (locked → blue → bronze → silver → gold).
@@ -177,7 +310,12 @@ Linear curriculum with concept checkpoints. Completing one unlocks the next. Ser
 Wrap any `POST *-api/check` call with `{ solve: true }` and the server returns a step-by-step walkthrough from `generateExplanation()` — covers 50+ puzzle types.
 
 ### 🧠 7. Spaced Repetition
-`lib/spacingLadder.js` promotes recently-missed questions back into rotation, driven by BKT (Bayesian Knowledge Tracing — `lib/bkt.js`).
+`lib/spacingLadder.js` schedules Concept Playground reviews on a `[1, 3, 7, 14, 30]`-day
+ladder. A review that is passed moves the learner one rung up, a failed one moves them
+one rung down, and the next review is scheduled that many days out.
+
+This is **not** BKT-driven. `lib/bkt.js` exists but is not yet wired into the session
+flow; see issue #289.
 
 ### 🛡️ 8. Proctoring System
 Optional exam-mode supervision with webcam + face-api.js emotion detection, focus / tab-switch event logging, and an admin-only `/api/proctor/sessions` dashboard.
@@ -214,7 +352,7 @@ JWT auth with **fail-fast** in production, `express-rate-limit`, CORS allowlist,
 
 ---
 
-## 🛠️ The 69 Puzzle Types
+## 🛠️ The Puzzle Types
 
 > Every puzzle has the same two-route contract: `GET /<type>-api/question` and `POST /<type>-api/check`. To fetch a step-by-step explanation, set `{ solve: true }` in the POST body.
 
@@ -263,7 +401,7 @@ JWT auth with **fail-fast** in production, `express-rate-limit`, CORS allowlist,
 </details>
 
 <details>
-<summary><b>📐 Algebra (15 types)</b></summary>
+<summary><b>📐 Algebra (14 types)</b></summary>
 
 | | Type | Endpoint |
 |:-:|-------|----------|
@@ -281,7 +419,6 @@ JWT auth with **fail-fast** in production, `express-rate-limit`, CORS allowlist,
 | 40 | Binomial Theorem | `/binomial-api` |
 | 41 | Functions Evaluation | `/funceval-api` |
 | 42 | Functions Gym (MCQ) | `/funcgym-api` |
-| 43 | Variation Direct/Indirect | `/variation-api` |
 
 </details>
 
@@ -290,20 +427,20 @@ JWT auth with **fail-fast** in production, `express-rate-limit`, CORS allowlist,
 
 | | Type | Endpoint |
 |:-:|-------|----------|
-| 44 | Trig (SOH-CAH-TOA) | `/trig-api` |
-| 45 | Inverse Trig | `/invtrig-api` |
-| 46 | Circular Measure | `/circmeasure-api` |
-| 47 | Inequalities | `/ineq-api` |
-| 48 | Coordinate Geometry | `/coordgeom-api` |
-| 49 | Section Formula | `/section-api` |
-| 50 | Linear Programming | `/linprog-api` |
-| 51 | Probability | `/prob-api` |
-| 52 | Permutations & Combinations | `/permcomb-api` |
-| 53 | Statistics | `/stats-api` |
-| 54 | Sets | `/sets-api` |
-| 55 | Bearings | `/bearings-api` |
-| 56 | Matrices | `/matrix-api` |
-| 57 | Linear Algebra (56 missions) | `/linearalgebra-api` |
+| 43 | Trig (SOH-CAH-TOA) | `/trig-api` |
+| 44 | Inverse Trig | `/invtrig-api` |
+| 45 | Circular Measure | `/circmeasure-api` |
+| 46 | Inequalities | `/ineq-api` |
+| 47 | Coordinate Geometry | `/coordgeom-api` |
+| 48 | Section Formula | `/section-api` |
+| 49 | Linear Programming | `/linprog-api` |
+| 50 | Probability | `/prob-api` |
+| 51 | Permutations & Combinations | `/permcomb-api` |
+| 52 | Statistics | `/stats-api` |
+| 53 | Sets | `/sets-api` |
+| 54 | Bearings | `/bearings-api` |
+| 55 | Matrices | `/matrix-api` |
+| 56 | Linear Algebra (56 missions) | `/linearalgebra-api` |
 
 </details>
 
@@ -312,48 +449,51 @@ JWT auth with **fail-fast** in production, `express-rate-limit`, CORS allowlist,
 
 | | Type | Endpoint |
 |:-:|-------|----------|
-| 58 | LA Mission Quiz | `/la-mission-quiz-api` |
-| 59 | Vectors | `/vectors-api` |
-| 60 | Dot Products | `/dotprod-api` |
-| 61 | Dot Products Gym (MCQ) | `/dotprodgym-api` |
-| 62 | Transformations | `/transform-api` |
-| 63 | Mensuration | `/mensur-api` |
+| 57 | LA Mission Quiz | `/la-mission-quiz-api` |
+| 58 | Vectors | `/vectors-api` |
+| 59 | Dot Products | `/dotprod-api` |
+| 60 | Dot Products Gym (MCQ) | `/dotprodgym-api` |
+| 61 | Transformations | `/transform-api` |
+| 62 | Mensuration | `/mensur-api` |
 
 </details>
 
 <details>
-<summary><b>🎯 Calculus, Puzzles & Games (15+ types)</b></summary>
+<summary><b>🎯 Calculus, Puzzles & Games (31 types)</b></summary>
 
 | | Type | Endpoint |
 |:-:|-------|----------|
-| 64 | Pythagoras' Theorem | `/pythag-api` |
-| 65 | Heron's Formula | `/heron-api` |
-| 66 | Circle Theorems | `/circleth-api` |
-| 67 | Circle Geometry | `/circle-api` |
-| 68 | Logarithms | `/log-api` |
-| 69 | Differentiation | `/diff-api` |
-| 70 | Differential Equations | `/diffeq-api` |
-| 71 | Integration | `/integ-api` |
-| 72 | Limits | `/limits-api` |
-| 73 | Conic Sections | `/conics-api` |
-| 74 | Complex Numbers | `/complex-api` |
-| 75 | Angles | `/angles-api` |
-| 76 | Triangles | `/triangles-api` |
-| 77 | Polygons | `/polygons-api` |
-| 78 | Congruence | `/congruence-api` |
-| 79 | Similarity | `/similarity-api` |
-| 80 | Visual Math | `/visual-math-api` |
-| 81 | Conceptual | `/concept-api` |
-| 82 | Vocabulary (7,662 words) | `/vocab-api` |
-| 83 | GK (991 questions) | `/gk-api` |
-| 84 | Tatsavit | `/tatsavit-api` |
-| 85 | Sudoku | `/sudoku-api` |
-| 86 | Transfer scenarios | `/transfer-api` |
-| 87 | Darts | `/darts-api` |
-| 88 | Riddles | `/riddle-api` |
-| 89 | Square Root | `/sqrt-api` |
-| 90 | Squaring | `/squaring-api` |
-| 91 | Curiosity | `/curiosity-api` |
+| 63 | Pythagoras' Theorem | `/pythag-api` |
+| 64 | Heron's Formula | `/heron-api` |
+| 65 | Circle Theorems | `/circleth-api` |
+| 66 | Logarithms | `/log-api` |
+| 67 | Differentiation | `/diff-api` |
+| 68 | Differential Equations | `/diffeq-api` |
+| 69 | Integration | `/integ-api` |
+| 70 | Limits | `/limits-api` |
+| 71 | Conic Sections | `/conics-api` |
+| 72 | Complex Numbers | `/complex-api` |
+| 73 | Angles | `/angles-api` |
+| 74 | Triangles | `/triangles-api` |
+| 75 | Polygons | `/polygons-api` |
+| 76 | Congruence | `/congruence-api` |
+| 77 | Similarity | `/similarity-api` |
+| 78 | Visual Math | `/visual-math-api` |
+| 79 | Conceptual | `/concept-api` |
+| 80 | Vocabulary (7,662 words) | `/vocab-api` |
+| 81 | GK (991 questions) | `/gk-api` |
+| 82 | Tatsavit | `/tatsavit-api` |
+| 83 | Sudoku | `/sudoku-api` |
+| 84 | Transfer scenarios | `/transfer-api` |
+| 85 | Darts | `/darts-api` |
+| 86 | Riddles | `/riddle-api` |
+| 87 | Square Root | `/sqrt-api` |
+| 88 | Squaring | `/squaring-api` |
+| 89 | Curiosity | `/curiosity-api` |
+| 90 | Contrast | `/contrast-api` |
+| 91 | Matrix Mystics | `/matrixmystics-api` |
+| 92 | Treasure Hunt | `/treasurehunt-api` |
+| 93 | Word Creator | `/wordcreator-api` |
 
 </details>
 
@@ -386,7 +526,8 @@ JWT auth with **fail-fast** in production, `express-rate-limit`, CORS allowlist,
 │         └────────────┬────┴────────────┬────┘                   │
 │                      ▼                 ▼                         │
 │  ┌──────────────────────────────────────────────────────┐        │
-│  │   69 puzzle routers (GET ?question, POST ?check)     │        │
+│  │  93 puzzle routes, grouped into router modules under │        │
+│  │  server/routes/ (GET ?question, POST ?check)         │        │
 │  └──────┬───────────────────────────────────────────────┘        │
 │         │                                                        │
 │  ┌──────▼───────────────────────────────────────────────┐        │
@@ -427,13 +568,6 @@ JWT auth with **fail-fast** in production, `express-rate-limit`, CORS allowlist,
 # Option A — clone the canonical upstream (recommended for fresh installs)
 git clone https://github.com/vicharanashala/tenali.git
 cd tenali
-
-
-### Install
-
-```bash
-cd server && npm install
-cd ../client && npm install
 ```
 
 ### Install
@@ -480,17 +614,27 @@ The Express server serves `client/dist/` statically. See `render.yaml` for the R
 cd client && npm run lint
 ```
 
+### Test
+
+```bash
+cd client && npm test          # frontend unit tests (Vitest + Testing Library, one-shot)
+cd client && npm run test:watch  # watch mode
+cd server && npm test          # server API tests
+```
+
+Frontend test conventions (naming, mocking `fetch`, `localStorage`, what is in scope) are documented in [CONTRIBUTING.md § Frontend Testing](CONTRIBUTING.md#frontend-testing). Tests target extracted modules such as `client/src/features/tiles.js` and `client/src/lib/concept/*` — testing the full `client/src/App.jsx` is out of scope until the component-extraction work progresses.
+
 ---
 
 ## 🧩 Add a New Puzzle
 
-Five-step recipe:
+> ⚠️ **New code goes in modular, per-feature files — not into `client/src/App.jsx` or `server/index.js`.** Both used to be one-file-does-everything monoliths (`App.jsx` is still 70,000+ lines and the single biggest source of PR merge conflicts, tracked in [issue #181](https://github.com/vicharanashala/tenali/issues/181)); the server side has already been split into `server/routes/*.js` and `client/src/features/tiles.js`, and that split — one puzzle/feature per file, registered through a small data table rather than by editing a shared file — is the pattern for everything new, not just puzzles. If a step below tells you to add to a specific module instead of a monolith, that's this rule in practice.
 
-1. **Server** — Add `GET /<type>-api/question` and `POST /<type>-api/check` in `server/index.js`. Difficulty (0 – 3) drives parameter ranges.
+1. **Server route** — Add `GET /<type>-api/question` and `POST /<type>-api/check` in the matching group file under [`server/routes/`](server/routes/) (e.g. `algebra.js`, `geometry.js`) rather than `server/index.js` — the routes were extracted out of the monolith into these grouped router modules. Difficulty (0 – 3) drives parameter ranges.
 2. **Proxy** — Add the new prefix to `client/vite.config.js` proxy list.
-3. **Component** — Build a quiz component with the `makeQuizApp({ title, apiPath, diffLabels, placeholders, answerField })` factory in `client/src/App.jsx`.
-4. **Register** — Map the key in `modeMap` and add an entry to `regularApps` for the home grid.
-5. **Explain** — Add a `case` to `generateExplanation()` so the Solve button works.
+3. **Home-screen tile** — Add `{ key, name, subtitle, color, category }` to the registry in [`client/src/features/tiles.js`](client/src/features/tiles.js) — **not** `regularApps` in `App.jsx`. `category` should be one of the existing buckets (`number-foundations`, `shape-space`, `algebra`, `calculus`, `linear-algebra`, `everyday-maths`, `data-chance`, or `shelf` for non-topic features); this is the data [issue #201](https://github.com/vicharanashala/tenali/issues/201) and the rest of the home-grid restructuring plan will read from once the grid actually renders by bucket (today it still renders flat). If your puzzle is a drill variant of an existing tile (e.g. an MCQ "gym" version), set `foldInto: '<parent-key>'` instead of adding a new top-level tile.
+4. **Component** — Build the quiz component with the `makeQuizApp({ title, apiPath, diffLabels, placeholders, answerField })` factory. `modeMap` (the key → component mapping) still lives inline in `App.jsx` — it hasn't been extracted yet ([issue #199](https://github.com/vicharanashala/tenali/issues/199)) because its values are components defined throughout the file, not plain data. Add your entry there, but keep the change to that one line; don't restructure anything else in the file.
+5. **Explain** — Add a `case` to `generateExplanation()` in [`server/explanations.js`](server/explanations.js) so the Solve button works.
 
 ---
 
@@ -532,7 +676,7 @@ Go beyond the mission statement. Describe Tenali as a system: the users (student
 **3. Current State of the Repository — What Has Been Done So Far**
 Walk through the repository and describe what already exists:
 - Tech stack (frontend, backend, database, auth, deployment).
-- Implemented features (the 69 puzzle types, adaptive difficulty, Battle Arena multiplayer, step-by-step explanations, the code playground, auth, etc.).
+- Implemented features (the 93 puzzle types, adaptive difficulty, Battle Arena multiplayer, step-by-step explanations, the code playground, auth, etc.).
 
 **4. Gaps Observed in the Code**
 This is the most important section. List concrete weaknesses, bugs, missing features, or design problems you found while reading the code. You can also pick issues stated on the Tenali GitHub repo and solve them. For each gap, include:
@@ -570,16 +714,18 @@ A reviewer will check the Onboarding Document against the following:
 
 ## 🌐 Deployment Topology
 
+`tenali.fun` is **not one deployment of this repo** — it's one nginx host fronting three separately-running apps on one server, each on its own port and systemd unit:
+
 ```
-tenali.fun (DNS → <production IP — redacted from public docs>)
-  └── Nginx (SSL via Let's Encrypt)
-        └── proxy_pass http://127.0.0.1:4000
-              └── tenali.service (systemd, runs as tenali user)
-                    └── node /home/tenali/tenali/server/index.js
+tenali.fun
+  ├── /            → tenali-root branch (separate branch, PR + maintainer merge required — no direct pushes)
+  ├── /summership/ → THIS REPO's `main` branch  ← PRs from this README land here
+  └── /fln/        → vicharanashala/fln (a different repo entirely)
 ```
 
-> 🔒 **Security note:** The droplet IP, SSH host, and admin SSH credentials live only in
-> GitHub Actions secrets (`SSH_HOST`, `SSH_USER`, `SSH_PRIVATE_KEY`) — never committed to source.
+**If you merge a PR to `main` here, it goes live at `tenali.fun/summership/`, not at the bare `tenali.fun` domain.** The root path is a separate branch (`tenali-root`) with its own PR-and-merge workflow — see that branch's own docs before touching it.
+
+> 🔒 **Security note:** The droplet IP, SSH host, and admin SSH credentials are never committed to source — they live only in server-side systemd unit files and deploy tooling outside this repo.
 
 ---
 
@@ -600,41 +746,85 @@ tenali.fun (DNS → <production IP — redacted from public docs>)
 <!-- live-snapshot:start -->
 | 🏆 Commits | 🔀 Merged PRs | 👥 Contributors | 🧩 Puzzles | 📚 Vocab | 🌍 GK |
 |----------:|------------:|--------------:|---------:|-------:|----:|
-| **882** | **80** | **25** | **69** | **7,662** | **991** |
+| **1219** | **131** | **69** | **93** | **7,662** | **991** |
 <!-- live-snapshot:end -->
 
 ### 🥇 Leaderboard
 
 <!-- live-rank:start -->
-_Live data — last regenerated 2026-09-01 · auto-refreshed by [`github-actions[bot]`](https://github.com/features/actions) on every push to `main` and every 12h._
+_Live data — last regenerated 2026-12-13 · auto-refreshed by [`github-actions[bot]`](https://github.com/features/actions) on every push to `main` and every 12h._
 
 | # | 👤 Real Name | 🔗 GitHub ID | 📝 Commits | 🔀 PRs | 🏷️ Role |
 |--:|:-------------|:-------------|----------:|-----:|:--------|
 | 🥇 | **S. R. S. Iyengar**<br/><sub>↳ also commits as <b>sudarshan</b></sub> | [sudarshansudarshan](https://github.com/sudarshansudarshan) | **281** | 0  | Lead Architect · Curriculum Author · 69 puzzle families |
-| 🥈 | **Mudit Agrawal** | [muditagrawal2007](https://github.com/muditagrawal2007) | **193** | 25  | Maintainer · Battle Arena · Linear Algebra · Sudoku · Playground |
-| 🥉 | **Jinal Gupta** | [jgupta05072003-code](https://github.com/jgupta05072003-code) | **93** | 0  | Upstream Repo Maintainer & PR Reviewer |
-| 4. | **Lakshmi Varshini Nandula ** | [varshini-nandula](https://github.com/varshini-nandula) | **43** | 1  | Profile Showcase & Offline Storage |
-| 5. | **Sameer Mishra** | [24F3005086](https://github.com/24F3005086) | **36** | 4  | i18n · Accessibility · Concept Labs |
-| 6. | **Vaibhav Satish**<br/><sub>↳ also commits as <b>Vaibhav</b></sub> | [Vaibhav-sa30](https://github.com/Vaibhav-sa30) | **35** | 2  | Vachana Literacy Lab & Vocabulary |
-| 7. | **DIPTOSUBHRO DATTA**<br/><sub>↳ also commits as <b>Dipto Subhro</b></sub> | [diptosubhro-ctrl](https://github.com/diptosubhro-ctrl) | **33** | 1  | Tutorial System + Noise Filter Refactor |
-| 8. | **Ritish Karmakar** | [Ritish007-svg](https://github.com/Ritish007-svg) | **27** | 1  | Percentages Level-wise Explanation |
-| 9. | **saniyajos**<br/><sub>↳ also commits as <b>SaniyaJos</b></sub> | [saniyajos](https://github.com/saniyajos) | **22** | 0  | — |
-| 10. | **K C Dharshan** | [KCDharshan9](https://github.com/KCDharshan9) | **21** | 1  | Tap-to-Define Word Glossary |
-| 11. | **Ahana Banerjee** | [ahana4banerjee](https://github.com/ahana4banerjee) | **20** | 2  | Goal Practice & Learning Journey |
-| 12. | **harshyy07** | [harshyy07](https://github.com/harshyy07) | **16** | 1  | — |
-| 13. | **Shubh Dixit**<br/><sub>↳ also commits as <b>Shubh dixit</b></sub> | [Shubhdix9](https://github.com/Shubhdix9) | **16** | 2  | Premium UI Suite + Word Games |
-| 14. | **shreejal-bangera**<br/><sub>↳ also commits as <b>Shreejal Bangera</b></sub> | [shreejal-bangera](https://github.com/shreejal-bangera) | **8** | 0  | — |
-| 15. | **SemiColonSlayer** | [sharonyamita-spec](https://github.com/sharonyamita-spec) | **6** | 1  | Math Detective Agency |
-| 16. | **PANDRAJU POORVI PRAVALLIKA** | [poorvipravallika06](https://github.com/poorvipravallika06) | **6** | 1  | HCF/LCM Interactive Module |
-| 17. | **Rukmender T** | [RukmenderT](https://github.com/RukmenderT) | **5** | 1  | Curiosity Mode |
-| 18. | **tanvish desai** | [tanvishdesai](https://github.com/tanvishdesai) | **4** | 1  | — |
-| 19. | **Disha Bansal** | [disha01bansal](https://github.com/disha01bansal) | **4** | 0  | — |
-| 20. | **S. Hamsalekha**<br/><sub>↳ also commits as <b>S Hamsalekha</b></sub> | [S-Hamsalekha-annamai](https://github.com/S-Hamsalekha-annamai) | **3** | 1  | Track User Progress |
-| 21. | **Krishna Gelra** | [KrishnaG-101](https://github.com/KrishnaG-101) | **3** | 1  | Language Puzzles Framework |
-| 22. | **Remy baastin rayappan** | [remy-baastin](https://github.com/remy-baastin) | **2** | 1  | — |
-| 23. | **harsh**<br/><sub>↳ also commits as <b>Harsh</b></sub> | [harsh](https://github.com/harsh) | **2** | 0  | — |
-| 24. | **Anshul Kanodia** | [AnshulKanodia](https://github.com/AnshulKanodia) | **2** | 0  | Geometry Game Restoration |
-| 25. | **Vasuki** | [vasuki-tenali](https://github.com/vasuki-tenali) | **1** | 0  | Infra contributor |
+| 🥈 | **25f2002654**<br/><sub>↳ also commits as <b>Mudit Agrawal</b></sub> | [muditagrawal2007](https://github.com/muditagrawal2007) | **193** | 25  | Maintainer · Battle Arena · Linear Algebra · Sudoku · Playground |
+| 🥉 | **Jinal Gupta** | [jgupta05072003-code](https://github.com/jgupta05072003-code) | **153** | 0  | Upstream Repo Maintainer & PR Reviewer |
+| 4. | **Priyanshu Kumar** | [priyanshu7725](https://github.com/priyanshu7725) | **54** | 1  | — |
+| 5. | **Vaibhav Satish**<br/><sub>↳ also commits as <b>Vaibhav</b></sub> | [Vaibhav-sa30](https://github.com/Vaibhav-sa30) | **50** | 3  | Vachana Literacy Lab & Vocabulary |
+| 6. | **Lakshmi Varshini Nandula ** | [varshini-nandula](https://github.com/varshini-nandula) | **43** | 1  | Profile Showcase & Offline Storage |
+| 7. | **Sameer Mishra** | [24F3005086](https://github.com/24F3005086) | **36** | 4  | i18n · Accessibility · Concept Labs |
+| 8. | **DIPTOSUBHRO DATTA**<br/><sub>↳ also commits as <b>Dipto Subhro</b></sub> | [diptosubhro-ctrl](https://github.com/diptosubhro-ctrl) | **33** | 1  | Tutorial System + Noise Filter Refactor |
+| 9. | **bithika-jain**<br/><sub>↳ also commits as <b>Bithika-Jain</b></sub> | [bithika-jain](https://github.com/bithika-jain) | **32** | 0  | — |
+| 10. | **Ritish Karmakar** | [Ritish007-svg](https://github.com/Ritish007-svg) | **27** | 1  | Percentages Level-wise Explanation |
+| 11. | **saniyajos**<br/><sub>↳ also commits as <b>SaniyaJos</b></sub> | [saniyajos](https://github.com/saniyajos) | **22** | 0  | — |
+| 12. | **K C Dharshan** | [KCDharshan9](https://github.com/KCDharshan9) | **21** | 1  | Tap-to-Define Word Glossary |
+| 13. | **Ahana Banerjee** | [ahana4banerjee](https://github.com/ahana4banerjee) | **20** | 2  | Goal Practice & Learning Journey |
+| 14. | **ayush**<br/><sub>↳ also commits as <b>Ayush</b></sub> | [ayush](https://github.com/ayush) | **19** | 0  | — |
+| 15. | **harshi** | [harshyy07](https://github.com/harshyy07) | **16** | 1  | — |
+| 16. | **Shubh Dixit**<br/><sub>↳ also commits as <b>Shubh dixit</b></sub> | [Shubhdix9](https://github.com/Shubhdix9) | **16** | 2  | Premium UI Suite + Word Games |
+| 17. | **athira**<br/><sub>↳ also commits as <b>Athira</b></sub> | [athira](https://github.com/athira) | **15** | 0  | — |
+| 18. | **Krishna Gelra** | [KrishnaG-101](https://github.com/KrishnaG-101) | **12** | 2  | Language Puzzles Framework |
+| 19. | **jinal-gupta**<br/><sub>↳ also commits as <b>JINAL GUPTA</b></sub> | [jinal-gupta](https://github.com/jinal-gupta) | **12** | 0  | — |
+| 20. | **lalithasriharshitha**<br/><sub>↳ also commits as <b>LalithaSriHarshitha</b></sub> | [lalithasriharshitha](https://github.com/lalithasriharshitha) | **10** | 0  | — |
+| 21. | **25f2002654** | [25f2002654](https://github.com/25f2002654) | **9** | 0  | — |
+| 22. | **tanvish desai** | [tanvishdesai](https://github.com/tanvishdesai) | **9** | 2  | — |
+| 23. | **shreejal-bangera**<br/><sub>↳ also commits as <b>Shreejal Bangera</b></sub> | [shreejal-bangera](https://github.com/shreejal-bangera) | **8** | 0  | — |
+| 24. | **cursor-agent**<br/><sub>↳ also commits as <b>Cursor Agent</b></sub> | [cursor-agent](https://github.com/cursor-agent) | **6** | 0  | — |
+| 25. | **ayushkochhar**<br/><sub>↳ also commits as <b>AYUSHKOCHHAR</b></sub> | [ayushkochhar](https://github.com/ayushkochhar) | **6** | 0  | — |
+| 26. | **krishna009-pro**<br/><sub>↳ also commits as <b>Krishna009-pro</b></sub> | [krishna009-pro](https://github.com/krishna009-pro) | **6** | 0  | — |
+| 27. | **SemiColonSlayer** | [sharonyamita-spec](https://github.com/sharonyamita-spec) | **6** | 1  | Math Detective Agency |
+| 28. | **PANDRAJU POORVI PRAVALLIKA** | [poorvipravallika06](https://github.com/poorvipravallika06) | **6** | 1  | HCF/LCM Interactive Module |
+| 29. | **tarang-rajvanshi**<br/><sub>↳ also commits as <b>Tarang Rajvanshi</b></sub> | [tarang-rajvanshi](https://github.com/tarang-rajvanshi) | **5** | 0  | — |
+| 30. | **tenzai-aj**<br/><sub>↳ also commits as <b>Tenzai-AJ</b></sub> | [tenzai-aj](https://github.com/tenzai-aj) | **5** | 0  | — |
+| 31. | **Rukmender T** | [RukmenderT](https://github.com/RukmenderT) | **5** | 1  | Curiosity Mode |
+| 32. | **gurnoor-singh**<br/><sub>↳ also commits as <b>Gurnoor Singh</b></sub> | [gurnoor-singh](https://github.com/gurnoor-singh) | **4** | 0  | — |
+| 33. | **shreya-s-salian**<br/><sub>↳ also commits as <b>Shreya S Salian</b></sub> | [shreya-s-salian](https://github.com/shreya-s-salian) | **4** | 0  | — |
+| 34. | **sai-sowjanya-meka**<br/><sub>↳ also commits as <b>Sai Sowjanya Meka</b></sub> | [sai-sowjanya-meka](https://github.com/sai-sowjanya-meka) | **4** | 0  | — |
+| 35. | **Ayush Mishra** | [codefixxx](https://github.com/codefixxx) | **4** | 2  | — |
+| 36. | **Anshul Kanodia** | [AnshulKanodia](https://github.com/AnshulKanodia) | **4** | 1  | Geometry Game Restoration |
+| 37. | **sharad**<br/><sub>↳ also commits as <b>Sharad</b></sub> | [sharad](https://github.com/sharad) | **4** | 0  | — |
+| 38. | **sharad-**<br/><sub>↳ also commits as <b>Sharad.</b></sub> | [sharad-](https://github.com/sharad-) | **4** | 0  | — |
+| 39. | **Disha Bansal** | [disha01bansal](https://github.com/disha01bansal) | **4** | 0  | — |
+| 40. | **laxman-y** | [laxman-y](https://github.com/laxman-y) | **3** | 0  | — |
+| 41. | **code-zero07**<br/><sub>↳ also commits as <b>Code-Zero07</b></sub> | [code-zero07](https://github.com/code-zero07) | **3** | 0  | — |
+| 42. | **v-t-rushi-kannan**<br/><sub>↳ also commits as <b>V T Rushi Kannan</b></sub> | [v-t-rushi-kannan](https://github.com/v-t-rushi-kannan) | **3** | 0  | — |
+| 43. | **yummypancake2607**<br/><sub>↳ also commits as <b>yummyPancake2607</b></sub> | [yummypancake2607](https://github.com/yummypancake2607) | **3** | 0  | — |
+| 44. | **pradeep-gupta7**<br/><sub>↳ also commits as <b>Pradeep-gupta7</b></sub> | [pradeep-gupta7](https://github.com/pradeep-gupta7) | **3** | 0  | — |
+| 45. | **S. Hamsalekha**<br/><sub>↳ also commits as <b>S Hamsalekha</b></sub> | [S-Hamsalekha-annamai](https://github.com/S-Hamsalekha-annamai) | **3** | 1  | Track User Progress |
+| 46. | **jaspreet-j**<br/><sub>↳ also commits as <b>Jaspreet-j</b></sub> | [jaspreet-j](https://github.com/jaspreet-j) | **2** | 0  | — |
+| 47. | **tarang**<br/><sub>↳ also commits as <b>Tarang</b></sub> | [tarang](https://github.com/tarang) | **2** | 0  | — |
+| 48. | **sweta010708-ai** | [sweta010708-ai](https://github.com/sweta010708-ai) | **2** | 0  | — |
+| 49. | **sonali-bharti**<br/><sub>↳ also commits as <b>Sonali Bharti</b></sub> | [sonali-bharti](https://github.com/sonali-bharti) | **2** | 0  | — |
+| 50. | **swati-jain**<br/><sub>↳ also commits as <b>Swati Jain</b></sub> | [swati-jain](https://github.com/swati-jain) | **2** | 0  | — |
+| 51. | **nirmal-np**<br/><sub>↳ also commits as <b>Nirmal_np</b></sub> | [nirmal-np](https://github.com/nirmal-np) | **2** | 0  | — |
+| 52. | **disha-singh**<br/><sub>↳ also commits as <b>Disha Singh</b></sub> | [disha-singh](https://github.com/disha-singh) | **2** | 0  | — |
+| 53. | **Remy baastin rayappan** | [remy-baastin](https://github.com/remy-baastin) | **2** | 1  | — |
+| 54. | **harsh**<br/><sub>↳ also commits as <b>Harsh</b></sub> | [harsh](https://github.com/harsh) | **2** | 0  | — |
+| 55. | **disha**<br/><sub>↳ also commits as <b>Disha</b></sub> | [disha](https://github.com/disha) | **1** | 0  | — |
+| 56. | **rhytam-biswas**<br/><sub>↳ also commits as <b>Rhytam Biswas</b></sub> | [rhytam-biswas](https://github.com/rhytam-biswas) | **1** | 0  | — |
+| 57. | **vedhiga**<br/><sub>↳ also commits as <b>Vedhiga</b></sub> | [vedhiga](https://github.com/vedhiga) | **1** | 0  | — |
+| 58. | **anshika-o**<br/><sub>↳ also commits as <b>Anshika-o</b></sub> | [anshika-o](https://github.com/anshika-o) | **1** | 0  | — |
+| 59. | **halima-parvin** | [halima-parvin](https://github.com/halima-parvin) | **1** | 0  | — |
+| 60. | **sneha-jindal**<br/><sub>↳ also commits as <b>Sneha Jindal</b></sub> | [sneha-jindal](https://github.com/sneha-jindal) | **1** | 0  | — |
+| 61. | **megana-kurugodu**<br/><sub>↳ also commits as <b>Megana Kurugodu</b></sub> | [megana-kurugodu](https://github.com/megana-kurugodu) | **1** | 0  | — |
+| 62. | **lakshit-verma**<br/><sub>↳ also commits as <b>Lakshit Verma</b></sub> | [lakshit-verma](https://github.com/lakshit-verma) | **1** | 0  | — |
+| 63. | **aadya-singh**<br/><sub>↳ also commits as <b>Aadya Singh</b></sub> | [aadya-singh](https://github.com/aadya-singh) | **1** | 0  | — |
+| 64. | **dynosuprovo**<br/><sub>↳ also commits as <b>DYNOSuprovo</b></sub> | [dynosuprovo](https://github.com/dynosuprovo) | **1** | 0  | — |
+| 65. | **athira-kv**<br/><sub>↳ also commits as <b>Athira Kv</b></sub> | [athira-kv](https://github.com/athira-kv) | **1** | 0  | — |
+| 66. | **garv-arora**<br/><sub>↳ also commits as <b>Garv Arora</b></sub> | [garv-arora](https://github.com/garv-arora) | **1** | 0  | — |
+| 67. | **pradeep-gupta**<br/><sub>↳ also commits as <b>Pradeep Gupta</b></sub> | [pradeep-gupta](https://github.com/pradeep-gupta) | **1** | 0  | — |
+| 68. | **priyanshu-kumar**<br/><sub>↳ also commits as <b>Priyanshu Kumar</b></sub> | [priyanshu-kumar](https://github.com/priyanshu-kumar) | **1** | 0  | — |
+| 69. | **Vasuki** | [vasuki-tenali](https://github.com/vasuki-tenali) | **1** | 0  | Infra contributor |
 <!-- live-rank:end -->
 
 
@@ -662,9 +852,13 @@ _Live data — last regenerated 2026-09-01 · auto-refreshed by [`github-actions
 
 ### 🤝 How to become a contributor
 
-> ⚠️ **The canonical upstream is [`vicharanashala/tenali`](https://github.com/vicharanashala/tenali) — that's where all PRs land.**
->
-> This repo (`muditagrawal2007/Tenali_123`) is a **personal fork**, not the canonical main repo. To contribute, please fork `vicharanashala/tenali` and open your PR there — direct pushes to this fork are not reviewed.
+> ⚠️ **You are reading the README of [`vicharanashala/tenali`](https://github.com/vicharanashala/tenali) — the canonical upstream repo, where all PRs land.** If you found this file inside a personal fork (e.g. someone's `Tenali_123`), the same rule applies from there: fork `vicharanashala/tenali` and open your PR back against it — direct pushes to a personal fork aren't reviewed and won't ship.
+
+**Before you open a PR, four rules that get a PR rejected without review — full detail in [`CONTRIBUTING.md`](CONTRIBUTING.md):**
+1. It must close an issue already listed on the tracker — nothing self-invented.
+2. Its description must include `Closes #N`.
+3. It must be conflict-free against `main`.
+4. It must never render hardcoded/fallback data as if it were live production data ([FLN #449](https://github.com/vicharanashala/fln/issues/449) is the reference example of why).
 
 **Step-by-step fork-first workflow (upstream → your fork → PR back):**
 
@@ -710,7 +904,7 @@ git push origin feat/amazing
 
 Every merged PR bumps your spot in the leaderboard 🏅
 
-> 💡 Already forked `muditagrawal2007/Tenali_123`? You can re-target your fork:
+> 💡 Already have a fork pointed at a different, older fork instead of `vicharanashala/tenali`? Re-target it:
 > `Settings → General → Redirect this repository to vicharanashala/tenali`.
 
 ---
