@@ -22,7 +22,7 @@ A smaller second problem is the one I am working on. Many students lose marks on
 
 **Who uses it.** Students are the main users. They can play as guests, or log in so that progress follows them. Behind them are maintainers and interns, who add puzzle types and review pull requests. There is also an admin side for supervising exam sessions.
 
-**The main pieces.** A puzzle type is the unit of content, and the server has 93 question and check route pairs. Each quiz tracks a difficulty score and maps it to four bands (easy, medium, hard, extra hard). Around that sit login with JWT tokens, a MongoDB database for accounts and progress (with an in-memory fallback when the database is off), a Battle Arena for real-time multiplayer over Socket.IO, and a code playground.
+**The main pieces.** A puzzle type is the unit of content. The [Tenali README](https://github.com/vicharanashala/tenali/blob/6e3e7774f9a6151b51c8c25dcfedb564b31ffea6/README.md#L172) lists 93 puzzle API types across 69 topic areas. Each quiz tracks a difficulty score and maps it to four bands (easy, medium, hard, extra hard). Around that sit login with JWT tokens, a MongoDB database for accounts and progress (with an in-memory fallback when the database is off), a Battle Arena for real-time multiplayer over Socket.IO, and a code playground.
 
 **How a question travels.** The student opens a tile on the home grid. The browser asks `GET /<type>-api/question?difficulty=N` and the server builds a fresh question by code. The student answers, and the browser sends `POST /<type>-api/check`. A shared piece of middleware can attach a step-by-step explanation when the student presses Solve. The score then moves up or down and picks the difficulty of the next question.
 
@@ -34,7 +34,7 @@ A smaller second problem is the one I am working on. Many students lose marks on
 
 **Tech stack.** React 19 with Vite 8 on the front end. Express 5 on the back end, with MongoDB through Mongoose 9, JWT login and Socket.IO 4. It is deployed on one server at tenali.fun, with nginx in front and a systemd service running Node.
 
-**Implemented features.** 93 puzzle route pairs, adaptive difficulty, step-by-step explanations, a Battle Arena, a code playground, login, and a learning journey with unlock rules. The home screen lists about 100 tiles.
+**Implemented features.** The 93 puzzle API types documented in the README, adaptive difficulty, step-by-step explanations, a Battle Arena, a code playground, login, and a learning journey with unlock rules. The home screen lists about 100 tiles.
 
 **Vachana today.** The lab has 22 exercises and about 17,000 lines of code. Only 8 of them have levels.
 
@@ -43,9 +43,9 @@ A smaller second problem is the one I am working on. Many students lose marks on
 | Inversion Detector | 5 levels on the shared engine |
 | Syntactic Rewriter | Levels 0 to 9 with its own unlock tracking, plus the shared engine running alongside |
 | Schema Classifier | Levels 0 to 7, 12 questions each, own unlock logic |
-| Reading Traps | 6 levels with a level-card screen |
-| Vocab Explorer | 7-step flow per tier: teach, standard, review, boss, final exam |
-| Noise Filter | Same 7-step flow as Vocab Explorer |
+| Reading Traps | [8 levels](https://github.com/vicharanashala/tenali/blob/6e3e7774f9a6151b51c8c25dcfedb564b31ffea6/client/src/vachana/exercises/ReadingTraps.jsx#L574-L669) with a level-card screen |
+| Vocab Explorer | [Seven stage indices](https://github.com/vicharanashala/tenali/blob/6e3e7774f9a6151b51c8c25dcfedb564b31ffea6/client/src/vachana/exercises/VocabExplorer.jsx#L266-L273): teach, standard, teach, standard, review, boss, final exam |
+| Noise Filter | [Defines the same stage types](https://github.com/vicharanashala/tenali/blob/6e3e7774f9a6151b51c8c25dcfedb564b31ffea6/client/src/vachana/exercises/NoiseFilter.jsx#L63-L86), but remaps the stages shown in each tier: Tier 1 has a tutorial, two practice stages, review and a challenge. Later tiers skip the tutorial. A final exam follows the last tier. |
 | Equation-to-Story | Several levels, own implementation |
 | Notation Literacy | 3 levels |
 | The other 14 (Sentence Dissector, Translate English to Math, Story Weaver, Dependency Graph, Readability Analyzer, Pronoun Resolver, Jumbled Words, Paraphrase Matcher, Logical Modifiers, Numberless Problems, Goal-State Predictor, Visual-to-Narrative, Root Decoder, Concept Simplification) | None. One fixed question each |
@@ -64,7 +64,7 @@ I classified these by reading the source files.
 
 ### Gap 2: Three different level systems in one lab
 
-- **Where:** `InversionDetector.jsx` line 46 (`useMastery('order', 5)`), `SchemaClassifier.jsx` line 186 (its own `unlockedLevel`), and the 7-step flow in `VocabExplorer.jsx` and `NoiseFilter.jsx` (`getLevelType`).
+- **Where:** `InversionDetector.jsx` line 46 (`useMastery('order', 5)`), `SchemaClassifier.jsx` line 186 (its own `unlockedLevel`), and the stage types in `VocabExplorer.jsx` and `NoiseFilter.jsx` (`getLevelType`), with per-tier remapping in Noise Filter (`mapStageIndexToOriginal`).
 - **What:** the shared engine exists, but only two exercises use it. Others built their own logic for unlocking and tracking levels.
 - **Why it matters:** a new contributor cannot tell which pattern to copy, and a bug fixed in the shared engine does not reach the exercises that skipped it.
 
@@ -76,7 +76,7 @@ I classified these by reading the source files.
 
 ### Gap 4: Progress is scattered across storage keys
 
-- **Where:** `VachanaMastery.js` line 16 (`vachana_mastery_progress`), `VocabExplorer.jsx` line 361 (`vachana_vocab_state`), `NoiseFilter.jsx` line 103 (`tenali_noise_progress`), `SyntacticRewriter.jsx` line 1072 (`vachana_rewrite_points_v...`).
+- **Where:** `VachanaMastery.js` line 16 (`vachana_mastery_progress`), [`VocabExplorer.jsx` reads and writes `tenali_vocab_progress`](https://github.com/vicharanashala/tenali/blob/6e3e7774f9a6151b51c8c25dcfedb564b31ffea6/client/src/vachana/exercises/VocabExplorer.jsx#L359-L389), `NoiseFilter.jsx` line 103 (`tenali_noise_progress`), `SyntacticRewriter.jsx` line 1072 (`vachana_rewrite_points_v...`).
 - **What:** at least six different `localStorage` keys hold progress, each in its own format.
 - **Why it matters:** there is no single place to read how a student is doing across the lab, so a progress page or a sync to the server would need a custom adapter for each exercise.
 
@@ -88,7 +88,7 @@ I classified these by reading the source files.
 
 ### Gap 6: Very large files and lint suppressions
 
-- **Where:** `SyntacticRewriter.jsx` (2,856 lines), `SchemaClassifier.jsx` (2,802), `EquationToStory.jsx` (2,785), `VocabExplorer.jsx` (2,239) and `ReadingTraps.jsx` (2,022). Lint suppressions for `NoiseFilter.jsx`, `NotationLiteracy.jsx` and `SyntacticRewriter.jsx` are listed in `client/eslint-suppressions.json` from line 214.
+- **Where:** `SyntacticRewriter.jsx` (2,856 lines), `SchemaClassifier.jsx` (2,802), `EquationToStory.jsx` (2,785), `VocabExplorer.jsx` (2,239) and `ReadingTraps.jsx` (2,022). Lint suppressions for `NoiseFilter.jsx`, `NotationLiteracy.jsx` and `SyntacticRewriter.jsx` are listed in [`client/eslint-suppressions.json` starting at line 231](https://github.com/vicharanashala/tenali/blob/6e3e7774f9a6151b51c8c25dcfedb564b31ffea6/client/eslint-suppressions.json#L231-L245).
 - **What:** question banks sit inside the components, which makes the files huge. Several components also carry known lint problems that were suppressed rather than fixed.
 - **Why it matters:** these files are hard to review and hard to edit without breaking something.
 
@@ -136,10 +136,8 @@ I classified these by reading the source files.
 
 ## 6. Your Contribution
 
-My plan is to build the level systems for the Vachana modules, starting with the 14 that have none. I will start with Sentence Dissector as a pilot, and once the maintainers are happy with the pattern, move on to Translate English to Math, Story Weaver, Dependency Graph, Readability Analyzer and Pronoun Resolver. The last eight follow after that. Each exercise gets 5 levels, at least 8 questions per level, an explanation after every answer, and saved progress. Before each pull request I will test every level in the browser in both themes and at phone width, and run `npm run lint` and `npm test` in `client/`.
+I reviewed all 22 Vachana exercises and documented which ones have levels, which progress rules they use, and where they save progress. That review identified 14 exercises with one fixed question each and the code gaps listed in Section 4.
 
-I also wrote a companion SRS, "Vachana Literary Lab: Level System SRS", which lists the proposed ladder for each of the 14 exercises, the requirements and the acceptance criteria.
+I also wrote a companion design document, **Vachana Literary Lab: Level System SRS**, with proposed ladders for the 14 exercises, requirements, and acceptance criteria. The design calls for five levels per exercise, at least eight questions per level, feedback after every answer, and progress saved in the browser.
 
-I have a few questions for the maintainers. Should the six exercises that have their own level systems be moved onto the shared engine, or left alone? Are any of the 14 exercises already assigned to someone? Is saving progress only in the browser acceptable for now?
-
-**Work done so far:** [add your PR or issue link here once the first change is raised]
+**Next step:** Sentence Dissector is the proposed pilot. I’ll use the shared mastery engine for the pilot and leave the six exercises with independent level systems unchanged. I’ll confirm the scope and tracker issue with the maintainers before starting the first code PR.
