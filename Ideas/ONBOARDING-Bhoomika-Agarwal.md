@@ -140,4 +140,6 @@ I reviewed all 22 Vachana exercises and documented which ones have levels, which
 
 I also wrote a companion design document, **Vachana Literary Lab: Level System SRS**, with proposed ladders for the 14 exercises, requirements, and acceptance criteria. The design calls for five levels per exercise, at least eight questions per level, feedback after every answer, and progress saved in the browser.
 
+Link: [Vachana Literary Lab: Level System SRS](./VACHANA-LEVEL-SYSTEM-SRS.md)
+
 **Next step:** Sentence Dissector is the proposed pilot. I’ll use the shared mastery engine for the pilot and leave the six exercises with independent level systems unchanged. I’ll confirm the scope and tracker issue with the maintainers before starting the first code PR.
