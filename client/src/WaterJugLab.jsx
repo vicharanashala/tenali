@@ -7,8 +7,9 @@ import './WaterJugLab.css';
  * ═══════════════════════════════════════════════════════════════════════════
  * Pure interactive client-side lab module with 22-step intuition journey,
  * 13-level difficulty progression (0-12), and Diophantine solvability checks.
- * Backend endpoints `/jug-api/question` and `/jug-api/check` are registered
- * in server/index.js for full API completeness and test automation.
+ * The lab tries `/jug-api/question`, but the server has no such endpoint:
+ * the request falls through to the SPA page and the lab uses its built-in
+ * level generator instead.
  */
 
 // ─────────────────────────────────────────────────────────────────────────────

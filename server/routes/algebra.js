@@ -335,7 +335,12 @@ const generators = {
       };
     },
     check(body) {
-      const { p1, p2, userCoeffs } = body || {};
+      const { p1, p2 } = body || {};
+      if (!Array.isArray(p1) || !Array.isArray(p2)) {
+        return { correct: false, error: 'p1 and p2 must be coefficient arrays', message: 'Incorrect' };
+      }
+      // A missing or malformed answer is graded wrong rather than crashing.
+      const userCoeffs = Array.isArray(body.userCoeffs) ? body.userCoeffs : [];
       const product = multiplyPolys(p1, p2);
       const correct = product.length === userCoeffs.length && product.every((c, i) => Number(userCoeffs[i]) === c);
       return { correct, correctCoeffs: product, correctDisplay: formatPoly(product), message: correct ? 'Correct' : 'Incorrect' };

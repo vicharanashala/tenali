@@ -1002,7 +1002,14 @@ const generators = {
       difficulty = difficulty || 'easy';
       if (difficulty === 'extrahard') difficulty = 'extra-hard';
       const exclude = query.exclude ? query.exclude.split(',').map(Number) : [];
-      let pool = banks.concepts.filter((q) => q.difficulty === difficulty);
+      // The bank may not cover every level (it has no extra-hard questions):
+      // step down to the nearest lower level that has questions.
+      const levels = ['easy', 'medium', 'hard', 'extra-hard'];
+      let pool = [];
+      for (let i = Math.max(0, levels.indexOf(difficulty)); i >= 0 && !pool.length; i--) {
+        pool = banks.concepts.filter((q) => q.difficulty === levels[i]);
+      }
+      if (!pool.length) pool = banks.concepts.slice();
       if (!pool.length) return null;
       const unseen = pool.filter((q) => !exclude.includes(q.id));
       if (unseen.length > 0) pool = unseen;

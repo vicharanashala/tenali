@@ -163,6 +163,7 @@ import BattleApp from './BattleApp'
 import SudokuApp from './SudokuApp'
 import WaterJugLab from './WaterJugLab'
 import EquationCraftingLab from './EquationCraftingLab'
+import { RANDOM_MIX_TOPICS, buildRandomMixCheckPayload } from './randomMix'
 import { getLearnContent } from './data/learnContent.js'
 import AnglesLearnPage from './components/learning/AnglesLearnPage'
 import GSTLearnPage from './components/learning/GSTLearnPage'
@@ -57798,56 +57799,7 @@ function GuessNumberApp({ onBack, backLabel }) {
 
 /* ── Random Mix App ─────────────────────────────────── */
 // Adaptive cross-topic quiz: random topics, progressive difficulty, skip topics
-// Topics that work with a single text-input answer in Random Mix.
-// Excluded: simul (needs x,y,z inputs), polymul (needs coefficient array),
-// polyfactor (needs 4 factor inputs), primefactor (needs factor chain UI),
-// qformula (needs two roots), dotprod (needs matrix grid).
-const RANDOM_MIX_TOPICS = [
-  { key: 'basicarith', name: 'Origin', api: 'basicarith-api' },
-  { key: 'addition', name: 'Addition', api: 'addition-api' },
-  { key: 'quadratic', name: 'Quadratic', api: 'quadratic-api' },
-  { key: 'multiply', name: 'Multiplication', api: 'multiply-api' },
-  { key: 'sqrt', name: 'Square Root', api: 'sqrt-api' },
-  { key: 'funceval', name: 'Functions', api: 'funceval-api' },
-  { key: 'lineq', name: 'Line Equation', api: 'lineq-api' },
-  { key: 'fractionadd', name: 'Fractions', api: 'fractionadd-api' },
-  { key: 'surds', name: 'Surds', api: 'surds-api' },
-  { key: 'indices', name: 'Indices', api: 'indices-api' },
-  { key: 'sequences', name: 'Sequences', api: 'sequences-api' },
-  { key: 'ratio', name: 'Ratio', api: 'ratio-api' },
-  { key: 'percent', name: 'Percentages', api: 'percent-api' },
-  { key: 'sets', name: 'Sets', api: 'sets-api' },
-  { key: 'trig', name: 'Trigonometry', api: 'trig-api' },
-  { key: 'ineq', name: 'Inequalities', api: 'ineq-api' },
-  { key: 'coordgeom', name: 'Coord. Geometry', api: 'coordgeom-api' },
-  { key: 'prob', name: 'Probability', api: 'prob-api' },
-  { key: 'stats', name: 'Statistics', api: 'stats-api' },
-  { key: 'matrix', name: 'Matrices', api: 'matrix-api' },
-  { key: 'vectors', name: 'Vectors', api: 'vectors-api' },
-  { key: 'transform', name: 'Transformations', api: 'transform-api' },
-  { key: 'mensur', name: 'Mensuration', api: 'mensur-api' },
-  { key: 'bearings', name: 'Bearings', api: 'bearings-api' },
-  { key: 'log', name: 'Logarithms', api: 'log-api' },
-  { key: 'diff', name: 'Differentiation', api: 'diff-api' },
-  { key: 'bases', name: 'Number Bases', api: 'bases-api' },
-  { key: 'circleth', name: 'Circle Theorems', api: 'circleth-api' },
-  { key: 'integ', name: 'Integration', api: 'integ-api' },
-  { key: 'stdform', name: 'Standard Form', api: 'stdform-api' },
-  { key: 'bounds', name: 'Bounds', api: 'bounds-api' },
-  { key: 'sdt', name: 'Speed/Distance/Time', api: 'sdt-api' },
-  { key: 'variation', name: 'Variation', api: 'variation-api' },
-  { key: 'hcflcm', name: 'HCF & LCM', api: 'hcflcm-api' },
-  { key: 'profitloss', name: 'Profit & Loss', api: 'profitloss-api' },
-  { key: 'rounding', name: 'Rounding', api: 'rounding-api' },
-  { key: 'binomial', name: 'Binomial Theorem', api: 'binomial-api' },
-  { key: 'complex', name: 'Complex Numbers', api: 'complex-api' },
-  { key: 'angles', name: 'Angles', api: 'angles-api' },
-  { key: 'triangles', name: 'Triangles', api: 'triangles-api' },
-  { key: 'congruence', name: 'Congruence', api: 'congruence-api' },
-  { key: 'pythag', name: "Pythagoras' Theorem", api: 'pythag-api' },
-  { key: 'polygons', name: 'Polygons', api: 'polygons-api' },
-  { key: 'similarity', name: 'Similarity', api: 'similarity-api' },
-]
+// Topic list and check payloads: ./randomMix.js
 
 const DIFF_LEVELS = ['easy', 'medium', 'hard', 'extrahard']
 const DIFF_LABELS = { easy: 'Easy', medium: 'Medium', hard: 'Hard', extrahard: 'Extra Hard' }
@@ -57956,10 +57908,15 @@ function RandomMixApp({ onBack, isGoalMode = false }) {
   const handleSubmit = async () => {
     if (!question || revealed || answer.trim() === '') return
     if (submittedRef.current) return
+    // Each topic's checker reads the answer from its own field (see randomMix.js).
+    const payload = buildRandomMixCheckPayload(currentTopic, question, answer)
+    if (!payload) {
+      setFeedback('Enter a fraction, e.g. 3/4 or 2 3/4')
+      return
+    }
     submittedRef.current = true
     const elapsed = timer.stop()
     try {
-      const payload = { ...question, userAnswer: answer.trim() }
       const r = await fetch(`${API}/${currentTopic.api}/check`, {
         method: 'POST',
         headers: {

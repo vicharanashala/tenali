@@ -164,7 +164,8 @@ const generators = {
     },
     check(body) {
       const { type } = body;
-      const userStr = (body.answer || '').replace(/\s+/g, '').replace(/−/g, '-');
+      // `answer` may arrive as a number (direct/inverse questions carry a numeric one).
+      const userStr = String(body.answer ?? '').replace(/\s+/g, '').replace(/−/g, '-');
       let correct = false;
       let display = '';
 
@@ -192,7 +193,9 @@ const generators = {
         display = `${ans1}, ${ans2}, ${ans3}`;
       }
       else if (type === 'direct') {
-        const expected = body.answer;
+        // `answer` holds the player's input here, so derive the expected value
+        // from the question: valA for qtyA, scaled to qtyB.
+        const expected = (Number(body.valA) / Number(body.qtyA)) * Number(body.qtyB);
         const userNum = parseFloat(userStr);
         correct = !isNaN(userNum) && Math.abs(userNum - expected) < 0.01;
         display = String(expected);
