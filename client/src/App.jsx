@@ -45514,7 +45514,7 @@ function Home({ onSelect, onBackToLanding, completedTopics = [], goldMastery = [
     { key: 'curiosity', name: 'Curiosity Mode', subtitle: 'Explore "What if" variations', color: 'pink' },
   ]
 
-  const regularApps = TILES
+  const regularApps = TILES.filter((t) => !t.foldInto)
 
   // Combined list for search filtering
   const allApps = [...hamburgerApps, ...regularApps]
@@ -54420,6 +54420,7 @@ const loadQuestion = async (excludeIds) => {
 function FractionsPage(props) {
   const [learningPhase, setLearningPhase] = useState('select'); // 'select', 'learn', 'test'
   const [showIdliVada, setShowIdliVada] = useState(false);
+  const [showFracGym, setShowFracGym] = useState(false);
 
   const [showQuizBelow, setShowQuizBelow] = useState(false);
   const quizRef = useRef(null);
@@ -54433,6 +54434,10 @@ function FractionsPage(props) {
 
   if (showIdliVada) {
     return <IdliVadaSambharApp onBack={() => setShowIdliVada(false)} />
+  }
+
+  if (showFracGym) {
+    return <FracAddGymApp onBack={() => setShowFracGym(false)} backLabel="Fractions" isGoalMode={props.isGoalMode} />
   }
 
   if (learningPhase === 'select') {
@@ -54467,6 +54472,12 @@ function FractionsPage(props) {
             padding: '12px 24px', color: 'var(--clr-text)', fontWeight: 600, fontSize: '0.95rem', cursor: 'pointer'
           }}>
             Idli Vada Sambhar — multiples & LCM game
+          </button>
+          <button type="button" onClick={() => setShowFracGym(true)} style={{
+            marginTop: '12px', marginLeft: '10px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '12px',
+            padding: '12px 24px', color: 'var(--clr-text)', fontWeight: 600, fontSize: '0.95rem', cursor: 'pointer'
+          }}>
+            Practice Gym — single-digit fractions (MCQ)
           </button>
         </div>
       </div>
@@ -54553,7 +54564,7 @@ const GYM_OPTION_LABEL = { A: '1', B: '2', C: '3', D: '4' }
  * question as a 4-button options grid instead of a free-form text input.
  */
 function makeMCQuizApp({ title, subtitle, apiPath, diffLabels, tip, adaptiveOnly, topicKey }) {
-  return function GeneratedMCQuizApp({ onBack, isGoalMode = false }) {
+  return function GeneratedMCQuizApp({ onBack, backLabel = 'Home', isGoalMode = false }) {
     const diffs = Object.keys(diffLabels)
     const [difficulty, setDifficulty] = useState(diffs[0])
     // When adaptiveOnly is set (used by all gym puzzles), the difficulty
@@ -54774,7 +54785,7 @@ function makeMCQuizApp({ title, subtitle, apiPath, diffLabels, tip, adaptiveOnly
     const curAdaptLevel = adaptiveLevel(adaptScore)
 
     return (
-      <QuizLayout title={title} subtitle={subtitle} onBack={onBack} timer={started && !finished && sessionGoal !== 'perfect' ? timer : null} sessionGoal={sessionGoal}>
+      <QuizLayout title={title} subtitle={subtitle} onBack={onBack} backLabel={backLabel} timer={started && !finished && sessionGoal !== 'perfect' ? timer : null} sessionGoal={sessionGoal}>
         {!started && !finished && <div className="welcome-box">
           <p className="welcome-text" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
             <span>Practice {title.toLowerCase()}!</span>
@@ -55822,6 +55833,7 @@ function MatrixBox({ matrix, label }) {
 }
 
 function DotProdApp({ onBack, isGoalMode = false }) {
+  const [showGym, setShowGym] = useState(false)
   const DIFFS = ['easy', 'medium', 'hard', 'extrahard']
   const DIFF_LABELS_DP = { easy: 'Easy — 2D Dot', medium: 'Medium — 2D / 3D', hard: 'Hard — Matrix ×', extrahard: 'Extra Hard — Fill Blanks' }
 
@@ -56112,6 +56124,10 @@ const loadQuestion = async () => {
     return <div className="question-prompt" style={{ fontSize: '1.3rem', margin: '20px 0', lineHeight: '1.6' }}><GlossaryText text={question.prompt} /></div>
   }
 
+  if (showGym) {
+    return <DotProdGymApp onBack={() => setShowGym(false)} backLabel="Dot Products" isGoalMode={isGoalMode} />
+  }
+
   return (
     <QuizLayout title="Dot Products" subtitle="Vectors, matrix multiply, fill blanks" onBack={onBack} timer={started && !finished && sessionGoal !== 'perfect' ? timer : null} sessionGoal={sessionGoal}>
       {!started && !finished && <div className="welcome-box">
@@ -56173,6 +56189,12 @@ const loadQuestion = async () => {
           <input className="answer-input question-count-input" type="text" value={numQuestions} onChange={e => { const v = e.target.value; if (v === '' || (/^\d+$/.test(v) && Number(v) <= 100)) setNumQuestions(v) }} />
         </div>
         <div className="button-row"><button onClick={startQuiz}>Start Quiz</button></div>
+        <button type="button" onClick={() => setShowGym(true)} style={{
+          marginTop: '14px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '6px',
+          padding: '10px 24px', color: 'var(--clr-text-soft)', fontWeight: 600, fontSize: '0.9rem', cursor: 'pointer'
+        }}>
+          Practice Gym — 2D/3D dot products (MCQ)
+        </button>
       </div>}
       {started && !finished && <>
         <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.3rem' }}>
@@ -56373,17 +56395,69 @@ const SimilarityApp = makeQuizApp({
   placeholders: 'e.g. 24',
 })
 
-const LinearEqApp = makeQuizApp({
+const LinearEqQuizApp = makeQuizApp({
   title: 'Linear Equations', subtitle: 'Solve for x', apiPath: 'lineareq-api', topicKey: 'linear-equations',
   diffLabels: { easy: 'Easy — ax+b=c', medium: 'Medium — ax+b=cx+d', hard: 'Hard — a(bx+c)=d', extrahard: 'Extra Hard — (ax+b)/c=d' },
   placeholders: 'e.g. 3 or -2.5',
 })
 
-const DecimalsApp = makeQuizApp({
+function LinearEqApp(props) {
+  const [showGym, setShowGym] = useState(false)
+
+  if (showGym) {
+    return <LinEqGymApp onBack={() => setShowGym(false)} backLabel="Linear Equations" isGoalMode={props.isGoalMode} />
+  }
+
+  return (
+    <LinearEqQuizApp
+      {...props}
+      extraStartButton={
+        <button
+          type="button"
+          onClick={() => setShowGym(true)}
+          style={{
+            marginTop: '16px', background: 'transparent', border: '1px solid #5B5048', borderRadius: '6px',
+            padding: '10px 24px', color: '#A89C93', fontWeight: 600, fontSize: '0.9rem', cursor: 'pointer'
+          }}
+        >
+          Practice Gym — solve linear equations (MCQ)
+        </button>
+      }
+    />
+  )
+}
+
+const DecimalsQuizApp = makeQuizApp({
   title: 'Decimals', subtitle: 'Add, subtract, multiply, divide', apiPath: 'decimals-api', topicKey: 'decimals',
   diffLabels: { easy: 'Easy — Add', medium: 'Medium — Subtract', hard: 'Hard — Multiply', extrahard: 'Extra Hard — Divide' },
   placeholders: 'e.g. 6.1',
 })
+
+function DecimalsApp(props) {
+  const [showGym, setShowGym] = useState(false)
+
+  if (showGym) {
+    return <GymDecimalsApp onBack={() => setShowGym(false)} backLabel="Decimals" isGoalMode={props.isGoalMode} />
+  }
+
+  return (
+    <DecimalsQuizApp
+      {...props}
+      extraStartButton={
+        <button
+          type="button"
+          onClick={() => setShowGym(true)}
+          style={{
+            marginTop: '16px', background: 'transparent', border: '1px solid #5B5048', borderRadius: '6px',
+            padding: '10px 24px', color: '#A89C93', fontWeight: 600, fontSize: '0.9rem', cursor: 'pointer'
+          }}
+        >
+          Practice Gym — signed decimal × decimal (MCQ)
+        </button>
+      }
+    />
+  )
+}
 
 const PermCombApp = makeQuizApp({
   title: 'Perm. & Comb.', subtitle: 'Permutations & combinations', apiPath: 'permcomb-api', topicKey: 'permutations-and-combinations',
@@ -60117,6 +60191,7 @@ function PercentApp({
  * For 'evaluate' questions: user enters a number or fraction (e.g. "8", "1/4")
  */
 function IndicesApp({ onBack, isGoalMode = false }) {
+  const [showGym, setShowGym] = useState(false)
   const [difficulty, setDifficulty] = useState('easy')
   const [isAdaptive, setIsAdaptive] = useState(false)
   const [adaptScore, setAdaptScore] = useState(0)
@@ -60279,6 +60354,10 @@ const loadQuestion = async () => {
 
   const curAdaptLevel = adaptiveLevel(adaptScore)
 
+  if (showGym) {
+    return <IndicesGymApp onBack={() => setShowGym(false)} backLabel="Indices" isGoalMode={isGoalMode} />
+  }
+
   return (
     <QuizLayout title="Indices" subtitle="Laws of exponents" onBack={onBack} timer={started && !finished && sessionGoal !== 'perfect' ? timer : null} sessionGoal={sessionGoal}>
       {!started && !finished && <div className="welcome-box">
@@ -60343,6 +60422,12 @@ const loadQuestion = async () => {
           <input className="answer-input question-count-input" type="text" value={numQuestions} onChange={e => { const v = e.target.value; if (v === '' || (/^\d+$/.test(v) && Number(v) <= 100)) setNumQuestions(v) }} />
         </div>
         <div className="button-row"><button onClick={startQuiz}>Start Quiz</button></div>
+        <button type="button" onClick={() => setShowGym(true)} style={{
+          marginTop: '14px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '6px',
+          padding: '10px 24px', color: 'var(--clr-text-soft)', fontWeight: 600, fontSize: '0.9rem', cursor: 'pointer'
+        }}>
+          Practice Gym — index laws (MCQ)
+        </button>
       </div>}
 
       {started && !finished && <>
@@ -62096,6 +62181,7 @@ function coeffsToPolyStr(coeffs) {
  * @param {Function} props.onBack - Callback to return to home menu
  */
 function PolyMulApp({ onBack, isGoalMode = false }) {
+  const [showGym, setShowGym] = useState(false)
   // Difficulty level: 'easy' | 'medium' | 'hard' | 'extrahard'
   const [difficulty, setDifficulty] = useState('easy')
   // Adaptive mode enabled?
@@ -62301,6 +62387,10 @@ const loadQuestion = async () => {
   const diffLabels = { easy: 'Easy — Small terms', medium: 'Medium — Moderate', hard: 'Hard — Large terms', extrahard: 'Extra Hard — Higher degree' }
   const curAdaptLevel = adaptiveLevel(adaptScore)
 
+  if (showGym) {
+    return <PolyGymApp onBack={() => setShowGym(false)} backLabel="Poly Multiply" isGoalMode={isGoalMode} />
+  }
+
   return (
     <QuizLayout title="Poly Multiply" subtitle="Multiply two polynomials and enter the coefficients" onBack={onBack} timer={started && !finished && sessionGoal !== 'perfect' ? timer : null} sessionGoal={sessionGoal}>
       {!started && !finished && <div className="welcome-box">
@@ -62365,6 +62455,12 @@ const loadQuestion = async () => {
           <input className="answer-input question-count-input" type="text" value={numQuestions} onChange={e => { const v = e.target.value; if (v === '' || (/^\d+$/.test(v) && Number(v) <= 100)) setNumQuestions(v) }} />
         </div>
         <div className="button-row"><button onClick={startQuiz}>Start Quiz</button></div>
+        <button type="button" onClick={() => setShowGym(true)} style={{
+          marginTop: '14px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '6px',
+          padding: '10px 24px', color: 'var(--clr-text-soft)', fontWeight: 600, fontSize: '0.9rem', cursor: 'pointer'
+        }}>
+          Practice Gym — arithmetic → monomial algebra (MCQ)
+        </button>
       </div>}
       {started && !finished && <>
         <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.3rem' }}>
@@ -63768,6 +63864,7 @@ const loadQuestion = async () => {
  * @param {Function} props.onBack - Callback to return to home menu
  */
 function FuncEvalApp({ onBack, isGoalMode = false }) {
+  const [showGym, setShowGym] = useState(false)
   // ─────── Quiz State Management ──────────────────────────────────
   // Difficulty level: 'easy' | 'medium' | 'hard' (number of variables)
   const [difficulty, setDifficulty] = useState('easy')
@@ -63951,6 +64048,10 @@ const loadQuestion = async () => {
   const diffLabels = { easy: 'Easy — f(x)', medium: 'Medium — f(x,y)', hard: 'Hard — f(x,y,z)', extrahard: 'Extra Hard — Nested' }
   const curAdaptLevel = adaptiveLevel(adaptScore)
 
+  if (showGym) {
+    return <FuncGymApp onBack={() => setShowGym(false)} backLabel="Functions" isGoalMode={isGoalMode} />
+  }
+
   return (
     <QuizLayout title="Functions" subtitle="Evaluate the function at the given values" onBack={onBack} timer={started && !finished && sessionGoal !== 'perfect' ? timer : null} sessionGoal={sessionGoal}>
       {!started && !finished && <div className="welcome-box">
@@ -64015,6 +64116,12 @@ const loadQuestion = async () => {
           <input className="answer-input question-count-input" type="text" value={numQuestions} onChange={e => { const v = e.target.value; if (v === '' || (/^\d+$/.test(v) && Number(v) <= 100)) setNumQuestions(v) }} />
         </div>
         <div className="button-row"><button onClick={startQuiz}>Start Quiz</button></div>
+        <button type="button" onClick={() => setShowGym(true)} style={{
+          marginTop: '14px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '6px',
+          padding: '10px 24px', color: 'var(--clr-text-soft)', fontWeight: 600, fontSize: '0.9rem', cursor: 'pointer'
+        }}>
+          Practice Gym — evaluate small polynomials (MCQ)
+        </button>
       </div>}
       {started && !finished && <>
         <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.3rem' }}>
@@ -67189,7 +67296,7 @@ function TatsavitLineApp({ onBack, isGoalMode = false }) {
  * @param {Function} props.onBack - Callback when back button is clicked
  * @param {React.ReactNode} props.children - Quiz content to display
  */
-export function QuizLayout({ title, subtitle, onBack, children, timer, sessionGoal }) {
+export function QuizLayout({ title, subtitle, onBack, backLabel = 'Home', children, timer, sessionGoal }) {
   // Derive display values from the timer object
   const isSpeed   = timer && (timer.mode === 'speed'   || sessionGoal === 'speed')
   const isPerfect = sessionGoal === 'perfect'
@@ -67254,7 +67361,7 @@ export function QuizLayout({ title, subtitle, onBack, children, timer, sessionGo
   return (
     <>
       <div className="header-row">
-        <button className="back-button" onClick={onBack}>← Home</button>
+        <button className="back-button" onClick={onBack}>{backLabel.startsWith('←') ? backLabel : `← ${backLabel}`}</button>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {goalBadge}
           {timerDisplay}
