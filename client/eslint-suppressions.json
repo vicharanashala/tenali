@@ -128,11 +128,6 @@
       "count": 1
     }
   },
-  "src/components/HintSystem/useHints.jsx": {
-    "no-undef": {
-      "count": 1
-    }
-  },
   "src/components/KeyTerms.jsx": {
     "react-hooks/set-state-in-effect": {
       "count": 1
