@@ -1,4 +1,25 @@
 import React, { useEffect, useState } from 'react'
+/* ── Extended Euclidean Algorithm App ──────────────── */
+/**
+ * ExtendedEuclidApp Component
+ * Interactive extended Euclidean algorithm visualization
+ * Features:
+ *   - Compute gcd(a, b) and coefficients x, y such that ax + by = gcd(a, b)
+ *   - Step-by-step table showing r, s, t values and quotients
+ *   - Division breakdown showing each step: r_i = q_i * r_(i+1) + r_(i+2)
+ *   - Verification: shows ax + by = gcd result
+ *
+ * Algorithm (Extended Euclidean):
+ *   1. Initialize r_0=a, r_1=b, s_0=1, s_1=0, t_0=0, t_1=1
+ *   2. While r_1 ≠ 0:
+ *        q = floor(r_0 / r_1)
+ *        r_2 = r_0 - q*r_1
+ *        s_2 = s_0 - q*s_1
+ *        t_2 = t_0 - q*t_1
+ *        Shift: r_0←r_1, r_1←r_2, s_0←s_1, s_1←s_2, t_0←t_1, t_1←t_2
+ *   3. gcd = r_0, x = s_0, y = t_0
+ *   Invariant: r_i = s_i*a + t_i*b (verified in table)
+ */
 function ExtendedEuclidApp() {
   // ─────── Input State ──────────────────────────────────
   // First integer input (as string for input field)
