@@ -19,19 +19,685 @@
 ---
 
 <!-- live-changelog:start -->
-### 📊 Total: 882 commits · 53 active days · 28 unique authors
+### 📊 Total: 1219 commits · 100 active days · 64 unique authors
 
 > **📖 How to read this:** Each entry shows a clickable SHA, the author, and a one-line subject. Sub-bullets show the **exact files touched** with per-file `+additions −deletions`, the **total line stats**, and (when present) the **commit body** explaining what & why.
 
-#### 📅 2026-08-22  <sub>(2 commits)</sub>
+#### 📅 2026-12-11  <sub>(3 commits)</sub>
 
+- ♻️ [`bc385e00`](https://github.com/vicharanashala/tenali/commit/bc385e0022ec0be11908678434ed393ad88c7f2b) — **laxman-y** — extract IntervalSchedulingApp into apps/ (#499)
+    - 📁 **2 files:** `client/src/App.jsx` `+1 −424`, `client/src/apps/IntervalSchedulingApp.jsx` `+427 −0`
+    - 📊 **`+428 −424`** · 2 files
+- ♻️ [`c73e2c27`](https://github.com/vicharanashala/tenali/commit/c73e2c275c8c87bd3f615c095349b57b4287159c) — **laxman-y** — Extract CustomApp into a separate component (#490)
+    - 📁 **3 files:** `client/eslint-suppressions.json` `+23 −6`, `client/src/App.jsx` `+11 −1079`, `client/src/apps/CustomApp.jsx` `+1075 −0`
+    - 📊 **`+1109 −1085`** · 3 files
+- ♻️ [`d1762b88`](https://github.com/vicharanashala/tenali/commit/d1762b885c487099995961f7b2b3d0418aa12848) — **laxman-y** — extract TatsavitApp into apps/ (#487)
+    - 📁 **2 files:** `client/src/App.jsx` `+3 −614`, `client/src/apps/TatsavitApp.jsx` `+624 −0`
+    - 📊 **`+627 −614`** · 2 files
+
+#### 📅 2026-11-17  <sub>(4 commits)</sub>
+
+- 🐛 [`6b7d5005`](https://github.com/vicharanashala/tenali/commit/6b7d5005b324e6f6138d98b139d2502dec1c3a45) — **jgupta05072003-code** — accept equivalent answers, state rounding, fix content and add tests (follow-up to #519) (#524)
+    - 📁 **7 files:** `client/src/detective-answer.js` `+97 −11`, `client/src/detective-app.jsx` `+9 −2`, `client/src/detective-board-cases.js` `+2 −2`, `client/src/detective-board-engine.js` `+1 −1`, `client/src/detective-generators.js` `+79 −37`, `client/src/detective-generators.test.js` `+1 −1`, `client/src/detective-leftovers.test.js` `+402 −0`
+    - 📊 **`+591 −54`** · 7 files
+- 📌 [`062e3444`](https://github.com/vicharanashala/tenali/commit/062e344456c2eb98b2e521135b09d8c4dc2a2b17) — **Code-Zero07** — Add Detective Agency case files and Detective Board gameplay for Grade 2 learners (#519)
+    - 📁 **18 files:** `client/src/App.css` `+90 −0`, `client/src/detective-answer.js` `+148 −0`, `client/src/detective-answer.test.js` `+97 −0`, `client/src/detective-app.jsx` `+2436 −281`, `client/src/detective-board-app.jsx` `+1790 −0`, `client/src/detective-board-cases.js` `+1130 −0`, `client/src/detective-board-engine.js` `+544 −0`, `client/src/detective-board.css` `+2419 −0` *(+10 more in [`062e3444`](https://github.com/vicharanashala/tenali/commit/062e344456c2eb98b2e521135b09d8c4dc2a2b17))*
+    - 📊 **`+12951 −281`** · 18 files
+- 📌 [`d2e14d1e`](https://github.com/vicharanashala/tenali/commit/d2e14d1e2af0ded5fefd3ecebaf27b95ba2cd913) — **Jaspreet-j** — Fix fold in guess the number (#523)
+    - 📁 **2 files:** `client/src/App.jsx` `+31 −4`, `client/src/features/tiles.js` `+0 −1`
+    - 📊 **`+31 −5`** · 2 files
+- 📝 [`e2f40698`](https://github.com/vicharanashala/tenali/commit/e2f4069835a370fe23a29b134e8900d3f06c0f8b) — **Jaspreet-j** — add onboarding document (Jaspreet Kaur) (#433)
+    - 📁 **1 file:** `Ideas/ONBOARDING-Jaspreet-Kaur.md` `+112 −0`
+    - 📊 **`+112 −0`** · 1 file
+
+#### 📅 2026-11-12  <sub>(2 commits)</sub>
+
+- ✨ [`48a7ed38`](https://github.com/vicharanashala/tenali/commit/48a7ed38604268f97c1ba90db663ad2ccd98107c) — **jgupta05072003-code** — serve ICT/ submissions at /summership/ict with a sandbox CSP (#515)
+    - 📁 **1 file:** `server/index.js` `+16 −0`
+    - 📊 **`+16 −0`** · 1 file
+- 📝 [`30ec729a`](https://github.com/vicharanashala/tenali/commit/30ec729ae4e84fcfb25b8ddfd9ffc833bfd77cee) — **jgupta05072003-code** — add ICT folder for ICT course material (#514)
+    - 📁 **1 file:** `ICT/README.md` `+3 −0`
+    - 📊 **`+3 −0`** · 1 file
+
+#### 📅 2026-11-10  <sub>(9 commits)</sub>
+
+- 🔧 [`106fd137`](https://github.com/vicharanashala/tenali/commit/106fd137d7dbc3374326b495611c31a819027876) — **25f2002654** — pin the Node.js version and fail closed on an unpatched runtime (#466) (#474)
+    - 📁 **5 files:** `DEPLOYMENT.md` `+51 −0`, `render.yaml` `+9 −1`, `server/__tests__/runtimeVersion.test.js` `+151 −0`, `server/deploy/check-node-version.js` `+118 −0`, `server/package.json` `+3 −0`
+    - 📊 **`+332 −1`** · 5 files
+- 🐛 [`5b7add98`](https://github.com/vicharanashala/tenali/commit/5b7add989b21d4febdd4acd53fb1b1e5f767ef8e) — **Tarang** — update vulnerable client and server dependencies (#507)
+    - 📁 **4 files:** `.gitignore` `+3 −0`, `client/package-lock.json` `+313 −353`, `client/package.json` `+8 −0`, `server/package-lock.json` `+171 −141`
+    - 📊 **`+495 −494`** · 4 files
+- 🐛 [`47f08d99`](https://github.com/vicharanashala/tenali/commit/47f08d990c1c51f2a6360def09331fba5e54eb9f) — **Tarang** — add next round button (#505)
+    - 📁 **1 file:** `client/src/App.jsx` `+5 −0`
+    - 📊 **`+5 −0`** · 1 file
+- 🐛 [`79a95693`](https://github.com/vicharanashala/tenali/commit/79a95693bca6d56b2b9ad65137dbb1c6e3a50014) — **sweta010708-ai** — improve balance scale weight bank and quiz timers (#357)
+    - 📁 **5 files:** `client/eslint-suppressions.json` `+2 −5`, `client/src/App.jsx` `+50 −88`, `client/src/balanceScaleBank.js` `+32 −0`, `client/src/quizFixes.test.jsx` `+143 −0`, `client/src/vachana/index.jsx` `+1 −0`
+    - 📊 **`+228 −93`** · 5 files
+- ✨ [`bb6f457f`](https://github.com/vicharanashala/tenali/commit/bb6f457fb646a02c7e733f6e763a598c55c7a29d) — **Gurnoor Singh** — make pretty URLs like /trig open their mode (#452)
+    - 📁 **1 file:** `client/src/App.jsx` `+50 −0`
+    - 📊 **`+50 −0`** · 1 file
+- ✨ [`5a079771`](https://github.com/vicharanashala/tenali/commit/5a079771374b70682d56b0500d045c2da3c60e80) — **Gurnoor Singh** — fold the Origin tile into Basic Arithmetic (#451)
+    - 📁 **2 files:** `client/src/App.jsx` `+18 −5`, `client/src/features/tiles.js` `+0 −1`
+    - 📊 **`+18 −6`** · 2 files
+- 🐛 [`40232559`](https://github.com/vicharanashala/tenali/commit/40232559e67d79c874cd59b66016a09cde695ac7) — **Gurnoor Singh** — clear CureFlow's eslint errors without changing behaviour (#448)
+    - 📁 **4 files:** `client/eslint-suppressions.json` `+0 −5`, `client/src/monsters/CureFlow.jsx` `+61 −58`, `client/src/monsters/CureFlow.test.jsx` `+117 −0`, `client/src/monsters/monsterStore.js` `+7 −3`
+    - 📊 **`+185 −66`** · 4 files
+- 📝 [`77202bdd`](https://github.com/vicharanashala/tenali/commit/77202bddedbaca0c6c91601b6e8914a187d1e4f1) — **Disha** — add project opener, target audience, and branch deployment model (#232) (#377)
+    - 📁 **1 file:** `README.md` `+47 −3`
+    - 📊 **`+47 −3`** · 1 file
+- 📝 [`e259acff`](https://github.com/vicharanashala/tenali/commit/e259acff997e966bd2fadafe95a7c64b72633815) — **Sonali Bharti** — add Sonali onboarding document (#496)
+    - 📁 **1 file:** `Ideas/ONBOARDING-Sonali-Bharti.md` `+181 −0`
+    - 📊 **`+181 −0`** · 1 file
+
+#### 📅 2026-11-06  <sub>(1 commit)</sub>
+
+- 📝 [`61f0bc2c`](https://github.com/vicharanashala/tenali/commit/61f0bc2c190d5ccd288a9af2241e0c70e6023eeb) — **jgupta05072003-code** — add MIT license (#509)
+    - 📁 **1 file:** `LICENSE` `+21 −0`
+    - 📊 **`+21 −0`** · 1 file
+
+#### 📅 2026-10-28  <sub>(11 commits)</sub>
+
+- 🐛 [`e4d9fe44`](https://github.com/vicharanashala/tenali/commit/e4d9fe443cc0d69306b69b1d66c46277467a99a9) — **25f2002654** — send the Contrast practice buttons to real practice screens (#473) (#480)
+    - 📁 **2 files:** `client/src/ContrastChallengeApp.jsx` `+9 −4`, `client/src/navigationTargets.test.js` `+49 −0`
+    - 📊 **`+58 −4`** · 2 files
+- ✨ [`8ff8b8c4`](https://github.com/vicharanashala/tenali/commit/8ff8b8c4ee690286c3b7dcd8b5027b23fa88cd93) — **25f2002654** — serve GET /api/health, the path render.yaml already probes (#469) (#478)
+    - 📁 **2 files:** `server/__tests__/health.test.js` `+63 −0`, `server/index.js` `+17 −0`
+    - 📊 **`+80 −0`** · 2 files
+- 👷 [`9710f94d`](https://github.com/vicharanashala/tenali/commit/9710f94d85119a5c3e95d255f350738bb30f93a0) — **25f2002654** — audit the committed lockfiles and run CI on the pinned runtime (#470) (#477)
+    - 📁 **2 files:** `.github/workflows/test.yml` `+37 −4`, `.nvmrc` `+1 −0`
+    - 📊 **`+38 −4`** · 2 files
+- 🐛 [`800bc260`](https://github.com/vicharanashala/tenali/commit/800bc260255f4f5edcb4e680b8309cfaab8ea19c) — **25f2002654** — clear the client advisories that are fixable in range (#468) (#476)
+    - 📁 **1 file:** `client/package-lock.json` `+10 −10`
+    - 📊 **`+10 −10`** · 1 file
+- 🐛 [`90aeb3d7`](https://github.com/vicharanashala/tenali/commit/90aeb3d78685f021615a6b24429f57752a502e04) — **25f2002654** — clear the server advisories in the lockfile (#467) (#475)
+    - 📁 **2 files:** `server/package-lock.json` `+22 −18`, `server/package.json` `+3 −0`
+    - 📊 **`+25 −18`** · 2 files
+- 🐛 [`c5f043da`](https://github.com/vicharanashala/tenali/commit/c5f043dad2e2a60fc1ffb536454659451ce88e20) — **25f2002654** — gate the proctor read routes and the emotion routes behind auth (#471) (#479)
+    - 📁 **3 files:** `client/src/proctor/ProctorDashboard.jsx` `+27 −0`, `server/__tests__/proctorAuthz.test.js` `+132 −0`, `server/index.js` `+26 −13`
+    - 📊 **`+185 −13`** · 3 files
+- 👷 [`f9531173`](https://github.com/vicharanashala/tenali/commit/f95311737515b34a93f26058b262a7817bb0b9a5) — **Sonali Bharti** — baseline existing client lint errors (#432)
+    - 📁 **5 files:** `.github/workflows/test.yml` `+2 −15`, `CONTRIBUTING.md` `+1 −1`, `client/eslint-suppressions.json` `+2 −13`, `client/package.json` `+1 −1`, `client/vite.config.js` `+0 −25`
+    - 📊 **`+6 −55`** · 5 files
+- 📝 [`a330c800`](https://github.com/vicharanashala/tenali/commit/a330c800990e6bbe309404ef6709bdb6aae7888c) — **Swati Jain** — add contributor onboarding document — Swati Jain (#484)
+    - 📁 **1 file:** `Ideas/ONBOARDING-Swati-Jain.md` `+343 −0`
+    - 📊 **`+343 −0`** · 1 file
+- 📝 [`5a7b862b`](https://github.com/vicharanashala/tenali/commit/5a7b862b6dc71bab3ceaae0f8e097c096d52731d) — **Shreya S Salian** — add onboarding document (Shreya S Salian) (#454)
+    - 📁 **1 file:** `Ideas/ONBOARDING-Shreya-S-Salian.md` `+57 −0`
+    - 📊 **`+57 −0`** · 1 file
+- 📝 [`12fa9e99`](https://github.com/vicharanashala/tenali/commit/12fa9e99aa4ee4f72c7203f714dce9ceadf7f76b) — **Gurnoor Singh** — add onboarding document for Gurnoor Singh (#440)
+    - 📁 **1 file:** `Ideas/ONBOARDING-Gurnoor-Singh.md` `+316 −0`
+    - 📊 **`+316 −0`** · 1 file
+- 📝 [`adac4f4d`](https://github.com/vicharanashala/tenali/commit/adac4f4d71b12a955fd05925be42795ab55d31d4) — **sweta010708-ai** — onboarding document (#437)
+    - 📁 **1 file:** `Ideas/ONBOARDING-Sweta-Vishwakarma.md` `+123 −0`
+    - 📊 **`+123 −0`** · 1 file
+
+#### 📅 2026-10-22  <sub>(2 commits)</sub>
+
+- 🐛 [`02a90efb`](https://github.com/vicharanashala/tenali/commit/02a90efb47968a056f4ac5a718334dcd10f30fd4) — **jgupta05072003-code** — stop Multiplication and Twin Hunt throwing on every question (#459)
+    - 📁 **1 file:** `client/src/App.jsx` `+18 −8`
+    - 📊 **`+18 −8`** · 1 file
+- 🐛 [`10b8fdd7`](https://github.com/vicharanashala/tenali/commit/10b8fdd796082fafa51812c2e50ebaeaf00736c8) — **jgupta05072003-code** — load graph-data.json relative to the app base URL (#458)
+    - 📁 **1 file:** `client/src/pathMapHelpers.js` `+2 −2`
+    - 📊 **`+2 −2`** · 1 file
+
+#### 📅 2026-10-19  <sub>(18 commits)</sub>
+
+- 📌 [`3406e6d2`](https://github.com/vicharanashala/tenali/commit/3406e6d2782a8c5ca2f18f8a72d43eb36da8acc6) — **Swati Jain** — Solved issue #182 Curiosity Mode UI breakage, missing Visual Riddle images, duplicate Vachana menu entry, and quiz UI breakdown (Column Addition & Addition) (#401)
+    - 📁 **2 files:** `client/src/App.css` `+157 −11`, `client/src/App.jsx` `+13 −2`
+    - 📊 **`+170 −13`** · 2 files
+- ♻️ [`d1dcab02`](https://github.com/vicharanashala/tenali/commit/d1dcab027b2d4da81c13db9c922ab196b9f86e61) — **Rhytam Biswas** — create apps/ and extract CoordGeomInteractiveApp (#235) (#426)
+    - 📁 **4 files:** `client/eslint-suppressions.json` `+1 −1`, `client/src/App.jsx` `+3 −257`, `client/src/apps/CoordGeomInteractiveApp.jsx` `+258 −0`, `client/src/apps/README.md` `+50 −0`
+    - 📊 **`+312 −258`** · 4 files
+- 🐛 [`c99a5065`](https://github.com/vicharanashala/tenali/commit/c99a5065db7d80387c477f58db44a2e3f34c3d78) — **Vedhiga** — use pushState for mode changes and handle popstate (fixes #245) (#425)
+    - 📁 **1 file:** `client/src/App.jsx` `+25 −1`
+    - 📊 **`+25 −1`** · 1 file
+- 🐛 [`00770fe5`](https://github.com/vicharanashala/tenali/commit/00770fe55791a669a60e1895f2b49eeabf0f84bc) — **25f2002654** — silence exhaustive-deps warning (#265) (#341)
+    - 📁 **1 file:** `client/src/WaterJugLab.jsx` `+4 −0`
+    - 📊 **`+4 −0`** · 1 file
+- 🐛 [`4a360530`](https://github.com/vicharanashala/tenali/commit/4a3605302439a9bff3023fc18187d70f229e93f4) — **25f2002654** — silence react-hooks/exhaustive-deps warning (#340)
+    - 📁 **1 file:** `client/src/PlaygroundApp.jsx` `+4 −0`
+    - 📊 **`+4 −0`** · 1 file
+- 📌 [`cfdb0529`](https://github.com/vicharanashala/tenali/commit/cfdb05298a09f48c688a65b3f5115f62dacad542) — **Anshika-o** — Fix/lint battleapp blank page crash (reset to lobby ) (#438)
+    - 📁 **1 file:** `client/src/BattleApp.jsx` `+20 −52`
+    - 📊 **`+20 −52`** · 1 file
+- 🐛 [`ec7c85bb`](https://github.com/vicharanashala/tenali/commit/ec7c85bbf912cc0d8714073979edb104a4efd828) — **V T Rushi Kannan** — resolve SchemaClassifier ESLint errors (#261) (#424)
+    - 📁 **2 files:** `client/eslint-suppressions.json` `+0 −5`, `client/src/vachana/exercises/SchemaClassifier.jsx` `+26 −14`
+    - 📊 **`+26 −19`** · 2 files
+- 🐛 [`6f17f5ad`](https://github.com/vicharanashala/tenali/commit/6f17f5adb872c1107e6fc6f6841f64105e354d94) — **V T Rushi Kannan** — resolve EquationToStory ESLint errors (#262) (#423)
+    - 📁 **2 files:** `client/eslint-suppressions.json` `+0 −8`, `client/src/vachana/exercises/EquationToStory.jsx` `+15 −6`
+    - 📊 **`+15 −14`** · 2 files
+- 🐛 [`dc9f17a5`](https://github.com/vicharanashala/tenali/commit/dc9f17a5c9ee621405b8b38343d128a4774fa092) — **Shreya S Salian** — add Vachana home-grid tile and remove duplicate hamburger entries (#436)
+    - 📁 **2 files:** `client/src/App.jsx` `+0 −12`, `client/src/features/tiles.js` `+1 −0`
+    - 📊 **`+1 −12`** · 2 files
+- 🐛 [`64a4d19c`](https://github.com/vicharanashala/tenali/commit/64a4d19c6ac63076515f282d8776bc86d2ce25aa) — **Sai Sowjanya Meka** — remove obsolete fetchInterceptor eslint suppression (#358)
+- ✨ [`63a9f900`](https://github.com/vicharanashala/tenali/commit/63a9f900ae2c4ee2218d5e5b3f250bff6901fec9) — **halima-parvin** — added change for the shelf (#342)
+    - 📁 **1 file:** `client/src/features/tiles.js` `+1 −0`
+    - 📊 **`+1 −0`** · 1 file
+- ✨ [`cc28e4b1`](https://github.com/vicharanashala/tenali/commit/cc28e4b1f2adce7fede0afae2d83b63f4b21251e) — **Shreya S Salian** — add Mensuration Lab tile under Shape & Space (#435)
+    - 📁 **1 file:** `client/src/features/tiles.js` `+1 −0`
+    - 📊 **`+1 −0`** · 1 file
+- 📝 [`fe764a10`](https://github.com/vicharanashala/tenali/commit/fe764a10431027cc7aad7fbaf8a89da57e48d200) — **Shreya S Salian** — fix contradictory puzzle counts in README (#434)
+    - 📁 **1 file:** `README.md` `+57 −55`
+    - 📊 **`+57 −55`** · 1 file
+- 🐛 [`ebb07518`](https://github.com/vicharanashala/tenali/commit/ebb0751833d252bedd0d5a000ae8acf4f88a6fb2) — **Sneha Jindal** — use consistent 2 d.p. rounding in answer checks (closes #179) (#396)
+    - 📁 **2 files:** `server/routes/geometry.js` `+1 −1`, `server/routes/misc.js` `+2 −2`
+    - 📊 **`+3 −3`** · 2 files
+- 🐛 [`aa79debf`](https://github.com/vicharanashala/tenali/commit/aa79debf49f409bfbe2973e30cd7aa26d467736f) — **Megana Kurugodu** — resolve issue 178 question generation bugs (#362)
+    - 📁 **7 files:** `server/index.js` `+2 −1`, `server/lib/noRepeat.js` `+34 −0`, `server/routes/__tests__/issue178_extra.test.js` `+64 −0`, `server/routes/__tests__/issue178_math_bugs.test.js` `+179 −0`, `server/routes/algebra.js` `+26 −15`, `server/routes/geometry.js` `+2 −1`, `server/routes/misc.js` `+41 −12`
+    - 📊 **`+348 −29`** · 7 files
+- 🧪 [`f45c6786`](https://github.com/vicharanashala/tenali/commit/f45c6786e57aa335ec419165a5e27bd75d305e74) — **Lakshit Verma** — add frontend testing infrastructure (#337)
+    - 📁 **8 files:** `.github/workflows/test.yml` `+21 −0`, `CONTRIBUTING.md` `+47 −0`, `README.md` `+10 −0`, `client/package-lock.json` `+510 −7`, `client/package.json` `+9 −2`, `client/src/lib/concept/conceptApi.test.js` `+150 −0`, `client/test/setup.js` `+15 −0`, `client/vitest.config.js` `+22 −10`
+    - 📊 **`+784 −19`** · 8 files
+- ♻️ [`35f902ac`](https://github.com/vicharanashala/tenali/commit/35f902ac26c249282afeadfa5f84b1fb08dcec75) — **Aadya Singh** — extract shared math helpers (#153)
+    - 📁 **15 files:** `server/index.js` `+12 −10`, `server/labRoutes.js` `+2 −2`, `server/lib/dailyWarmup.js` `+2 −6`, `server/lib/mathHelpers.js` `+95 −0`, `server/lib/sudoku.js` `+1 −1`, `server/routes/advanced.js` `+65 −68`, `server/routes/algebra.js` `+17 −34`, `server/routes/arithmetic.js` `+8 −8` *(+7 more in [`35f902ac`](https://github.com/vicharanashala/tenali/commit/35f902ac26c249282afeadfa5f84b1fb08dcec75))*
+    - 📊 **`+304 −262`** · 15 files
+- 🐛 [`891bd147`](https://github.com/vicharanashala/tenali/commit/891bd147a738555e47da42eb06553c25240b9866) — **V T Rushi Kannan** — resolve EquationCraftingLab lint errors (#263) (#369)
+    - 📁 **3 files:** `Ideas/ONBOARDING-VT-Rushi-Kannan.md` `+166 −0`, `client/eslint-suppressions.json` `+0 −11`, `client/src/EquationCraftingLab.jsx` `+33 −27`
+    - 📊 **`+199 −38`** · 3 files
+
+#### 📅 2026-10-16  <sub>(3 commits)</sub>
+
+- 🐛 [`fe2c578c`](https://github.com/vicharanashala/tenali/commit/fe2c578cf4a1ba9d04dcae6a3bdabf0ee744e058) — **Sai Sowjanya Meka** — remove obsolete MonsterDetail eslint suppressions (#360)
+- 🐛 [`f5eaee30`](https://github.com/vicharanashala/tenali/commit/f5eaee307dbd70a0b937843098d3c3250348a1d8) — **Sai Sowjanya Meka** — remove obsolete HintModal eslint suppressions (#359)
+- 📝 [`cd08b642`](https://github.com/vicharanashala/tenali/commit/cd08b64297b51bdb127da98980abfdb5765c966c) — **Sai Sowjanya Meka** — add contributor onboarding (#361)
+    - 📁 **1 file:** `Ideas/ONBOARDING-Meka-Sai-Sowjanya.md` `+128 −0`
+    - 📊 **`+128 −0`** · 1 file
+
+#### 📅 2026-10-15  <sub>(3 commits)</sub>
+
+- 📌 [`27662d61`](https://github.com/vicharanashala/tenali/commit/27662d61f4ced43e138346220e673af928258f23) — **jgupta05072003-code** — 🔀 PR [#336](https://github.com/vicharanashala/tenali/pull/336) from `codefixxx` — fix/answer-validation-math-value
+- 📌 [`0b0a3c89`](https://github.com/vicharanashala/tenali/commit/0b0a3c89e963398a7b06f255d9e58f8079025e72) — **jgupta05072003-code** — 🔀 PR [#73](https://github.com/vicharanashala/tenali/pull/73) from `codefixxx` — feature/learning_path_v2
+- 🐛 [`ca33019f`](https://github.com/vicharanashala/tenali/commit/ca33019fa9e86e6e52d57dcc0ec580a952ff31da) — **codefixxx** — resolve linting errors and sync package-lock dependencies
+    - 📁 **4 files:** `client/eslint-suppressions.json` `+4 −198`, `client/package-lock.json` `+64 −20`, `client/src/App.jsx` `+9 −40`, `client/src/components/QuizLayout.jsx` `+1 −1`
+    - 📊 **`+78 −259`** · 4 files
+
+#### 📅 2026-10-13  <sub>(3 commits)</sub>
+
+- ♻️ [`5b67f33f`](https://github.com/vicharanashala/tenali/commit/5b67f33f4690bf0318ed6540d3449bc56ce6ce11) — **codefixxx** — rename mathHelpers to mathValueParser to avoid PR collision
+    - 📁 **2 files:** `server/lib/__tests__/{mathHelpers.test.js => mathValueParser.test.js}` `+2 −2`, `server/lib/{mathHelpers.js => mathValueParser.js}` `+1 −1`
+    - 📊 **`+3 −3`** · 2 files
+- ♻️ [`10992936`](https://github.com/vicharanashala/tenali/commit/10992936eea3382330e6790a0bd5cfd37fa3609c) — **codefixxx** — extract Pm helpers into pathMapHelpers.js and resolve ESLint errors
+    - 📁 **3 files:** `client/src/App.jsx` `+1 −1`, `client/src/PathMap.jsx` `+216 −613`, `client/src/pathMapHelpers.js` `+388 −0`
+    - 📊 **`+605 −614`** · 3 files
+- 📌 [`270eeb62`](https://github.com/vicharanashala/tenali/commit/270eeb62102400e1a314e60f3e5e75eb0b145ccc) — **codefixxx** — Restore client/package-lock.json to match main
+    - 📁 **1 file:** `client/package-lock.json` `+39 −83`
+    - 📊 **`+39 −83`** · 1 file
+
+#### 📅 2026-10-12  <sub>(2 commits)</sub>
+
+- 📌 [`f2c567ba`](https://github.com/vicharanashala/tenali/commit/f2c567ba4441e9f798c22f93b89c9e9f38ac09fe) — **jgupta05072003-code** — 🔀 PR [#410](https://github.com/vicharanashala/tenali/pull/410) from `vicharanashala` — fix/playground2-rce
+- 📌 [`549599fb`](https://github.com/vicharanashala/tenali/commit/549599fb0cb3935db65d005666947730452bde9b) — **Jinal Gupta** — Switch the code playground off until it runs in a sandbox
+    - 📁 **4 files:** `client/src/LocalCompilerApp.jsx` `+4 −0`, `server/compiler.js` `+37 −1`, `server/index.js` `+23 −4`, `server/playground2.test.js` `+70 −0`
+    - 📊 **`+134 −5`** · 4 files
+
+#### 📅 2026-10-09  <sub>(1 commit)</sub>
+
+- 📌 [`42224f48`](https://github.com/vicharanashala/tenali/commit/42224f48c4acb21f93139b729ec364afe77bf152) — **jgupta05072003-code** — Delete VERSION.md
+    - 📁 **1 file:** `VERSION.md` `+0 −374`
+    - 📊 **`+0 −374`** · 1 file
+
+#### 📅 2026-10-07  <sub>(5 commits)</sub>
+
+- 📌 [`f5f358c9`](https://github.com/vicharanashala/tenali/commit/f5f358c99d8745a07b51facc1c96bc47c010b568) — **Krishna Gelra** — 🔀 PR [#389](https://github.com/vicharanashala/tenali/pull/389) from `vicharanashala` — revert-384-fix/264-scribbleguess-eslint
+- 📌 [`dfa738e6`](https://github.com/vicharanashala/tenali/commit/dfa738e6c750ced249f5f0e74509f1252b0f5e72) — **Krishna Gelra** — Revert "fix(client): prune obsolete ScribbleGuessApp eslint suppressions (#264)"
+    - 📁 **2 files:** `client/eslint-suppressions.json` `+5 −0`, `client/src/ScribbleGuessApp.jsx` `+1 −1`
+    - 📊 **`+6 −1`** · 2 files
+- 📌 [`3bfa69d1`](https://github.com/vicharanashala/tenali/commit/3bfa69d1eb4525286a780cb70ea46295221d645a) — **Krishna Gelra** — 🔀 PR [#384](https://github.com/vicharanashala/tenali/pull/384) from `AnshulKanodia` — fix/264-scribbleguess-eslint
+- 🐛 [`6e48f938`](https://github.com/vicharanashala/tenali/commit/6e48f9388786e326753aed115074bdfa4fad6e53) — **AnshulKanodia** — prune obsolete ScribbleGuessApp eslint suppressions (#264)
+    - 📁 **1 file:** `client/eslint-suppressions.json` `+0 −5`
+    - 📊 **`+0 −5`** · 1 file
+- ♻️ [`b74e1ba5`](https://github.com/vicharanashala/tenali/commit/b74e1ba5008827e7f08a9467eb8ed5d20d697723) — **AnshulKanodia** — remove unused React import in ScribbleGuessApp
+    - 📁 **1 file:** `client/src/ScribbleGuessApp.jsx` `+1 −1`
+    - 📊 **`+1 −1`** · 1 file
+
+#### 📅 2026-09-24  <sub>(1 commit)</sub>
+
+- 📌 [`2a98f3b9`](https://github.com/vicharanashala/tenali/commit/2a98f3b9b7b035b1faec41b854bfdcd4e1d635dc) — **Ayush** — Merge remote-tracking branch 'upstream/main' into feature/learning_path_v2
+
+#### 📅 2026-09-23  <sub>(4 commits)</sub>
+
+- 🐛 [`6646896d`](https://github.com/vicharanashala/tenali/commit/6646896da92560107b45e99917637c66ea291cbc) — **Ayush** — add centralized mathematical value parser and answer comparison (fixes #177)
+    - 📁 **2 files:** `server/lib/__tests__/mathHelpers.test.js` `+67 −0`, `server/lib/mathHelpers.js` `+118 −0`
+    - 📊 **`+185 −0`** · 2 files
+- 📌 [`20cb5951`](https://github.com/vicharanashala/tenali/commit/20cb59515dc3bd3a37f7bd9ec67e6b161b58c84a) — **jgupta05072003-code** — 🔀 PR [#17](https://github.com/vicharanashala/tenali/pull/17) from `Bithika-Jain` — feature/bc-conceptual-mcq
+- 📌 [`ef00fa3b`](https://github.com/vicharanashala/tenali/commit/ef00fa3bb120fc3db23fc61d4ec66252e6797b14) — **jgupta05072003-code** — 🔀 PR [#326](https://github.com/vicharanashala/tenali/pull/326) from `LalithaSriHarshitha` — feature/milestone1-daily-warmup
+- 📌 [`7469c16e`](https://github.com/vicharanashala/tenali/commit/7469c16e332098896df378f40e10d4a7b664372e) — **jgupta05072003-code** — 🔀 PR [#323](https://github.com/vicharanashala/tenali/pull/323) from `Code-Zero07` — fix/issue-269-treasurehunt-eslint
+
+#### 📅 2026-09-22  <sub>(14 commits)</sub>
+
+- 📌 [`7634fdeb`](https://github.com/vicharanashala/tenali/commit/7634fdebfa9d83b44e4e891b45f29bba39412c6b) — **jgupta05072003-code** — 🔀 PR [#325](https://github.com/vicharanashala/tenali/pull/325) from `Tenzai-AJ` — fix/language-puzzles-tile
+- 📌 [`c31ba72e`](https://github.com/vicharanashala/tenali/commit/c31ba72ef5f0d5c746b990f66c679921d448ef98) — **jgupta05072003-code** — 🔀 PR [#300](https://github.com/vicharanashala/tenali/pull/300) from `sharadvc` — cursor/fold-idli-car-journey-db76
+- 📌 [`3133b58c`](https://github.com/vicharanashala/tenali/commit/3133b58c0ab297250e502fc7cf4cb77db453def6) — **jgupta05072003-code** — 🔀 PR [#299](https://github.com/vicharanashala/tenali/pull/299) from `sharadvc` — cursor/fold-comic-addition-207-7b1b
+- 📌 [`943357c7`](https://github.com/vicharanashala/tenali/commit/943357c72501674edc6c111c8c58f3138cea7b62) — **jgupta05072003-code** — 🔀 PR [#304](https://github.com/vicharanashala/tenali/pull/304) from `sharadvc` — cursor/eslint-275-mechanical-batch3-bd9a
+- 📌 [`9da32ff5`](https://github.com/vicharanashala/tenali/commit/9da32ff5f1839b6fca505dfcad8a60a192e114dd) — **jgupta05072003-code** — 🔀 PR [#305](https://github.com/vicharanashala/tenali/pull/305) from `yummyPancake2607` — fix/mongoose9-pre-save-hook-276
+- 📌 [`1cfe2e45`](https://github.com/vicharanashala/tenali/commit/1cfe2e45102842c0cd36e7fd426aa3f8071a3873) — **jgupta05072003-code** — 🔀 PR [#310](https://github.com/vicharanashala/tenali/pull/310) from `sharadvc` — cursor/fix-linalg-eslint-273-45d1
+- 📌 [`a6c16ed8`](https://github.com/vicharanashala/tenali/commit/a6c16ed81f20c575b090544ff651825500936f5f) — **jgupta05072003-code** — 🔀 PR [#311](https://github.com/vicharanashala/tenali/pull/311) from `sharadvc` — cursor/fix-lcmhcf-eslint-272-0c03
+- 📌 [`93b72d4f`](https://github.com/vicharanashala/tenali/commit/93b72d4ffcb1ba8e3706f54cba69eb03759c2eeb) — **jgupta05072003-code** — 🔀 PR [#284](https://github.com/vicharanashala/tenali/pull/284) from `sharadvc` — cursor/canonical-gym-tile-names-ed34
+- 📌 [`5167479d`](https://github.com/vicharanashala/tenali/commit/5167479da052697abb9262680e5afbf4f6f3c68f) — **jgupta05072003-code** — 🔀 PR [#308](https://github.com/vicharanashala/tenali/pull/308) from `sharadvc` — cursor/fix-equation-sandbox-bkt-290-832f
+- 📌 [`0dca3f95`](https://github.com/vicharanashala/tenali/commit/0dca3f9510b98a04b304857ff40fd8ed10355bef) — **jgupta05072003-code** — 🔀 PR [#313](https://github.com/vicharanashala/tenali/pull/313) from `tarangrajvanshi` — fix/true-false-generation
+- 📌 [`a81e34da`](https://github.com/vicharanashala/tenali/commit/a81e34daa3e78485f1916fc4331dc20c686282d2) — **jgupta05072003-code** — 🔀 PR [#328](https://github.com/vicharanashala/tenali/pull/328) from `Tenzai-AJ` — fix/geocraft-tile
+- 📌 [`82633e08`](https://github.com/vicharanashala/tenali/commit/82633e089463a3d96d87eea4598e6748841ff528) — **jgupta05072003-code** — 🔀 PR [#330](https://github.com/vicharanashala/tenali/pull/330) from `Tenzai-AJ` — matrixmystics
+- 📌 [`fe18086e`](https://github.com/vicharanashala/tenali/commit/fe18086e1e4bd7add674f3cf0301c893790ea3c3) — **Krishna Gelra** — Create update-readme.yml
+    - 📁 **1 file:** `.github/workflows/update-readme.yml` `+94 −0`
+    - 📊 **`+94 −0`** · 1 file
+- 📌 [`e476c7a6`](https://github.com/vicharanashala/tenali/commit/e476c7a675b34fc4073ed2ff4af2bbd7baa41cae) — **Krishna Gelra** — Delete .github/workflows/update-readme.yml
+    - 📁 **1 file:** `.github/workflows/update-readme.yml` `+0 −94`
+    - 📊 **`+0 −94`** · 1 file
+
+#### 📅 2026-09-21  <sub>(2 commits)</sub>
+
+- 📌 [`07a8dae7`](https://github.com/vicharanashala/tenali/commit/07a8dae72b169e5189b5ce679eed1c52b2e4c0b5) — **Krishna Gelra** — 🔀 PR [#331](https://github.com/vicharanashala/tenali/pull/331) from `KrishnaG-101` — feat/landing-page-and-showcase
+- ✨ [`160f58b9`](https://github.com/vicharanashala/tenali/commit/160f58b9ec96533c5c4e60526f528e76dcb1b4a6) — **Krishna Gelra** — add modern landing page and accurate showcase graphics
+    - 📁 **19 files:** `.gitignore` `+2 −0`, `client/public/contrast/determinants-accurate.svg` `+36 −0`, `client/public/contrast/matrix-accurate.svg` `+18 −0`, `client/public/contrast/prime-accurate.svg` `+27 −0`, `client/public/contrast/similarity-accurate.svg` `+28 −0`, `client/public/contrast/simultaneous-accurate.svg` `+28 −0`, `client/public/contrast/trigonometry-accurate.svg` `+28 −0`, `client/src/App.jsx` `+161 −13` *(+11 more in [`160f58b9`](https://github.com/vicharanashala/tenali/commit/160f58b9ec96533c5c4e60526f528e76dcb1b4a6))*
+    - 📊 **`+3275 −13`** · 19 files
+
+#### 📅 2026-09-20  <sub>(1 commit)</sub>
+
+- 👷 [`364c491b`](https://github.com/vicharanashala/tenali/commit/364c491ba247356412986c0312eadd3c1f4ad68b) — **Tarang Rajvanshi** — baseline existing client lint errors
+    - 📁 **2 files:** `CONTRIBUTING.md` `+1 −0`, `client/eslint-suppressions.json` `+472 −0`
+    - 📊 **`+473 −0`** · 2 files
+
+#### 📅 2026-09-19  <sub>(3 commits)</sub>
+
+- 📌 [`aa9561c4`](https://github.com/vicharanashala/tenali/commit/aa9561c427ef9db3227a490d25d1a6d42238cbf9) — **Tenzai-AJ** — Fix Matrix Mystics subpath asset serving
+    - 📁 **1 file:** `server/index.js` `+5 −2`
+    - 📊 **`+5 −2`** · 1 file
+- 📌 [`73d5b682`](https://github.com/vicharanashala/tenali/commit/73d5b682563d0a78f82edc4c9fcc9acf77f5f92d) — **Tenzai-AJ** — Configure Matrix Mystics deployment for port 4004
+    - 📁 **2 files:** `.env.example` `+7 −1`, `server/index.js` `+3 −3`
+    - 📊 **`+10 −4`** · 2 files
+- 🐛 [`89a441a7`](https://github.com/vicharanashala/tenali/commit/89a441a76a3004e27e5981a22de1b022da73d4e7) — **Tenzai-AJ** — add GeoCraft tile and use internal navigation
+    - 📁 **1 file:** `client/src/features/tiles.js` `+3 −4`
+    - 📊 **`+3 −4`** · 1 file
+
+#### 📅 2026-09-18  <sub>(4 commits)</sub>
+
+- 🐛 [`b7cfd210`](https://github.com/vicharanashala/tenali/commit/b7cfd210a79de4b853eed63046fe2ea6577bf55c) — **LalithaSriHarshitha** — resolve ESLint hook dependencies and empty blocks in review components
+    - 📁 **2 files:** `client/src/components/DailyWarmupCard.jsx` `+38 −36`, `client/src/components/WarmupModal.jsx` `+4 −3`
+    - 📊 **`+42 −39`** · 2 files
+- 📌 [`32dd7347`](https://github.com/vicharanashala/tenali/commit/32dd734720c80521f68ab6aa415957f5dc701b9b) — **LalithaSriHarshitha** — Merge branch 'upstream/main' into feature/milestone1-daily-warmup
+- ✨ [`c9da60cc`](https://github.com/vicharanashala/tenali/commit/c9da60cc97e361458dd7befde4ce8e469ad6c89f) — **LalithaSriHarshitha** — implement Milestone 1 daily warmup engine and resilient weekly habit (RFC 0001)
+    - 📁 **6 files:** `client/src/App.jsx` `+4 −0`, `client/src/components/DailyWarmupCard.jsx` `+212 −0`, `client/src/components/WarmupModal.jsx` `+870 −0`, `server/lib/dailyWarmup.js` `+620 −136`, `server/routes/review.js` `+67 −4`, `server/test_daily_warmup.js` `+49 −6`
+    - 📊 **`+1822 −146`** · 6 files
+- 📌 [`76477437`](https://github.com/vicharanashala/tenali/commit/764774373c55fa2f7fce4247fbb707613874ab0f) — **Tenzai-AJ** — Resolve upstream merge conflicts and preserve Language Puzzles functionality
+
+#### 📅 2026-09-17  <sub>(2 commits)</sub>
+
+- 🐛 [`8d7a1dfa`](https://github.com/vicharanashala/tenali/commit/8d7a1dfa8072292ae81a230dfa42742c33f12ef8) — **Code-Zero07** — resolve eslint errors
+    - 📁 **1 file:** `client/src/treasurehunt/TreasureHuntApp.jsx` `+3 −5`
+    - 📊 **`+3 −5`** · 1 file
+- 📌 [`cc0977ba`](https://github.com/vicharanashala/tenali/commit/cc0977ba78050a5373a119dc121230311e05be6d) — **Tenzai-AJ** — Made Language Puzzles reachable from homescreen
+    - 📁 **1 file:** `client/src/App.jsx` `+2 −2`
+    - 📊 **`+2 −2`** · 1 file
+
+#### 📅 2026-09-16  <sub>(2 commits)</sub>
+
+- 📌 [`fd148133`](https://github.com/vicharanashala/tenali/commit/fd148133c70561df066746822b98c462b1e7d796) — **jgupta05072003-code** — 🔀 PR [#307](https://github.com/vicharanashala/tenali/pull/307) from `sharadvc` — cursor/fix-utf16-hint-modal-276-1f13
+- 📌 [`15d42395`](https://github.com/vicharanashala/tenali/commit/15d423956bb0008611991334477934cd866851ec) — **Ayush** — Merge remote-tracking branch 'upstream/main' into feature/learning_path_v2
+
+#### 📅 2026-09-15  <sub>(18 commits)</sub>
+
+- 📌 [`749cde07`](https://github.com/vicharanashala/tenali/commit/749cde07749ee3b0956b4bf327016a699da7a606) — **jgupta05072003-code** — 🔀 PR [#319](https://github.com/vicharanashala/tenali/pull/319) from `vicharanashala` — fix/stale-check-mergeable-null
+- 🐛 [`b2a9a5aa`](https://github.com/vicharanashala/tenali/commit/b2a9a5aa252fe64b78835553c7fa44e7d68df84a) — **JINAL GUPTA** — don't silently treat unresolved mergeable status as no-conflict
+    - 📁 **1 file:** `.github/scripts/parikshak-stale-check.js` `+25 −4`
+    - 📊 **`+25 −4`** · 1 file
+- 📌 [`dac89c14`](https://github.com/vicharanashala/tenali/commit/dac89c143775f12eb4cbbe06159ebc11cee5f2e1) — **jgupta05072003-code** — 🔀 PR [#318](https://github.com/vicharanashala/tenali/pull/318) from `vicharanashala` — feat/pr-gate-check-bot
+- ✨ [`e9afa0f8`](https://github.com/vicharanashala/tenali/commit/e9afa0f88f605a56a5c7f9794790761ae03336f0) — **JINAL GUPTA** — detailed, per-check logging in the Actions run for both workflows
+    - 📁 **2 files:** `.github/scripts/parikshak-stale-check.js` `+26 −11`, `.github/scripts/pr-gate-check.js` `+23 −1`
+    - 📊 **`+49 −12`** · 2 files
+- 📌 [`35864bcf`](https://github.com/vicharanashala/tenali/commit/35864bcf09bbdbcf71338e45c8cee94bb751bafd) — **jgupta05072003-code** — 🔀 PR [#317](https://github.com/vicharanashala/tenali/pull/317) from `vicharanashala` — feat/pr-gate-check-bot
+- ✨ [`dd494109`](https://github.com/vicharanashala/tenali/commit/dd4941094f726a061c02c0b71527f1f960057504) — **JINAL GUPTA** — log a per-PR summary line on every stale-check run
+    - 📁 **1 file:** `.github/scripts/parikshak-stale-check.js` `+28 −2`
+    - 📊 **`+28 −2`** · 1 file
+- ✨ [`50acba6e`](https://github.com/vicharanashala/tenali/commit/50acba6e65297cc619fee7668758c8caf9766fa5) — **JINAL GUPTA** — allow manual testing of pr-gate-check via workflow_dispatch
+    - 📁 **2 files:** `.github/scripts/pr-gate-check.js` `+14 −2`, `.github/workflows/pr-gate-check.yml` `+5 −0`
+    - 📊 **`+19 −2`** · 2 files
+- 📌 [`4cb4a6f9`](https://github.com/vicharanashala/tenali/commit/4cb4a6f9323d11397b6d8650bab1ea76fd89b576) — **jgupta05072003-code** — 🔀 PR [#316](https://github.com/vicharanashala/tenali/pull/316) from `vicharanashala` — feat/pr-gate-check-bot
+- 📌 [`f13c6fa2`](https://github.com/vicharanashala/tenali/commit/f13c6fa2b17b9c3bed1e0a8cf12f0dd36f96cd0b) — **jgupta05072003-code** — 🔀 PR [#315](https://github.com/vicharanashala/tenali/pull/315) from `vicharanashala` — docs/pr-sop-rules-252
+- ♻️ [`d7c97909`](https://github.com/vicharanashala/tenali/commit/d7c979094922bfe4dd226dcc42913d94153c53ba) — **Ayush** — extract PathMap subcomponents, fix instant state sync, and restore original styling
+    - 📁 **4 files:** `client/src/App.css` `+2 −80`, `client/src/App.jsx` `+99 −452`, `client/src/PathMap.jsx` `+630 −32`, `server/index.js` `+1 −1`
+    - 📊 **`+732 −565`** · 4 files
+- ✨ [`478929d9`](https://github.com/vicharanashala/tenali/commit/478929d9a8f9ab6f3c090a5dbdaa136ebab7fd0e) — **JINAL GUPTA** — add Parikshak's 48-hour stale-PR auto-close job
+    - 📁 **3 files:** `.github/scripts/parikshak-stale-check.js` `+135 −0`, `.github/scripts/pr-gate-check.js` `+8 −5`, `.github/workflows/parikshak-stale-check.yml` `+31 −0`
+    - 📊 **`+174 −5`** · 3 files
+- 📝 [`07be87fe`](https://github.com/vicharanashala/tenali/commit/07be87fe1c3ea7933ff3fe5ed7b394ec14dec8de) — **JINAL GUPTA** — rename the bot to Parikshak
+    - 📁 **2 files:** `.github/scripts/pr-gate-check.js` `+7 −7`, `.github/workflows/pr-gate-check.yml` `+1 −1`
+    - 📊 **`+8 −8`** · 2 files
+- 📝 [`6b162705`](https://github.com/vicharanashala/tenali/commit/6b162705a6b2b7c3c11d5bdc3d6d84c934fd343b) — **JINAL GUPTA** — name the bot Sipmap
+    - 📁 **2 files:** `.github/scripts/pr-gate-check.js` `+7 −7`, `.github/workflows/pr-gate-check.yml` `+1 −1`
+    - 📊 **`+8 −8`** · 2 files
+- ✨ [`30382e63`](https://github.com/vicharanashala/tenali/commit/30382e63fd3ec1b3c21908e16a201f3d0ccb2ee5) — **JINAL GUPTA** — add comment-only PR gate check bot (v1, deterministic checks only)
+    - 📁 **2 files:** `.github/scripts/pr-gate-check.js` `+144 −0`, `.github/workflows/pr-gate-check.yml` `+36 −0`
+    - 📊 **`+180 −0`** · 2 files
+- 📝 [`a271ec6b`](https://github.com/vicharanashala/tenali/commit/a271ec6b99880b9d973477d06611bedc19e0f40c) — **JINAL GUPTA** — state the agreed contribution rules in CONTRIBUTING.md and README
+    - 📁 **2 files:** `CONTRIBUTING.md` `+6 −3`, `README.md` `+6 −0`
+    - 📊 **`+12 −3`** · 2 files
+- 📌 [`4d93328a`](https://github.com/vicharanashala/tenali/commit/4d93328abeac5ca3aca3f971edc3b8f509e30afd) — **jgupta05072003-code** — 🔀 PR [#314](https://github.com/vicharanashala/tenali/pull/314) from `vicharanashala` — docs/readme-contributing-accuracy-refresh
+- 📝 [`44efdba8`](https://github.com/vicharanashala/tenali/commit/44efdba88f61347c8c342f9727e973a2556fc646) — **JINAL GUPTA** — state the modular-file requirement explicitly, not just for puzzles
+    - 📁 **1 file:** `README.md` `+1 −1`
+    - 📊 **`+1 −1`** · 1 file
+- 📝 [`57b55a53`](https://github.com/vicharanashala/tenali/commit/57b55a537c0d739a48619470b8617c39bfa40e44) — **JINAL GUPTA** — fix README/CONTRIBUTING inaccuracies and stale puzzle counts
+    - 📁 **3 files:** `CONTRIBUTING.md` `+9 −7`, `README.md` `+27 −30`, `scripts/update-readme-contributors.js` `+1 −1`
+    - 📊 **`+37 −38`** · 3 files
+
+#### 📅 2026-09-13  <sub>(11 commits)</sub>
+
+- 📝 [`28e8ad15`](https://github.com/vicharanashala/tenali/commit/28e8ad158dd9aff436f219d5cbda2f006aad8245) — **Tarang Rajvanshi** — clean onboarding formatting
+    - 📁 **1 file:** `Ideas/ONBOARDING-Tarang-Rajvanshi.md` `+2 −3`
+    - 📊 **`+2 −3`** · 1 file
+- 📝 [`b2f883cf`](https://github.com/vicharanashala/tenali/commit/b2f883cf6c78a70669d7d0ee57da15f6127e2fea) — **Tarang Rajvanshi** — fix onboarding markdown formatting
+    - 📁 **1 file:** `Ideas/ONBOARDING-Tarang-Rajvanshi.md` `+16 −22`
+    - 📊 **`+16 −22`** · 1 file
+- 📝 [`3aa5e8b7`](https://github.com/vicharanashala/tenali/commit/3aa5e8b707b380652e59fc4b1e1b59c72c841961) — **Tarang Rajvanshi** — add contributor onboarding
+    - 📁 **1 file:** `Ideas/ONBOARDING-Tarang-Rajvanshi.md` `+224 −0`
+    - 📊 **`+224 −0`** · 1 file
+- 🐛 [`1eb1c491`](https://github.com/vicharanashala/tenali/commit/1eb1c4911be5bc641d05bc1c82c2d859b109a188) — **Tarang Rajvanshi** — prevent true statements in false math questions
+    - 📁 **2 files:** `server/labRoutes.js` `+15 −2`, `server/routes/__tests__/labRoutes.test.js` `+52 −0`
+    - 📊 **`+67 −2`** · 2 files
+- 🐛 [`8d8dec5c`](https://github.com/vicharanashala/tenali/commit/8d8dec5c86ee2fcc4556146a9b1adca6b97bbb8b) — **Sharad** — suppress set-state-in-effect lint in LcmHcfApp
+    - 📁 **1 file:** `client/src/LcmHcfApp.jsx` `+4 −0`
+    - 📊 **`+4 −0`** · 1 file
+- 🐛 [`e2c1ee59`](https://github.com/vicharanashala/tenali/commit/e2c1ee59f7706815d1e62ed071dcb6820cfbf19e) — **Sharad** — resolve 4 eslint errors in LinearAlgebraApp
+    - 📁 **1 file:** `client/src/LinearAlgebraApp.jsx` `+17 −12`
+    - 📊 **`+17 −12`** · 1 file
+- 📌 [`9e77e711`](https://github.com/vicharanashala/tenali/commit/9e77e711dfe230fad765ee8e477dfba589e1db87) — **Sharad** — Fix Equation Sandbox BKT victory semantics (#290)
+    - 📁 **2 files:** `client/src/bkt.js` `+3 −3`, `server/lib/bkt.test.js` `+10 −0`
+    - 📊 **`+13 −3`** · 2 files
+- 📌 [`350ccfaa`](https://github.com/vicharanashala/tenali/commit/350ccfaa55dcc375db0e22bb86138d0dda0afb46) — **Sharad** — Remove dead UTF-16 currentHintModal.jsx blocking ESLint
+- 🧪 [`d6646905`](https://github.com/vicharanashala/tenali/commit/d6646905204effbbe78b44d8e5eca605ec984ca3) — **yummyPancake2607** — add regression coverage for the pre('save') hook and seedUsers
+    - 📁 **1 file:** `server/__tests__/auth.test.js` `+104 −0`
+    - 📊 **`+104 −0`** · 1 file
+- 🐛 [`179d57af`](https://github.com/vicharanashala/tenali/commit/179d57af22538bba1479724d256152c767f65fd7) — **yummyPancake2607** — stop a seeding failure from masquerading as a Mongo outage
+    - 📁 **1 file:** `server/index.js` `+14 −2`
+    - 📊 **`+14 −2`** · 1 file
+- 🐛 [`b4051bf9`](https://github.com/vicharanashala/tenali/commit/b4051bf9491c574996d93cc00af98caf95f30c01) — **yummyPancake2607** — drop the removed next() callback from pre('save')
+    - 📁 **1 file:** `server/auth.js` `+4 −2`
+    - 📊 **`+4 −2`** · 1 file
+
+#### 📅 2026-09-12  <sub>(24 commits)</sub>
+
+- 🐛 [`c19f615a`](https://github.com/vicharanashala/tenali/commit/c19f615ab5b792c878718f7ee02a3cd51bfaf6a6) — **Bithika-Jain** — restore loadJsonDir helper in server/index.js
+    - 📁 **1 file:** `server/index.js` `+15 −3`
+    - 📊 **`+15 −3`** · 1 file
+- ♻️ [`20f8fce6`](https://github.com/vicharanashala/tenali/commit/20f8fce6529576c41f19ee79ba839a72bc9fbc12) — **Bithika-Jain** — remove conceptual question datasets except fractionadd
+    - 📁 **10 files:** `conceptual/questions/basicarith_questions.json` `+0 −90`, `conceptual/questions/basicarith_signs.json` `+0 −23`, `conceptual/questions/indices_neg.json` `+0 −14`, `conceptual/questions/indices_zero.json` `+0 −15`, `conceptual/questions/lineareq_balance.json` `+0 −23`, `conceptual/questions/lineareq_questions.json` `+0 −45`, `conceptual/questions/primefactor_def.json` `+0 −14`, `conceptual/questions/qformula_disc.json` `+0 −14` *(+2 more in [`20f8fce6`](https://github.com/vicharanashala/tenali/commit/20f8fce6529576c41f19ee79ba839a72bc9fbc12))*
+    - 📊 **`+0 −266`** · 10 files
+- 📌 [`3d1e4875`](https://github.com/vicharanashala/tenali/commit/3d1e4875ea8bcefd4473e696b183a309dc8bc6cc) — **Bithika-Jain** — Merge upstream/main into feature/bc-conceptual-mcq - resolve conflicts in server/index.js
+- 🔧 [`e3a77e9d`](https://github.com/vicharanashala/tenali/commit/e3a77e9da3ab8149360309bb413027619493c7fd) — **Sharad.** — mechanical eslint cleanups (batch 3)
+    - 📁 **17 files:** `client/src/BattleApp.jsx` `+14 −56`, `client/src/ContrastChallengeApp.jsx` `+39 −130`, `client/src/CrossSectionApp.jsx` `+1 −2`, `client/src/ShapeTranslatorApp.jsx` `+3 −3`, `client/src/components/HintSystem/hintUtils.js` `+3 −1`, `client/src/components/ScribbleCanvas.jsx` `+0 −1`, `client/src/components/learning/AngleChallenge.jsx` `+1 −1`, `client/src/components/learning/DragAngle.jsx` `+1 −1` *(+9 more in [`e3a77e9d`](https://github.com/vicharanashala/tenali/commit/e3a77e9da3ab8149360309bb413027619493c7fd))*
+    - 📊 **`+125 −305`** · 17 files
+- 🔧 [`4396f67b`](https://github.com/vicharanashala/tenali/commit/4396f67b676a162a27657b67dd09901aa5bb4f18) — **Sharad.** — mechanical eslint cleanups (batch 2)
+    - 📁 **19 files:** `client/src/EquationCraftingLab.jsx` `+2 −2`, `client/src/PercentExplanationApp.jsx` `+1 −1`, `client/src/PlaygroundApp.jsx` `+3 −4`, `client/src/ScribbleGuessApp.jsx` `+2 −65`, `client/src/SudokuApp.jsx` `+1 −2`, `client/src/WaterJugLab.jsx` `+4 −7`, `client/src/components/HintSystem/HintModal.jsx` `+2 −17`, `client/src/components/HintSystem/useHints.jsx` `+4 −4` *(+11 more in [`4396f67b`](https://github.com/vicharanashala/tenali/commit/4396f67b676a162a27657b67dd09901aa5bb4f18))*
+    - 📊 **`+37 −193`** · 19 files
+- 📌 [`708f2014`](https://github.com/vicharanashala/tenali/commit/708f20147a4f8ce2309b6ce560c6bf2293bce5c8) — **Sharad.** — Fold Idli Vada Sambhar and Car Journey into parent topics
+    - 📁 **2 files:** `client/src/App.jsx` `+23 −1`, `client/src/features/tiles.js` `+0 −5`
+    - 📊 **`+23 −6`** · 2 files
+- 📌 [`fba66e31`](https://github.com/vicharanashala/tenali/commit/fba66e31c616a1028c39a7a5c79bcc47364ac8a7) — **Sharad.** — Fold Comic Addition into Addition (fixes #207)
+    - 📁 **2 files:** `client/src/App.jsx` `+12 −0`, `client/src/features/tiles.js` `+0 −1`
+    - 📊 **`+12 −1`** · 2 files
+- ✨ [`1caa18fb`](https://github.com/vicharanashala/tenali/commit/1caa18fb8f2cc3f8286e7749316c741005872a71) — **Bithika-Jain** — enhance conceptual mcq visuals, fix answer evaluation and syntax errors
+    - 📁 **16 files:** `client/src/App.jsx` `+10 −3`, `client/src/components/ConceptualVisualDiagram.jsx` `+219 −43`, `client/vite.config.js` `+0 −2`, `conceptual/questions/basicarith_signs.json` `+1 −1`, `conceptual/questions/fractionadd_add.json` `+0 −22`, `conceptual/questions/fractionadd_div.json` `+0 −22`, `conceptual/questions/indices_neg.json` `+1 −1`, `conceptual/questions/indices_zero.json` `+1 −1` *(+8 more in [`1caa18fb`](https://github.com/vicharanashala/tenali/commit/1caa18fb8f2cc3f8286e7749316c741005872a71))*
+    - 📊 **`+610 −182`** · 16 files
+- 📌 [`e9f69cf5`](https://github.com/vicharanashala/tenali/commit/e9f69cf5555a30545a89def7dd76f75ef379b47d) — **jgupta05072003-code** — 🔀 PR [#297](https://github.com/vicharanashala/tenali/pull/297) from `vicharanashala` — ci/client-lint-non-blocking
+- 📌 [`79b316be`](https://github.com/vicharanashala/tenali/commit/79b316be1905dd568d0f6e5cf569257740df52c4) — **jgupta05072003-code** — 🔀 PR [#175](https://github.com/vicharanashala/tenali/pull/175) from `LalithaSriHarshitha` — rfc/weekly-mastery-spaced-review
+- 📌 [`eedac5b5`](https://github.com/vicharanashala/tenali/commit/eedac5b5b8dc4fc9b09fb9ab674c7245068ea7bf) — **jgupta05072003-code** — 🔀 PR [#253](https://github.com/vicharanashala/tenali/pull/253) from `DYNOSuprovo` — refactor/remove-global-generate-explanation
+- 👷 [`88b3d695`](https://github.com/vicharanashala/tenali/commit/88b3d6950c3647e66574d72277488e83ddb0bddf) — **Jinal Gupta** — make the client lint job non-blocking until App.jsx is split
+    - 📁 **1 file:** `.github/workflows/test.yml` `+14 −0`
+    - 📊 **`+14 −0`** · 1 file
+- 📌 [`7b731b0e`](https://github.com/vicharanashala/tenali/commit/7b731b0efbef80ce0969ca945695daca4bac713f) — **jgupta05072003-code** — 🔀 PR [#281](https://github.com/vicharanashala/tenali/pull/281) from `sharadvc` — cursor/fix-circleth-api-alignment-fbd6
+- 📌 [`b643bc63`](https://github.com/vicharanashala/tenali/commit/b643bc6336c2e619a7d5d4c0555be113d53cde1e) — **jgupta05072003-code** — 🔀 PR [#280](https://github.com/vicharanashala/tenali/pull/280) from `sharadvc` — cursor/remove-dead-home-filter-vars-f042
+- 📌 [`695326ed`](https://github.com/vicharanashala/tenali/commit/695326ed999ffca979acda2c1d9526ef4374ae5a) — **jgupta05072003-code** — 🔀 PR [#287](https://github.com/vicharanashala/tenali/pull/287) from `sharadvc` — cursor/fix-track-progress-mode-d596
+- 📌 [`2858db1d`](https://github.com/vicharanashala/tenali/commit/2858db1d8db2d82e914c65ee59384f37936eb2e4) — **jgupta05072003-code** — 🔀 PR [#286](https://github.com/vicharanashala/tenali/pull/286) from `sharadvc` — cursor/math-lab-home-tile-c8f4
+- 📌 [`3a911fd7`](https://github.com/vicharanashala/tenali/commit/3a911fd718308f9a8126dcca845f9d6f87b80453) — **jgupta05072003-code** — 🔀 PR [#278](https://github.com/vicharanashala/tenali/pull/278) from `Nirmal0804` — fix/eslint-quizlayout
+- 📌 [`c90c9b82`](https://github.com/vicharanashala/tenali/commit/c90c9b825b622c96cf558f94136538f7aca7f677) — **jgupta05072003-code** — 🔀 PR [#282](https://github.com/vicharanashala/tenali/pull/282) from `sharadvc` — cursor/fix-spatial-reasoning-eslint-5e3c
+- 📌 [`85dec1da`](https://github.com/vicharanashala/tenali/commit/85dec1daa9aeb2d230327860e617a2664f3964aa) — **jgupta05072003-code** — 🔀 PR [#296](https://github.com/vicharanashala/tenali/pull/296) from `vicharanashala` — feat/concept-playgrounds-wiring
+- 👷 [`6e34ff00`](https://github.com/vicharanashala/tenali/commit/6e34ff00a986c9e15d841fee0ff99d2c7603a0df) — **Jinal Gupta** — run MongoDB alongside the server contract job
+    - 📁 **1 file:** `.github/workflows/test.yml` `+13 −0`
+    - 📊 **`+13 −0`** · 1 file
+- ✨ [`eb1152d0`](https://github.com/vicharanashala/tenali/commit/eb1152d085ad8a9f5ea45aec37bbb05fa38376ac) — **Jinal Gupta** — wire the 5-stage loop end to end
+    - 📁 **18 files:** `Ideas/ONBOARDING-Arijit-Deb.md` `+1 −1`, `README.md` `+40 −3`, `client/src/App.jsx` `+25 −0`, `client/src/features/tiles.js` `+2 −0`, `client/src/lib/EquationSandboxApp.jsx` `+28 −22`, `client/src/lib/concept/CompletionScreen.jsx` `+37 −11`, `client/src/lib/concept/QFormulaConceptApp.jsx` `+98 −72`, `client/src/lib/concept/conceptApi.js` `+77 −0` *(+10 more in [`eb1152d0`](https://github.com/vicharanashala/tenali/commit/eb1152d085ad8a9f5ea45aec37bbb05fa38376ac))*
+    - 📊 **`+1199 −305`** · 18 files
+- 📌 [`db10a64f`](https://github.com/vicharanashala/tenali/commit/db10a64f8da80a3fefff27b02ade894d39bdca34) — **Nirmal_np** — Fix made on quizlayout
+    - 📁 **1 file:** `client/src/components/QuizLayout.jsx` `+1 −0`
+    - 📊 **`+1 −0`** · 1 file
+- 📌 [`c28ee16a`](https://github.com/vicharanashala/tenali/commit/c28ee16a2d46c734704217280d3f3fe35ce0c5ca) — **Cursor Agent** — Wire trackProgress mode to ProgressTrackerApp
+    - 📁 **1 file:** `client/src/App.jsx` `+1 −5`
+    - 📊 **`+1 −5`** · 1 file
+- 📌 [`f1338880`](https://github.com/vicharanashala/tenali/commit/f1338880d2c081359427af34eb5dbe191e223d53) — **Cursor Agent** — Add Math Lab tile to home grid under Shape & Space
+    - 📁 **1 file:** `client/src/features/tiles.js` `+2 −1`
+    - 📊 **`+2 −1`** · 1 file
+
+#### 📅 2026-09-11  <sub>(12 commits)</sub>
+
+- 📌 [`d26d9590`](https://github.com/vicharanashala/tenali/commit/d26d95900bde92734669db8b453a9531ae4c3e4d) — **Cursor Agent** — Use canonical gym tile names from GYM_PUZZLE_TYPES
+    - 📁 **1 file:** `client/src/features/tiles.js` `+7 −7`
+    - 📊 **`+7 −7`** · 1 file
+- 🐛 [`9519d6f5`](https://github.com/vicharanashala/tenali/commit/9519d6f58826b04d1829b21c73a27d12dc0afab1) — **Cursor Agent** — clear ESLint errors in SpatialReasoningMCQ.jsx
+    - 📁 **1 file:** `client/src/SpatialReasoningMCQ.jsx` `+2 −5`
+    - 📊 **`+2 −5`** · 1 file
+- 🐛 [`75996976`](https://github.com/vicharanashala/tenali/commit/75996976c6e50a15c2374c42cb8ed34999ef1c7f) — **Cursor Agent** — align circleth tile key with circleth-api route
+    - 📁 **10 files:** `client/src/App.jsx` `+4 −5`, `client/src/lib/misconceptions.js` `+1 −1`, `client/src/lib/prerequisiteGraph.js` `+0 −1`, `client/vite.config.js` `+1 −1`, `graph/path.html` `+1 −1`, `server/explanations.js` `+1 −1`, `server/index.js` `+1 −1`, `server/lil/learning_journey/controllers.js` `+1 −3` *(+2 more in [`75996976`](https://github.com/vicharanashala/tenali/commit/75996976c6e50a15c2374c42cb8ed34999ef1c7f))*
+    - 📊 **`+12 −16`** · 10 files
+- 📌 [`424f305c`](https://github.com/vicharanashala/tenali/commit/424f305cef61b6715d6225b0658539eb1012b2c7) — **Cursor Agent** — Remove dead Home filter variables (fixes #211)
+    - 📁 **1 file:** `client/src/App.jsx` `+2 −13`
+    - 📊 **`+2 −13`** · 1 file
+- 📌 [`3bc1c4fd`](https://github.com/vicharanashala/tenali/commit/3bc1c4fda6d4feaf52406c073c6ada39055a1ccd) — **Nirmal_np** — Fix no-unused-vars: render subtitle prop in QuizLayout
+    - 📁 **1 file:** `client/src/components/QuizLayout.jsx` `+1 −0`
+    - 📊 **`+1 −0`** · 1 file
+- 📌 [`d260a95e`](https://github.com/vicharanashala/tenali/commit/d260a95e2809b85bb0c48e3eefaf37d5ee11f8ab) — **jgupta05072003-code** — 🔀 PR [#200](https://github.com/vicharanashala/tenali/pull/200) from `vicharanashala` — feat/extract-tiles-registry
+- 📌 [`1e08dc75`](https://github.com/vicharanashala/tenali/commit/1e08dc752e959e7e8d32b57ad07a9f00f15a8a28) — **jgupta05072003-code** — 🔀 PR [#254](https://github.com/vicharanashala/tenali/pull/254) from `vicharanashala` — fix/lockfile-sync
+- 📌 [`232f33c2`](https://github.com/vicharanashala/tenali/commit/232f33c21fb897a7070c3616cef0eb4a27a0ecd9) — **Jinal Gupta** — Resync client and server lockfiles so npm ci works again
+    - 📁 **2 files:** `client/package-lock.json` `+64 −20`, `server/package-lock.json` `+17 −43`
+    - 📊 **`+81 −63`** · 2 files
+- ♻️ [`528162a6`](https://github.com/vicharanashala/tenali/commit/528162a68fa8809d3efe565e7d15d9a689a857b3) — **DYNOSuprovo** — remove global.generateExplanation assignment (#251)
+    - 📁 **3 files:** `server/hints/__tests__/hintsExplanation.test.js` `+46 −0`, `server/hints/index.js` `+5 −5`, `server/index.js` `+2 −4`
+    - 📊 **`+53 −9`** · 3 files
+- 🔧 [`bcb5e5ff`](https://github.com/vicharanashala/tenali/commit/bcb5e5ff996248c969bce30988650308d024050f) — **LalithaSriHarshitha** — update test assertions and restore .gitignore
+    - 📁 **2 files:** `.gitignore` `+1 −3`, `server/test_daily_warmup.js` `+6 −3`
+    - 📊 **`+7 −6`** · 2 files
+- 📌 [`4882bd49`](https://github.com/vicharanashala/tenali/commit/4882bd491358a58b09728d12edc36f7be63c420f) — **Jinal Gupta** — Complete the tile registry: hamburger entries, categories, foldInto
+    - 📁 **2 files:** `client/src/App.jsx` `+4 −12`, `client/src/features/tiles.js` `+110 −92`
+    - 📊 **`+114 −104`** · 2 files
+- 📌 [`32e7af6d`](https://github.com/vicharanashala/tenali/commit/32e7af6da25a339bfbc8c23c18e9368385fc256a) — **Jinal Gupta** — Extract the home-screen tile registry out of App.jsx
+    - 📁 **2 files:** `client/src/App.jsx` `+2 −98`, `client/src/features/tiles.js` `+110 −0`
+    - 📊 **`+112 −98`** · 2 files
+
+#### 📅 2026-09-10  <sub>(6 commits)</sub>
+
+- ♻️ [`efc9148f`](https://github.com/vicharanashala/tenali/commit/efc9148f0aeb9d0d0bc5a7c18ba6a1db2ac7df44) — **Ayush** — extract PathMap component into PathMap.jsx
+    - 📁 **3 files:** `client/src/App.jsx` `+101 −1122`, `client/src/PathMap.jsx` `+1234 −0`, `client/vite.config.js` `+1 −0`
+    - 📊 **`+1336 −1122`** · 3 files
+- 📌 [`30756d70`](https://github.com/vicharanashala/tenali/commit/30756d700626c7aaf80ceff33a6e011111611ddd) — **jgupta05072003-code** — 🔀 PR [#104](https://github.com/vicharanashala/tenali/pull/104) from `Vaibhav-sa30` — feature/docs
+- 📌 [`f3e2df4a`](https://github.com/vicharanashala/tenali/commit/f3e2df4a45fc8f4f0715e5a42c057ee18c0bc16e) — **jgupta05072003-code** — 🔀 PR [#183](https://github.com/vicharanashala/tenali/pull/183) from `Code-Zero07` — docs/onboarding-arijit
+- ✨ [`e5ab6bd9`](https://github.com/vicharanashala/tenali/commit/e5ab6bd9b48be81265cc18e553cf1081f16e9fb2) — **LalithaSriHarshitha** — implement Milestone 1 daily warmup and weekly habit engine
+    - 📁 **5 files:** `server/auth.js` `+7 −0`, `server/index.js` `+1 −0`, `server/lib/dailyWarmup.js` `+357 −0`, `server/routes/review.js` `+149 −0`, `server/test_daily_warmup.js` `+101 −0`
+    - 📊 **`+615 −0`** · 5 files
+- 📌 [`b3ad3119`](https://github.com/vicharanashala/tenali/commit/b3ad31194a23effab3080226333107f89021e96e) — **Krishna Gelra** — 🔀 PR [#187](https://github.com/vicharanashala/tenali/pull/187) from `lucky-pluton` — fix/185c-question-punctuation
+- 📌 [`b3f85b36`](https://github.com/vicharanashala/tenali/commit/b3f85b36c18ebc15c2f697076e50ba2e7d2972ba) — **Krishna Gelra** — 🔀 PR [#186](https://github.com/vicharanashala/tenali/pull/186) from `lucky-pluton` — fix/180-coordinate-convention
+
+#### 📅 2026-09-08  <sub>(2 commits)</sub>
+
+- 📌 [`d0ab1849`](https://github.com/vicharanashala/tenali/commit/d0ab18495da59a63c8ce2d54fb755a646900c0dc) — **Disha Singh** — Fix duplicate punctuation in addition word problems
+    - 📁 **1 file:** `client/src/App.jsx` `+1 −1`
+    - 📊 **`+1 −1`** · 1 file
+- 📌 [`3d6ca540`](https://github.com/vicharanashala/tenali/commit/3d6ca5403ca37d705f86c66379258656e2c136b1) — **Disha Singh** — Fix coordinate convention in Piggy Bank Detectives
+    - 📁 **1 file:** `client/src/LinearAlgebraApp.jsx` `+5 −5`
+    - 📊 **`+5 −5`** · 1 file
+
+#### 📅 2026-09-07  <sub>(10 commits)</sub>
+
+- 🔧 [`feb13c47`](https://github.com/vicharanashala/tenali/commit/feb13c47a7e974493d74f3b5bcf92546bfc2e69e) — **LalithaSriHarshitha** — scope docs exclusion pattern in .gitignore per review
+    - 📁 **1 file:** `.gitignore` `+2 −1`
+    - 📊 **`+2 −1`** · 1 file
+- 📌 [`b3b89a1c`](https://github.com/vicharanashala/tenali/commit/b3b89a1c8f962df6c91145c47887942046c61d9a) — **Ayush** — Merge remote-tracking branch 'upstream/main' into feature/learning_path_v2
+- 📌 [`57c0f575`](https://github.com/vicharanashala/tenali/commit/57c0f5759bb05430d99eb979ac6b5f35122043ea) — **jgupta05072003-code** — 🔀 PR [#173](https://github.com/vicharanashala/tenali/pull/173) from `tanvishdesai` — I21-T142/backend-modularization
+- 🐛 [`073effda`](https://github.com/vicharanashala/tenali/commit/073effda7f63e675802aef8a1b81bf1d40bbb431) — **JINAL GUPTA** — repair remaining cp1252 mojibake in glossaryTerms.json
+    - 📁 **1 file:** `client/src/data/glossaryTerms.json` `+12 −12`
+    - 📊 **`+12 −12`** · 1 file
+- 📌 [`f82ddfd6`](https://github.com/vicharanashala/tenali/commit/f82ddfd6408b1a1981f55df7ea003f90403652ec) — **jgupta05072003-code** — 🔀 PR [#164](https://github.com/vicharanashala/tenali/pull/164) from `AYUSHKOCHHAR` — main
+- 📌 [`661ab159`](https://github.com/vicharanashala/tenali/commit/661ab159fd20164e8b2b0e9cdf5bd3c745559cb2) — **jgupta05072003-code** — 🔀 PR [#159](https://github.com/vicharanashala/tenali/pull/159) from `Pradeep-Gupta7` — main
+- 📌 [`a27563fc`](https://github.com/vicharanashala/tenali/commit/a27563fc3b844facf225600fa291bf878f836c2a) — **jgupta05072003-code** — 🔀 PR [#138](https://github.com/vicharanashala/tenali/pull/138) from `Athiraa1804` — feature/domain-learning-flow
+- 🐛 [`207075bd`](https://github.com/vicharanashala/tenali/commit/207075bd1238afbde2a665ad2351b27934be0ab6) — **Athira** — restore interactive angles learning flow
+    - 📁 **1 file:** `client/src/App.jsx` `+14 −0`
+    - 📊 **`+14 −0`** · 1 file
+- 📌 [`8cb1e2e4`](https://github.com/vicharanashala/tenali/commit/8cb1e2e47868875938d601ba63501d56ac6d5283) — **jgupta05072003-code** — 🔀 PR [#69](https://github.com/vicharanashala/tenali/pull/69) from `priyanshu7725` — feature/monster-misconceptions
+- 📌 [`fcd74618`](https://github.com/vicharanashala/tenali/commit/fcd746185d0e98b8045a238c08ecf014c186fbf9) — **jgupta05072003-code** — 🔀 PR [#131](https://github.com/vicharanashala/tenali/pull/131) from `Krishna009-pro` — feat/water-jug-and-equation-crafting-labs
+
+#### 📅 2026-09-06  <sub>(6 commits)</sub>
+
+- 🐛 [`41277fe9`](https://github.com/vicharanashala/tenali/commit/41277fe949d0a2cd3ce312929a4394df47c763e4) — **tanvishdesai** — repair cp1252 mojibake in 4 router files, add encoding guard to contract tests
+    - 📁 **5 files:** `server/index.js` `+97 −97`, `server/routes/__tests__/apiContract.test.js` `+2 −0`, `server/routes/la-mission-quiz.js` `+134 −134`, `server/routes/misc.js` `+4 −4`, `server/routes/visual-math.js` `+12 −12`
+    - 📊 **`+249 −247`** · 5 files
+- 🐛 [`6408d499`](https://github.com/vicharanashala/tenali/commit/6408d49919e3c2ebd07361fa0beabfd25e1ec617) — **Athira** — restore angles learning components
+    - 📁 **6 files:** `client/src/components/learning/AngleChallenge.jsx` `+163 −0`, `client/src/components/learning/AngleDetective.jsx` `+89 −0`, `client/src/components/learning/AnglesLearnPage.jsx` `+234 −0`, `client/src/components/learning/DragAngle.jsx` `+152 −0`, `client/src/components/learning/angles-learn.css` `+398 −0`, `client/src/data/learnContent/gst.json` `+0 −32`
+    - 📊 **`+1036 −32`** · 6 files
+- 🐛 [`84d3dba7`](https://github.com/vicharanashala/tenali/commit/84d3dba7293536b28adf543cf4f5bde53156c654) — **Athira** — address PR review feedback
+    - 📁 **4 files:** `client/src/App.css` `+5 −6`, `client/src/App.jsx` `+1 −0`, `client/src/components/learning/FractionsLearnPage.jsx` `+1 −0`, `client/src/components/learning/GSTLearnPage.jsx` `+1 −0`
+    - 📊 **`+8 −6`** · 4 files
+- 🐛 [`fe71b2fc`](https://github.com/vicharanashala/tenali/commit/fe71b2fcf9ac6ccc8f52d85bff0a580d9b7d4c99) — **Athira** — enforce learn test gateway for direct angles URLs
+    - 📁 **1 file:** `client/src/App.jsx` `+8 −1`
+    - 📊 **`+8 −1`** · 1 file
+- 🐛 [`3e2e4649`](https://github.com/vicharanashala/tenali/commit/3e2e4649fedc7d5af04006a320e09ce4d97c42a1) — **Athira** — render learning visuals from content blocks
+    - 📁 **1 file:** `client/src/App.jsx` `+3 −3`
+    - 📊 **`+3 −3`** · 1 file
+- 🔧 [`a5443997`](https://github.com/vicharanashala/tenali/commit/a54439972f219b0e0959b74c6ae3686b8908f972) — **Athira** — move data generation scripts to scripts
+    - 📁 **17 files:** `{client/src/data => scripts}/fix_batch_a.cjs`, `{client/src/data => scripts}/fix_batch_b.cjs`, `{client/src/data => scripts}/fix_batch_c.cjs`, `{client/src/data => scripts}/fix_batch_d.cjs`, `{client/src/data => scripts}/fix_batch_e.cjs`, `{client/src/data => scripts}/fix_batch_f.cjs`, `{client/src/data => scripts}/fix_batch_g.cjs`, `{client/src/data => scripts}/split.cjs` *(+9 more in [`a5443997`](https://github.com/vicharanashala/tenali/commit/a54439972f219b0e0959b74c6ae3686b8908f972))*
+    - 📊 **`+0 −0`** · 17 files
+
+#### 📅 2026-09-05  <sub>(1 commit)</sub>
+
+- 📌 [`1686e788`](https://github.com/vicharanashala/tenali/commit/1686e788ac9d4b4a585ad7c277153ab071d737aa) — **AYUSHKOCHHAR** — Simplify Level 0 copy for young readers per review feedback
+    - 📁 **1 file:** `client/src/vachana/exercises/SchemaClassifier.jsx` `+37 −31`
+    - 📊 **`+37 −31`** · 1 file
+
+#### 📅 2026-09-04  <sub>(2 commits)</sub>
+
+- 🐛 [`a887ed6a`](https://github.com/vicharanashala/tenali/commit/a887ed6adece7aa23b576f310dcccbb7a0ec096f) — **priyanshu7725** — add missing semicolons before IIFEs across all apps in App.jsx to prevent ASI TypeError
+    - 📁 **1 file:** `client/src/App.jsx` `+16 −16`
+    - 📊 **`+16 −16`** · 1 file
+- 📝 [`f433565c`](https://github.com/vicharanashala/tenali/commit/f433565c1c95ce6c443ce66b0a66af149b902160) — **Code-Zero07** — add onboarding document for Arijit Deb
+    - 📁 **1 file:** `Ideas/ONBOARDING-Arijit-Deb.md` `+184 −0`
+    - 📊 **`+184 −0`** · 1 file
+
+#### 📅 2026-09-03  <sub>(7 commits)</sub>
+
+- 🐛 [`d101764e`](https://github.com/vicharanashala/tenali/commit/d101764e19d1e335580a9c2af872695e4d6fc93b) — **priyanshu7725** — use signed arithmetic questions for Sign Swapper cure and tighten float tolerance
+    - 📁 **1 file:** `client/src/monsters/CureFlow.jsx` `+6 −6`
+    - 📊 **`+6 −6`** · 1 file
+- 🐛 [`81c6bc1f`](https://github.com/vicharanashala/tenali/commit/81c6bc1f6aebd2b7fe053d204cc1480504dc4021) — **priyanshu7725** — use CSS grid and synchronized step states in Carry Crasher guided solver
+    - 📁 **1 file:** `client/src/monsters/GuidedSolver.jsx` `+74 −28`
+    - 📊 **`+74 −28`** · 1 file
+- ♻️ [`27df2139`](https://github.com/vicharanashala/tenali/commit/27df2139a738d5e3193aec587e8d80488fa3f75c) — **priyanshu7725** — isolate monster integration in App.jsx and strip unrelated formatting
+    - 📁 **1 file:** `client/src/App.jsx` `+1611 −1633`
+    - 📊 **`+1611 −1633`** · 1 file
+- ⏪ [`4f7d71f8`](https://github.com/vicharanashala/tenali/commit/4f7d71f8ed6fe076c62834afabc3501e8b5af5ad) — **Pradeep-gupta7** — restore server/node_modules/.package-lock.json to remove PR diff noise
+    - 📁 **1 file:** `server/node_modules/.package-lock.json` `+106 −68`
+    - 📊 **`+106 −68`** · 1 file
+- 🐛 [`9ef72e45`](https://github.com/vicharanashala/tenali/commit/9ef72e45e79d4a2d8ec7719c7564c431fde426ab) — **Pradeep-gupta7** — rupee pricing, 15-question UI, timer updates & progression
+    - 📁 **1 file:** `client/src/vachana/exercises/EquationToStory.jsx` `+1104 −834`
+    - 📊 **`+1104 −834`** · 1 file
+- 🐛 [`0accfb6b`](https://github.com/vicharanashala/tenali/commit/0accfb6bc8d4e4dc3275d88c054eddd7cd672676) — **AYUSHKOCHHAR** — fix Level 0 pluralization bug and revert progress persistence to localStorage
+    - 📁 **1 file:** `client/src/vachana/exercises/SchemaClassifier.jsx` `+16 −6`
+    - 📊 **`+16 −6`** · 1 file
+- 📌 [`ae664253`](https://github.com/vicharanashala/tenali/commit/ae664253046cc3f5490a5af69fd114894abce78c) — **Krishna009-pro** — address maintainer review feedback on PR 131
+    - 📁 **6 files:** `client/package-lock.json` `+83 −1`, `client/package.json` `+2 −1`, `client/src/WaterJugLab.jsx` `+8 −1`, `server/index.js` `+2 −9`, `server/package-lock.json` `+98 −0`, `server/package.json` `+1 −0`
+    - 📊 **`+194 −12`** · 6 files
+
+#### 📅 2026-09-02  <sub>(3 commits)</sub>
+
+- 📌 [`49f4ec69`](https://github.com/vicharanashala/tenali/commit/49f4ec69b7fbf583913f6cc6568d8eb4eed6f179) — **AYUSHKOCHHAR** — Remove theme logic from SchemaClassifier.jsx as well, per review feedback
+    - 📁 **1 file:** `client/src/vachana/exercises/SchemaClassifier.jsx` `+0 −13`
+    - 📊 **`+0 −13`** · 1 file
+- 📌 [`4e1f88d3`](https://github.com/vicharanashala/tenali/commit/4e1f88d3f97c71429e42125abda60ada9677646c) — **AYUSHKOCHHAR** — Remove theme toggle from index.jsx per review feedback; will propose separately
+    - 📁 **1 file:** `client/src/vachana/index.jsx` `+0 −34`
+    - 📊 **`+0 −34`** · 1 file
+- 📌 [`57ec2ace`](https://github.com/vicharanashala/tenali/commit/57ec2ace6d1bcd0c23f86b88d60bdd0e3969c0f2) — **jgupta05072003-code** — 🔀 PR [#165](https://github.com/vicharanashala/tenali/pull/165) from `Garvarora15` — main
+
+#### 📅 2026-09-01  <sub>(3 commits)</sub>
+
+- 📝 [`9a05fcd4`](https://github.com/vicharanashala/tenali/commit/9a05fcd424ac3fc1b0ccdd07d6db9e40f4a17b41) — **LalithaSriHarshitha** — add contributor onboarding document for Lalitha Sri Harshitha
+    - 📁 **1 file:** `Ideas/ONBOARDING-LalithaSriHarshitha.md` `+190 −0`
+    - 📊 **`+190 −0`** · 1 file
+- 📝 [`cc488f5b`](https://github.com/vicharanashala/tenali/commit/cc488f5bbacdec6cbc357a82c7c9ca9cd9741f62) — **LalithaSriHarshitha** — add contributor onboarding document for Lalitha Sri Harshitha
+    - 📁 **1 file:** `Ideas/ONBOARDING-LalithaSriHarshitha.md` `+190 −0`
+    - 📊 **`+190 −0`** · 1 file
+- 📝 [`b6454993`](https://github.com/vicharanashala/tenali/commit/b6454993ae251680ebea2748e463384ddb4e3a53) — **Krishna009-pro** — add contributor onboarding document for Krishna
+    - 📁 **1 file:** `Ideas/ONBOARDING-Krishna009-pro.md` `+446 −0`
+    - 📊 **`+446 −0`** · 1 file
+
+#### 📅 2026-08-30  <sub>(3 commits)</sub>
+
+- 📝 [`614a4db6`](https://github.com/vicharanashala/tenali/commit/614a4db6a22c00d8f178e63d5f3623b7564b314a) — **LalithaSriHarshitha** — add RFC 0001 for flexible weekly mastery and smart spaced review
+    - 📁 **1 file:** `docs/rfcs/engagement/0001-flexible-weekly-mastery-and-smart-spaced-review.md` `+148 −0`
+    - 📊 **`+148 −0`** · 1 file
+- 📌 [`c1400d19`](https://github.com/vicharanashala/tenali/commit/c1400d19a3d18cd0a24e244625243049e11f21b6) — **priyanshu7725** — Merge remote-tracking branch 'upstream/main' into feature/monster-misconceptions
+- 📝 [`b37329c6`](https://github.com/vicharanashala/tenali/commit/b37329c65f7b3481ffbfb818a4db751b052c8eaf) — **LalithaSriHarshitha** — add RFC 0001 for flexible weekly mastery and smart spaced review
+    - 📁 **2 files:** `.gitignore` `+2 −1`, `docs/rfcs/engagement/0001-flexible-weekly-mastery-and-smart-spaced-review.md` `+148 −0`
+    - 📊 **`+150 −1`** · 2 files
+
+#### 📅 2026-08-27  <sub>(1 commit)</sub>
+
+- ✨ [`a79b2635`](https://github.com/vicharanashala/tenali/commit/a79b2635ab933034833f37a7e1e546031e993bbd) — **tanvishdesai** — complete extraction of all topic routes into router files
+    - 📁 **17 files:** `server/index.js` `+1005 −10518`, `server/lib/question-banks.js` `+5 −0`, `server/lib/sudoku.js` `+52 −0`, `server/routes/__tests__/apiContract.test.js` `+2 −15`, `server/routes/advanced.js` `+252 −0`, `server/routes/algebra.js` `+1319 −1`, `server/routes/arithmetic.js` `+528 −0`, `server/routes/financial.js` `+137 −0` *(+9 more in [`a79b2635`](https://github.com/vicharanashala/tenali/commit/a79b2635ab933034833f37a7e1e546031e993bbd))*
+    - 📊 **`+8166 −10537`** · 17 files
+
+#### 📅 2026-08-25  <sub>(3 commits)</sub>
+
+- ✨ [`6fa4cb56`](https://github.com/vicharanashala/tenali/commit/6fa4cb561765020c1428c92035860eeceb523a5b) — **Ayush** — replace remaining text with visual progress streak dots
+    - 📁 **1 file:** `client/src/App.jsx` `+32 −2`
+    - 📊 **`+32 −2`** · 1 file
+- ✨ [`83c02289`](https://github.com/vicharanashala/tenali/commit/83c022896d73fe3dc701f5bec1fd551f638ab727) — **Ayush** — implement Vachana-style adaptive threshold correct streak for module unlocking
+    - 📁 **1 file:** `client/src/App.jsx` `+53 −8`
+    - 📊 **`+53 −8`** · 1 file
+- 🐛 [`eb227880`](https://github.com/vicharanashala/tenali/commit/eb22788060b4e04902d2c2194d7ce61b7f08a44a) — **Ayush** — adjust floating position to prevent overlapping with reflection journal FAB
+    - 📁 **1 file:** `client/src/App.jsx` `+1 −1`
+    - 📊 **`+1 −1`** · 1 file
+
+#### 📅 2026-08-24  <sub>(2 commits)</sub>
+
+- ♻️ [`4b2510f0`](https://github.com/vicharanashala/tenali/commit/4b2510f05049cef8ffef06fb174903429b3aee5a) — **tanvishdesai** — remove dead inline handlers superseded by router files
+    - 📁 **1 file:** `server/index.js` `+15 −2135`
+    - 📊 **`+15 −2135`** · 1 file
+- ✨ [`59d602f3`](https://github.com/vicharanashala/tenali/commit/59d602f395652463d6a520a3c4bae3e48c1c48d7) — **tanvishdesai** — extract 43 topic routes into grouped router files (Phase 2)
+    - 📁 **9 files:** `server/index.js` `+68 −233`, `server/routes/advanced.js` `+464 −0`, `server/routes/algebra.js` `+62 −0`, `server/routes/arithmetic.js` `+281 −0`, `server/routes/calculus.js` `+310 −0`, `server/routes/financial.js` `+269 −0`, `server/routes/geometry.js` `+386 −0`, `server/routes/misc.js` `+396 −0` *(+1 more in [`59d602f3`](https://github.com/vicharanashala/tenali/commit/59d602f395652463d6a520a3c4bae3e48c1c48d7))*
+    - 📊 **`+2395 −233`** · 9 files
+
+#### 📅 2026-08-23  <sub>(3 commits)</sub>
+
+- 📌 [`4e3690ab`](https://github.com/vicharanashala/tenali/commit/4e3690abbd8e4434f78ea29ef1607c5588f063d0) — **AYUSHKOCHHAR** — Revert unrelated changes in lab and language apps
+    - 📁 **10 files:** `client/src/App.css` `+57 −92`, `client/src/App.jsx` `+3 −3`, `client/src/BearingsLabApp.jsx` `+2 −2`, `client/src/ProbLabApp.jsx` `+1 −1`, `client/src/PythagLabApp.jsx` `+1 −1`, `client/src/VisualMathLabRedux.jsx` `+1 −1`, `client/src/detective-app.jsx` `+6 −6`, `client/src/language/CrosswordApp.jsx` `+4 −4` *(+2 more in [`4e3690ab`](https://github.com/vicharanashala/tenali/commit/4e3690abbd8e4434f78ea29ef1607c5588f063d0))*
+    - 📊 **`+84 −119`** · 10 files
+- ✨ [`74591af6`](https://github.com/vicharanashala/tenali/commit/74591af67a3b773cc863b7b0d3aee42472b9f98b) — **Garv Arora** — enhance mastery header, inversion detector, and syntactic rewriter
+    - 📁 **3 files:** `client/src/vachana/MasteryLevelHeader.jsx` `+85 −34`, `client/src/vachana/exercises/InversionDetector.jsx` `+8 −1`, `client/src/vachana/exercises/SyntacticRewriter.jsx` `+2878 −21`
+    - 📊 **`+2971 −56`** · 3 files
+- 📌 [`3efb7381`](https://github.com/vicharanashala/tenali/commit/3efb7381da390622a029df404a556892abb28c86) — **AYUSHKOCHHAR** — Update lab components and vachana SchemaClassifier exercise
+    - 📁 **12 files:** `client/src/App.css` `+92 −57`, `client/src/App.jsx` `+3 −3`, `client/src/BearingsLabApp.jsx` `+2 −2`, `client/src/ProbLabApp.jsx` `+1 −1`, `client/src/PythagLabApp.jsx` `+1 −1`, `client/src/VisualMathLabRedux.jsx` `+1 −1`, `client/src/detective-app.jsx` `+6 −6`, `client/src/language/CrosswordApp.jsx` `+4 −4` *(+4 more in [`3efb7381`](https://github.com/vicharanashala/tenali/commit/3efb7381da390622a029df404a556892abb28c86))*
+    - 📊 **`+2974 −116`** · 12 files
+
+#### 📅 2026-08-22  <sub>(3 commits)</sub>
+
+- 📌 [`93dc9ead`](https://github.com/vicharanashala/tenali/commit/93dc9ead4b4104ffb0b08920cc7112e133795756) — **Krishna009-pro** — Merge branch 'main' into feat/water-jug-and-equation-crafting-labs
 - 📌 [`99bfb421`](https://github.com/vicharanashala/tenali/commit/99bfb421f3734401f59f79d74a4d79617604377b) — **muditagrawal2007** — 🔀 PR [#163](https://github.com/vicharanashala/tenali/pull/163) from `muditagrawal2007` — fix/exclude-bot-commits-from-leaderboard
 - 🐛 [`0ac0c5c4`](https://github.com/vicharanashala/tenali/commit/0ac0c5c48597ee6b7ad3b4a9c35a0fd035a99906) — **muditagrawal2007** — exclude bot commits from leaderboard
     - 📁 **1 file:** `scripts/update-readme-contributors.js` `+73 −8`
     - 📊 **`+73 −8`** · 1 file
 
-#### 📅 2026-08-18  <sub>(6 commits)</sub>
+#### 📅 2026-08-20  <sub>(1 commit)</sub>
 
+- 📌 [`50ba32f2`](https://github.com/vicharanashala/tenali/commit/50ba32f2398ef9a7a877015a0d2e82cce86353b2) — **Pradeep Gupta** — Merge branch 'main' into main
+
+#### 📅 2026-08-19  <sub>(2 commits)</sub>
+
+- ✨ [`04af459f`](https://github.com/vicharanashala/tenali/commit/04af459f4b9e6b532d29a1ca03d293169b204ff2) — **Athira** — add interactive GST and Fractions learning
+    - 📁 **17 files:** `client/src/App.jsx` `+145 −2`, `client/src/components/learning/FractionChallenge.jsx` `+181 −0`, `client/src/components/learning/FractionDetective.jsx` `+99 −0`, `client/src/components/learning/FractionPartsInteractive.jsx` `+95 −0`, `client/src/components/learning/FractionTypesInteractive.jsx` `+117 −0`, `client/src/components/learning/FractionVisualizer.jsx` `+97 −0`, `client/src/components/learning/FractionsLearnPage.jsx` `+180 −0`, `client/src/components/learning/GSTLearnPage.jsx` `+181 −0` *(+9 more in [`04af459f`](https://github.com/vicharanashala/tenali/commit/04af459f4b9e6b532d29a1ca03d293169b204ff2))*
+    - 📊 **`+1980 −3`** · 17 files
+- 📌 [`8f0124c0`](https://github.com/vicharanashala/tenali/commit/8f0124c0adb81c95e50951b5f3a21a6bda756030) — **Ayush** — Merge remote-tracking branch 'upstream/main' into feature/learning_path_v2
+
+#### 📅 2026-08-18  <sub>(8 commits)</sub>
+
+- ✨ [`14207d4f`](https://github.com/vicharanashala/tenali/commit/14207d4faffff57c77d114d747780d0c44b7729b) — **tanvishdesai** — add test workflow, API contract tests, ESLint href rule, and PR auto-labeler
+    - 📁 **10 files:** `.github/labeler.yml` `+23 −0`, `.github/workflows/label.yml` `+18 −0`, `.github/workflows/test.yml` `+59 −0`, `client/eslint.config.js` `+10 −0`, `client/src/App.jsx` `+1 −0`, `client/src/lib/router.js` `+1 −0`, `server/package-lock.json` `+1529 −61`, `server/package.json` `+7 −1` *(+2 more in [`14207d4f`](https://github.com/vicharanashala/tenali/commit/14207d4faffff57c77d114d747780d0c44b7729b))*
+    - 📊 **`+1679 −66`** · 10 files
+- 🔀 [`5a9f0474`](https://github.com/vicharanashala/tenali/commit/5a9f0474c8fc84adac37624bec25d67d0d716256) — **priyanshu7725** — sync upstream/main into feature/monster-misconceptions and resolve App.jsx conflict
 - 📌 [`898048b2`](https://github.com/vicharanashala/tenali/commit/898048b26181c5e53d64b65ce9b87fad94f20726) — **jgupta05072003-code** — 🔀 PR [#160](https://github.com/vicharanashala/tenali/pull/160) from `tanvishdesai` — I21-T140/codebase-cleanup
 - 📌 [`06d6f96a`](https://github.com/vicharanashala/tenali/commit/06d6f96a39647c09ed87af97aee5dd19f1f9a91e) — **jgupta05072003-code** — 🔀 PR [#155](https://github.com/vicharanashala/tenali/pull/155) from `harshguptaa26` — feature/treasure-hunt
 - 🐛 [`3349d1ee`](https://github.com/vicharanashala/tenali/commit/3349d1eed385ba7bdf5178eb31df207d72bf73e1) — **tanvishdesai** — use withBase() for AuthGate back-to-home navigation
@@ -47,10 +713,20 @@
     - 📁 **5 files:** `client/src/lib/router.js` `+30 −0`, `server/lib/bkt.test.js` `+79 −0`, `server/routes/__tests__/apiContract.test.js` `+59 −0`, `server/routes/__tests__/trig.test.js` `+95 −0`, `server/routes/trig.js` `+99 −0`
     - 📊 **`+362 −0`** · 5 files
 
-#### 📅 2026-08-17  <sub>(2 commits)</sub>
+#### 📅 2026-08-17  <sub>(3 commits)</sub>
 
+- 📌 [`068e909b`](https://github.com/vicharanashala/tenali/commit/068e909bf37688fa17b95260f2d5205873d29c75) — **Athira Kv** — Revise pedagogical features for improved learning approach
+    - 📁 **1 file:** `README.md` `+50 −13`
+    - 📊 **`+50 −13`** · 1 file
 - 📌 [`486fcff6`](https://github.com/vicharanashala/tenali/commit/486fcff69554d99a324b17f27bba799eb851f986) — **jgupta05072003-code** — 🔀 PR [#97](https://github.com/vicharanashala/tenali/pull/97) from `remy-baastin` — feat/ct-and-cr
 - 📌 [`99c062e8`](https://github.com/vicharanashala/tenali/commit/99c062e88882837520c980c620b1af56fcb48ddf) — **jgupta05072003-code** — 🔀 PR [#74](https://github.com/vicharanashala/tenali/pull/74) from `bangerashreejal-cs` — feature/reading-traps-levels
+
+#### 📅 2026-08-15  <sub>(2 commits)</sub>
+
+- 📌 [`a277b825`](https://github.com/vicharanashala/tenali/commit/a277b825cb3ef060b64409cf49978ef6756c5664) — **Priyanshu Kumar** — Merge branch 'vicharanashala:main' into feature/monster-misconceptions
+- 📌 [`c977ab32`](https://github.com/vicharanashala/tenali/commit/c977ab3219089338ec53a988389a88f9cc13f2fa) — **Pradeep-gupta7** — feat(Tenali) : Equation To story Quiz
+    - 📁 **4 files:** `.gitignore` `+2 −0`, `client/package-lock.json` `+0 −2`, `client/src/vachana/exercises/EquationToStory.jsx` `+2495 −15`, `server/node_modules/.package-lock.json` `+68 −106`
+    - 📊 **`+2565 −123`** · 4 files
 
 #### 📅 2026-08-14  <sub>(1 commit)</sub>
 
@@ -58,8 +734,11 @@
     - 📁 **2 files:** `client/src/treasurehunt/TreasureHuntApp.jsx` `+121 −12`, `client/src/treasurehunt/treasurehunt.css` `+102 −14`
     - 📊 **`+223 −26`** · 2 files
 
-#### 📅 2026-08-13  <sub>(5 commits)</sub>
+#### 📅 2026-08-13  <sub>(6 commits)</sub>
 
+- 🐛 [`14d8e77d`](https://github.com/vicharanashala/tenali/commit/14d8e77de192bc8e6d95d0dfae4a3df30ac47e0c) — **Athira** — improve angles learning visual alignment
+    - 📁 **1 file:** `client/src/components/LearningVisual.jsx` `+38 −30`
+    - 📊 **`+38 −30`** · 1 file
 - 📌 [`6a5cf3e6`](https://github.com/vicharanashala/tenali/commit/6a5cf3e6d948e5a3387d48f9ee2193114d02b36c) — **jgupta05072003-code** — 🔀 PR [#158](https://github.com/vicharanashala/tenali/pull/158) from `vicharanashala` — add-contributor-onboarding-rules
 - 📌 [`115a5405`](https://github.com/vicharanashala/tenali/commit/115a5405ab52c8eae0ebedf056501b848b085f24) — **Jinal Gupta** — Clarify onboarding PRs must target the Ideas/ folder
     - 📁 **1 file:** `README.md` `+2 −0`
@@ -77,12 +756,28 @@
 - 🔀 [`d98dd737`](https://github.com/vicharanashala/tenali/commit/d98dd737f980ba6c55154562e30ef2a6361f45fa) — **disha01bansal** — sync feature branch with upstream main
 - 📌 [`176ec5b2`](https://github.com/vicharanashala/tenali/commit/176ec5b2718cdb393d459576fab309c4e2ac4d12) — **disha01bansal** — Merge remote-tracking branch 'upstream/main' into feature/treasure-hunt
 
-#### 📅 2026-08-08  <sub>(1 commit)</sub>
+#### 📅 2026-08-11  <sub>(1 commit)</sub>
+
+- 🐛 [`c8aa0202`](https://github.com/vicharanashala/tenali/commit/c8aa020229a1ed420af303275c562d7f4a16c62c) — **Athira** — resolve auth server syntax error
+    - 📁 **1 file:** `server/auth.js` `+19 −7`
+    - 📊 **`+19 −7`** · 1 file
+
+#### 📅 2026-08-08  <sub>(4 commits)</sub>
 
 - 📌 [`758ddf2f`](https://github.com/vicharanashala/tenali/commit/758ddf2f982db6b3e5cd92ebb1164793cce21c1c) — **Harsh** — Merge upstream/main into feature/treasure-hunt — resolved conflicts in index.js, auth.js, App.jsx, vite.config.js, package-lock.json
+- 🐛 [`821e8869`](https://github.com/vicharanashala/tenali/commit/821e8869640c0f33e6855e598fde479ec0a32916) — **Ayush** — remove leftover ======= conflict marker in App.css
+    - 📁 **2 files:** `client/src/App.css` `+1 −1`, `server/auth.js` `+1 −0`
+    - 📊 **`+2 −1`** · 2 files
+- 🔀 [`85e26160`](https://github.com/vicharanashala/tenali/commit/85e26160e6a23d824d09b8de1f74fc264c4005fa) — **Ayush** — resolve merge conflict in client/src/App.css
+- ✨ [`eeae794c`](https://github.com/vicharanashala/tenali/commit/eeae794ce9ed80a2ea04d134206e8bdb60cfaa08) — **Ayush** — add Today's Quest hero banner and orange styling
+    - 📁 **2 files:** `client/src/App.css` `+79 −0`, `client/src/App.jsx` `+67 −4`
+    - 📊 **`+146 −4`** · 2 files
 
-#### 📅 2026-08-06  <sub>(24 commits)</sub>
+#### 📅 2026-08-06  <sub>(27 commits)</sub>
 
+- ✨ [`f2ee48c8`](https://github.com/vicharanashala/tenali/commit/f2ee48c84186e2f2de703736f848bc7e405248b2) — **Athira** — refine Angles learning workflow and reduce timer to 40s
+    - 📁 **5 files:** `client/package-lock.json` `+8 −24`, `client/src/App.jsx` `+52 −36`, `client/src/data/learnContent/angles.json` `+5 −5`, `server/node_modules/.package-lock.json` `+1 −0`, `server/package-lock.json` `+1 −0`
+    - 📊 **`+67 −65`** · 5 files
 - 🐛 [`34f618d9`](https://github.com/vicharanashala/tenali/commit/34f618d9435e7d3b7a3f55b864d2ff149078d3bf) — **muditagrawal2007** — bot only commits README.md — collapse multi-line file_pattern
     - 📁 **1 file:** `.github/workflows/update-readme.yml` `+2 −5`
     - 📊 **`+2 −5`** · 1 file
@@ -115,6 +810,7 @@
 - 📌 [`a55cc070`](https://github.com/vicharanashala/tenali/commit/a55cc070928567e4b4a2360f280b181282d28d0a) — **muditagrawal2007** — 🔀 PR [#142](https://github.com/vicharanashala/tenali/pull/142) from `muditagrawal2007` — fix/impure-render-body-random-values
 - 📌 [`8d87037e`](https://github.com/vicharanashala/tenali/commit/8d87037edc24ae60eee16833048659648deb6229) — **muditagrawal2007** — 🔀 PR [#143](https://github.com/vicharanashala/tenali/pull/143) from `muditagrawal2007` — fix/battle-socket-and-room
 - 📌 [`57a04cae`](https://github.com/vicharanashala/tenali/commit/57a04caefaae700ed586c30ca03bd65d45fd2135) — **muditagrawal2007** — 🔀 PR [#144](https://github.com/vicharanashala/tenali/pull/144) from `muditagrawal2007` — fix/playground-api-base-path
+- 🔀 [`b58251b5`](https://github.com/vicharanashala/tenali/commit/b58251b5b404da1d6378510033ed204f6055f19a) — **priyanshu7725** — sync upstream/main into feature/monster-misconceptions and resolve App.jsx imports
 - 🐛 [`2bd8688e`](https://github.com/vicharanashala/tenali/commit/2bd8688ea6e6cf019be968199b1dd5300683f454) — **muditagrawal2007** — socket.io path + room deletion on opponent leave
     - 📁 **2 files:** `client/src/BattleApp.jsx` `+10 −1`, `server/index.js` `+22 −5`
     - 📊 **`+32 −6`** · 2 files
@@ -131,10 +827,33 @@
     - 📁 **1 file:** `client/src/App.jsx` `+2 −2`
     - 📊 **`+2 −2`** · 1 file
 - 📌 [`e7d3f649`](https://github.com/vicharanashala/tenali/commit/e7d3f649206b95685750170975952c3709825ca3) — **jgupta05072003-code** — 🔀 PR [#21](https://github.com/vicharanashala/tenali/pull/21) from `harshyy07` — feat-hints
+- 💄 [`df8d1a2f`](https://github.com/vicharanashala/tenali/commit/df8d1a2fd0c83dfc86ce978544d4778ef79b3ba3) — **priyanshu7725** — standardize button colors, typography fallbacks, and font scaling to match Tenali platform design system
+    - 📁 **6 files:** `client/src/monsters/CureFlow.jsx` `+9 −7`, `client/src/monsters/GuidedSolver.jsx` `+9 −9`, `client/src/monsters/HallPanel.jsx` `+3 −3`, `client/src/monsters/MonsterCard.jsx` `+7 −6`, `client/src/monsters/MonsterDetail.jsx` `+10 −9`, `client/src/monsters/MonsterToast.jsx` `+12 −7`
+    - 📊 **`+50 −41`** · 6 files
 
-#### 📅 2026-08-05  <sub>(4 commits)</sub>
+#### 📅 2026-08-05  <sub>(13 commits)</sub>
 
 - 📌 [`f8026169`](https://github.com/vicharanashala/tenali/commit/f8026169b8acbd7d3a2bbad12671ccd59b666b1d) — **harshyy07** — Merge branch 'main' into feat-hints
+- 🐛 [`5499634d`](https://github.com/vicharanashala/tenali/commit/5499634d05aa4dfdb98ca04551152e5b13da75c7) — **Bithika-Jain** — record timed-out normal questions into results table across all quiz apps
+    - 📁 **1 file:** `client/src/App.jsx` `+166 −35`
+    - 📊 **`+166 −35`** · 1 file
+- 🐛 [`fa7af256`](https://github.com/vicharanashala/tenali/commit/fa7af256018e81f0517927850684323c13408760) — **Bithika-Jain** — populate prompt and correct answer in results table & expand conceptual question dataset
+    - 📁 **5 files:** `client/src/App.jsx` `+12 −9`, `conceptual/questions/basicarith_questions.json` `+90 −0`, `conceptual/questions/fractionadd_questions.json` `+180 −0`, `conceptual/questions/lineareq_questions.json` `+45 −0`, `server/index.js` `+8 −2`
+    - 📊 **`+335 −11`** · 5 files
+- 🐛 [`1a2f8fa8`](https://github.com/vicharanashala/tenali/commit/1a2f8fa89f386b1c472372feb754728130d53f53) — **Bithika-Jain** — include visualType and visualData in conceptual question API endpoint response
+    - 📁 **1 file:** `server/index.js` `+2 −0`
+    - 📊 **`+2 −0`** · 1 file
+- 🐛 [`76d94533`](https://github.com/vicharanashala/tenali/commit/76d945331b710d1fb7de596776f8346e81f8cc11) — **Bithika-Jain** — allow calculation question payloads without prompt field in makeQuizApp
+    - 📁 **1 file:** `client/src/App.jsx` `+5 −5`
+    - 📊 **`+5 −5`** · 1 file
+- ✨ [`961b7c36`](https://github.com/vicharanashala/tenali/commit/961b7c363d3d420ce4b5a4352f418ac3026408be) — **Bithika-Jain** — transform conceptual MCQs into visual graphic-based variants for Grade 3 & lower
+    - 📁 **8 files:** `client/src/App.jsx` `+3 −0`, `client/src/components/ConceptualVisualDiagram.jsx` `+165 −0`, `conceptual/questions/basicarith_signs.json` `+17 −8`, `conceptual/questions/fractionadd_add.json` `+14 −7`, `conceptual/questions/fractionadd_div.json` `+16 −9`, `conceptual/questions/indices_zero.json` `+5 −4`, `conceptual/questions/lineareq_balance.json` `+18 −9`, `server/index.js` `+1 −0`
+    - 📊 **`+239 −37`** · 8 files
+- 📌 [`5694115d`](https://github.com/vicharanashala/tenali/commit/5694115d18c5f0f1194197800165ed944e7b85f7) — **Bithika-Jain** — Merge branch 'main' into feature/bc-conceptual-mcq with conflict resolutions
+- 🐛 [`21a028e0`](https://github.com/vicharanashala/tenali/commit/21a028e04e4e29023b61dd7b644e5c282214f859) — **Bithika-Jain** — add explanation generator case for conceptual-api
+    - 📁 **1 file:** `server/explanations.js` `+6 −0`
+    - 📊 **`+6 −0`** · 1 file
+- 📌 [`36c11b7c`](https://github.com/vicharanashala/tenali/commit/36c11b7c1aa55a68aa32305471e720d4dbcda405) — **Bithika-Jain** — Merge branch 'main' - resolve conflicts in App.jsx, vite.config.js, and index.js
 - 📌 [`fcf92744`](https://github.com/vicharanashala/tenali/commit/fcf92744bfab006cd2463fb1b54b9fc446421891) — **Shreejal Bangera** — Modified interaction in level 5,6,7 and improved overall quiz flow
     - 📁 **1 file:** `client/src/vachana/exercises/ReadingTraps.jsx` `+270 −145`
     - 📊 **`+270 −145`** · 1 file
@@ -142,9 +861,11 @@
 - ✨ [`8d6c936a`](https://github.com/vicharanashala/tenali/commit/8d6c936a68430485049e97133320237ddb06a900) — **disha01bansal** — add treasure hunt gameplay and session support
     - 📁 **10 files:** `client/src/anonId.js` `+13 −0`, `client/src/treasurehunt/EquationGate.jsx` `+87 −13`, `client/src/treasurehunt/LifeHearts.jsx` `+30 −0`, `client/src/treasurehunt/TreasureHuntApp.jsx` `+419 −58`, `client/src/treasurehunt/equationgate.css` `+164 −13`, `client/src/treasurehunt/lifehearts.css` `+57 −0`, `client/src/treasurehunt/treasurehunt.css` `+340 −11`, `server/auth.js` `+1 −1` *(+2 more in [`8d6c936a`](https://github.com/vicharanashala/tenali/commit/8d6c936a68430485049e97133320237ddb06a900))*
     - 📊 **`+1547 −136`** · 10 files
+- 📌 [`941cdef4`](https://github.com/vicharanashala/tenali/commit/941cdef4ad47d66b41db935401af8b7f0ecf5390) — **Ayush** — Merge branch 'upstream/main' into feature/learning_path_v2
 
-#### 📅 2026-08-04  <sub>(3 commits)</sub>
+#### 📅 2026-08-04  <sub>(4 commits)</sub>
 
+- 🔀 [`3d333280`](https://github.com/vicharanashala/tenali/commit/3d3332806b698b0ea4a762e23b23e5bf51d8c163) — **priyanshu7725** — sync upstream/main into feature/monster-misconceptions and resolve App.jsx conflicts
 - 📌 [`f2f81c79`](https://github.com/vicharanashala/tenali/commit/f2f81c79ca050b46dd4858738a0dac24527139cb) — **Shreejal Bangera** — Improve level 3 and level 4 interactions and visuals
     - 📁 **1 file:** `client/src/vachana/exercises/ReadingTraps.jsx` `+363 −133`
     - 📊 **`+363 −133`** · 1 file
@@ -153,8 +874,23 @@
     - 📁 **1 file:** `client/src/vachana/exercises/ReadingTraps.jsx` `+822 −143`
     - 📊 **`+822 −143`** · 1 file
 
-#### 📅 2026-08-03  <sub>(34 commits)</sub>
+#### 📅 2026-08-03  <sub>(39 commits)</sub>
 
+- ✨ [`a4ea7c80`](https://github.com/vicharanashala/tenali/commit/a4ea7c8017ea4f58a43fb72f6693ae1f5d43ba16) — **Athira** — add Angles-only Learn-Test prototype with visual learning
+    - 📁 **3 files:** `client/src/App.jsx` `+57 −27`, `client/src/components/LearningVisual.jsx` `+157 −0`, `client/src/data/learnContent/angles.json` `+18 −13`
+    - 📊 **`+232 −40`** · 3 files
+- 📌 [`9ff9ac5e`](https://github.com/vicharanashala/tenali/commit/9ff9ac5e78c578ceec2b053bfd9f2074c5d9e192) — **Athira** — Save work before syncing with upstream
+    - 📁 **1 file:** `client/package-lock.json` `+9 −0`
+    - 📊 **`+9 −0`** · 1 file
+- 📌 [`70d3fce5`](https://github.com/vicharanashala/tenali/commit/70d3fce5a5fbb2cf4d3d6aa6e329ef5ffba53342) — **Athira** — added time-bounded learning sections
+    - 📁 **2 files:** `README.md` `+17 −0`, `client/src/App.jsx` `+168 −87`
+    - 📊 **`+185 −87`** · 2 files
+- 📌 [`0ccbd08d`](https://github.com/vicharanashala/tenali/commit/0ccbd08d512368018e5f89e7f47f0f6090397e51) — **Athira** — Improved the UI of Learn section
+    - 📁 **80 files:** `client/src/data/fix_batch_a.cjs` `+113 −0`, `client/src/data/fix_batch_b.cjs` `+113 −0`, `client/src/data/fix_batch_c.cjs` `+113 −0`, `client/src/data/fix_batch_d.cjs` `+113 −0`, `client/src/data/fix_batch_e.cjs` `+113 −0`, `client/src/data/fix_batch_f.cjs` `+113 −0`, `client/src/data/fix_batch_g.cjs` `+123 −0`, `client/src/data/learnContent.js` `+3 −2` *(+72 more in [`0ccbd08d`](https://github.com/vicharanashala/tenali/commit/0ccbd08d512368018e5f89e7f47f0f6090397e51))*
+    - 📊 **`+1843 −1040`** · 80 files
+- ✨ [`fdae9251`](https://github.com/vicharanashala/tenali/commit/fdae925176cbe74ca783bc6653794f042c4eeabd) — **Athira** — add learn content architecture and learn/test workflow
+    - 📁 **96 files:** `client/src/App.css` `+145 −0`, `client/src/App.jsx` `+257 −0`, `client/src/data/learnContent.js` `+42 −0`, `client/src/data/learnContent/addition.json` `+30 −0`, `client/src/data/learnContent/algebra.json` `+30 −0`, `client/src/data/learnContent/angles.json` `+30 −0`, `client/src/data/learnContent/banking.json` `+30 −0`, `client/src/data/learnContent/bases.json` `+30 −0` *(+88 more in [`fdae9251`](https://github.com/vicharanashala/tenali/commit/fdae925176cbe74ca783bc6653794f042c4eeabd))*
+    - 📊 **`+5480 −0`** · 96 files
 - 📌 [`5ecb94c1`](https://github.com/vicharanashala/tenali/commit/5ecb94c1ef5c002f317f319fba9e07655f43a837) — **jgupta05072003-code** — 🔀 PR [#36](https://github.com/vicharanashala/tenali/pull/36) from `SaniyaJos` — feat/contrast-challenge-enhancement
 - 📌 [`270bb2b6`](https://github.com/vicharanashala/tenali/commit/270bb2b66f9d793af35a85364d20dd8a5037785e) — **harshyy07** — Merge branch 'main' into feat-hints
 - 📌 [`67da084a`](https://github.com/vicharanashala/tenali/commit/67da084abc99e4f062fa86c61982e1573fb8cb99) — **harshyy07** — Merge upstream main, resolving README.md stats conflict
@@ -242,6 +978,21 @@
     - 📁 **49 files:** `.github/workflows/update-readme.yml` `+88 −0`, `README.md` `+1051 −0`, `package.json` `+11 −0`, `scripts/update-readme-contributors.js` `+455 −0`, `server/node_modules/.package-lock.json` `+131 −65`, `server/node_modules/body-parser/README.md` `+16 −1`, `server/node_modules/body-parser/index.js` `+4 −20`, `server/node_modules/body-parser/lib/read.js` `+17 −17` *(+41 more in [`3326d15e`](https://github.com/vicharanashala/tenali/commit/3326d15e0d75ccb9184e9be1eb5681013ea2b39e))*
     - 📊 **`+3351 −627`** · 49 files
 
+#### 📅 2026-08-01  <sub>(1 commit)</sub>
+
+- 🐛 [`c2d0db6b`](https://github.com/vicharanashala/tenali/commit/c2d0db6b8536a2b57c4cd769f757f46706c97dbe) — **Krishna009-pro** — sanitize math expressions against RCE vulnerability and implement /jug-api endpoints
+    - 📁 **4 files:** `client/src/EquationCraftingLab.jsx` `+26 −4`, `client/src/WaterJugLab.jsx` `+9 −0`, `client/vite.config.js` `+2 −0`, `server/index.js` `+90 −4`
+    - 📊 **`+127 −8`** · 4 files
+
+#### 📅 2026-07-31  <sub>(2 commits)</sub>
+
+- 🐛 [`01bd9236`](https://github.com/vicharanashala/tenali/commit/01bd92363011c6c88155843e97e2651fb485f3a5) — **Krishna009-pro** — register lab routes, resolve non-JSON API errors, and add offline fallback
+    - 📁 **4 files:** `client/package-lock.json` `+2 −0`, `client/src/App.jsx` `+5 −3`, `client/src/EquationCraftingLab.jsx` `+159 −58`, `server/index.js` `+94 −0`
+    - 📊 **`+260 −61`** · 4 files
+- ✨ [`6d8c96f6`](https://github.com/vicharanashala/tenali/commit/6d8c96f63bdd49585aae7bf799fed49768b07911) — **Krishna009-pro** — implement Water Jug and Equation Crafting lab features, 13-level difficulty progression, and UI layout refinements
+    - 📁 **6 files:** `client/package-lock.json` `+0 −32`, `client/src/App.jsx` `+14 −0`, `client/src/EquationCraftingLab.css` `+433 −0`, `client/src/EquationCraftingLab.jsx` `+496 −0`, `client/src/WaterJugLab.css` `+1088 −0`, `client/src/WaterJugLab.jsx` `+1470 −0`
+    - 📊 **`+3501 −32`** · 6 files
+
 #### 📅 2026-07-30  <sub>(4 commits)</sub>
 
 - 📌 [`5a552d3f`](https://github.com/vicharanashala/tenali/commit/5a552d3faa0f1cef154bb1c6facc57780d468230) — **jgupta05072003-code** — 🔀 PR [#128](https://github.com/vicharanashala/tenali/pull/128) from `vicharanashala` — refactor/extract-darts-route
@@ -253,7 +1004,7 @@
     - 📁 **1 file:** `client/src/App.jsx` `+9 −9`
     - 📊 **`+9 −9`** · 1 file
 
-#### 📅 2026-07-29  <sub>(16 commits)</sub>
+#### 📅 2026-07-29  <sub>(21 commits)</sub>
 
 - 📌 [`60732b13`](https://github.com/vicharanashala/tenali/commit/60732b132ee47ecbc9742e354e86687d750ca6d8) — **jgupta05072003-code** — 🔀 PR [#114](https://github.com/vicharanashala/tenali/pull/114) from `vicharanashala` — fix/quiz-custom-components-request-cancellation
 - 🐛 [`8d687982`](https://github.com/vicharanashala/tenali/commit/8d6879823b827fd1ea4520dc61e7c3ec4c8fae0f) — **Jinal Gupta** — add request cancellation to the 6 highest-traffic custom quiz components
@@ -287,8 +1038,23 @@
 - 🐛 [`563d8391`](https://github.com/vicharanashala/tenali/commit/563d83911011b3ab5cf96ecfe6c1cc58574e206e) — **Jinal Gupta** — move admin seed credential out of source into env
     - 📁 **2 files:** `.env.example` `+5 −0`, `server/auth.js` `+21 −15`
     - 📊 **`+26 −15`** · 2 files
+- 📝 [`578f9c44`](https://github.com/vicharanashala/tenali/commit/578f9c445be906c46665cb0539936784501d7943) — **Vaibhav** — add ui-guidelines.md and link it in orientation.md
+    - 📁 **2 files:** `docs/orientation.md` `+3 −2`, `docs/ui-guidelines.md` `+63 −0`
+    - 📊 **`+66 −2`** · 2 files
+- 📝 [`eb25882f`](https://github.com/vicharanashala/tenali/commit/eb25882f94a7e598823c37398a2ad20b738826e4) — **Vaibhav** — consolidate presentation guide into orientation doc
+    - 📁 **1 file:** `docs/orientation.md` `+5 −4`
+    - 📊 **`+5 −4`** · 1 file
+- 📝 [`f81b2b97`](https://github.com/vicharanashala/tenali/commit/f81b2b977cb17d2ba4fb18a18c33b961cdfb8ee5) — **Vaibhav** — finalize feature issue template with generic problem statement comment
+    - 📁 **1 file:** `docs/templates/feat-issue-temp.md` `+2 −4`
+    - 📊 **`+2 −4`** · 1 file
+- 📝 [`2f16735b`](https://github.com/vicharanashala/tenali/commit/2f16735bb3ef1a8f77ddba5c9da713d5d94fdb15) — **Vaibhav** — simplify feature issue template and remove frontmatter
+    - 📁 **1 file:** `docs/templates/feat-issue-temp.md` `+1 −10`
+    - 📊 **`+1 −10`** · 1 file
+- 📝 [`5e1026cb`](https://github.com/vicharanashala/tenali/commit/5e1026cb5193e8ac4a3db8b12e8c6298edf3c689) — **Vaibhav** — use generic examples and sync problem statement count in templates
+    - 📁 **2 files:** `docs/templates/0000-rfc-template.md` `+3 −3`, `docs/templates/feat-issue-temp.md` `+1 −1`
+    - 📊 **`+4 −4`** · 2 files
 
-#### 📅 2026-07-28  <sub>(7 commits)</sub>
+#### 📅 2026-07-28  <sub>(16 commits)</sub>
 
 - 📌 [`d5f3dd7b`](https://github.com/vicharanashala/tenali/commit/d5f3dd7b5391c81e348ea04a958148ec6cb0cd93) — **jgupta05072003-code** — 🔀 PR [#106](https://github.com/vicharanashala/tenali/pull/106) from `vicharanashala` — fix/translation-api-resilience
 - 📌 [`c748a8dd`](https://github.com/vicharanashala/tenali/commit/c748a8ddfc2ea5dbb18f02eea1aa56dff834be77) — **jgupta05072003-code** — 🔀 PR [#105](https://github.com/vicharanashala/tenali/pull/105) from `vicharanashala` — fix/vite-base-env
@@ -305,12 +1071,43 @@
 - 📝 [`14cada5c`](https://github.com/vicharanashala/tenali/commit/14cada5cfaa61ee05da3aa5c007f563320e2ae1a) — **Jinal Gupta** — append Jul 17–27 commit history to CHANGELOG.md
     - 📁 **1 file:** `CHANGELOG.md` `+196 −0`
     - 📊 **`+196 −0`** · 1 file
+- 📝 [`66232e44`](https://github.com/vicharanashala/tenali/commit/66232e4405048a545661b315785b91b30332bf22) — **Vaibhav** — remove key benefits section
+    - 📁 **1 file:** `docs/rfc-based-proposal-review.md` `+0 −5`
+    - 📊 **`+0 −5`** · 1 file
+- 📝 [`7ddfaeab`](https://github.com/vicharanashala/tenali/commit/7ddfaeab041edeb8a58c6d72c20c2a7e058dfe00) — **Vaibhav** — remove internal rationale from proposal review process
+    - 📁 **1 file:** `docs/rfc-based-proposal-review.md` `+0 −1`
+    - 📊 **`+0 −1`** · 1 file
+- 📝 [`c19761a4`](https://github.com/vicharanashala/tenali/commit/c19761a4adc0c7b852cec4d3d6453f80003c7332) — **Vaibhav** — update workflow to Issue-to-PR funnel for interns
+    - 📁 **1 file:** `docs/rfc-based-proposal-review.md` `+28 −32`
+    - 📊 **`+28 −32`** · 1 file
+- 📝 [`9e7673c1`](https://github.com/vicharanashala/tenali/commit/9e7673c1aac0b6fc00f7c1495b1ff9d294f61aec) — **Vaibhav** — add Research Reference section and update workflow note
+    - 📁 **1 file:** `docs/templates/feat-issue-temp.md` `+4 −1`
+    - 📊 **`+4 −1`** · 1 file
+- 📝 [`9d1040e3`](https://github.com/vicharanashala/tenali/commit/9d1040e34a164f708cf07dee728525aeacfe7abb) — **Vaibhav** — restructure feature issue template
+    - 📁 **1 file:** `docs/templates/feat-issue-temp.md` `+22 −0`
+    - 📊 **`+22 −0`** · 1 file
+- 📝 [`c97c29e4`](https://github.com/vicharanashala/tenali/commit/c97c29e4861ca8042903f0b6cacdf777f0f391d2) — **Vaibhav** — simplify CONTRIBUTING.md for general open source contributors
+    - 📁 **1 file:** `CONTRIBUTING.md` `+34 −0`
+    - 📊 **`+34 −0`** · 1 file
+- 📝 [`69c02226`](https://github.com/vicharanashala/tenali/commit/69c02226f23efb91af8a908ba7888b30623ec1c1) — **Vaibhav** — rename PR template to pr-template.md
+    - 📁 **1 file:** `docs/templates/{PULL_REQUEST_TEMPLATE.md => pr-template.md}`
+    - 📊 **`+0 −0`** · 1 file
+- 📝 [`6002500e`](https://github.com/vicharanashala/tenali/commit/6002500e7e2eaaae756c2d981a098f185fa3efb6) — **Vaibhav** — add documentation directory structure and templates
+    - 📁 **7 files:** `.gitignore` `+1 −1`, `docs/case-studies/duolingo.md` `+111 −0`, `docs/orientation.md` `+97 −0`, `docs/problem-statements.md` `+75 −0`, `docs/rfc-based-proposal-review.md` `+44 −0`, `docs/templates/0000-rfc-template.md` `+108 −0`, `docs/templates/PULL_REQUEST_TEMPLATE.md` `+18 −0`
+    - 📊 **`+454 −1`** · 7 files
+- 📝 [`209a51f2`](https://github.com/vicharanashala/tenali/commit/209a51f247b8bddb0e1f19b7c732feb0b6173947) — **priyanshu7725** — update CHANGELOG.md for v0.1.2
+    - 📁 **1 file:** `client/src/monsters/CHANGELOG.md` `+29 −0`
+    - 📊 **`+29 −0`** · 1 file
 
-#### 📅 2026-07-27  <sub>(24 commits)</sub>
+#### 📅 2026-07-27  <sub>(26 commits)</sub>
 
 - 📌 [`4f9b1af1`](https://github.com/vicharanashala/tenali/commit/4f9b1af10eed2ba70c61650c7c12e073543dfcf4) — **Shreejal Bangera** — minor UI changes
     - 📁 **1 file:** `client/src/vachana/exercises/ReadingTraps.jsx` `+5 −5`
     - 📊 **`+5 −5`** · 1 file
+- 📌 [`c9fb582d`](https://github.com/vicharanashala/tenali/commit/c9fb582d12e9cc1aec7a9bfdd522b03e3a5c4385) — **priyanshu7725** — Merge upstream/main into feature/monster-misconceptions
+- 🐛 [`c81c73cc`](https://github.com/vicharanashala/tenali/commit/c81c73cc9b583b0552cbfa74da7fc4925079a930) — **priyanshu7725** — correct decimal drifter step progression and add css transitions
+    - 📁 **1 file:** `client/src/monsters/GuidedSolver.jsx` `+33 −6`
+    - 📊 **`+33 −6`** · 1 file
 - 📌 [`7e9db00c`](https://github.com/vicharanashala/tenali/commit/7e9db00c273cc4953658fb7f1fe50dc1e8e3358c) — **muditagrawal2007** — 🔀 PR [#103](https://github.com/vicharanashala/tenali/pull/103) from `muditagrawal2007` — merge-newf-into-main
 - 🔀 [`8b505d31`](https://github.com/vicharanashala/tenali/commit/8b505d312e42bb2c84b3959cb1eccfc85f42a3aa) — **muditagrawal2007** — sync new_f into main — LA quiz length-bias fix + conflict resolution
 - 🐛 [`ac8d48b0`](https://github.com/vicharanashala/tenali/commit/ac8d48b0f619a4074106f7cb0d4d44c6f410408b) — **muditagrawal2007** — strip trailing noise from MCQ options + use middle-dot padding
@@ -424,7 +1221,7 @@
     - 📁 **1 file:** `client/src/App.jsx` `+83 −69`
     - 📊 **`+83 −69`** · 1 file
 
-#### 📅 2026-07-22  <sub>(38 commits)</sub>
+#### 📅 2026-07-22  <sub>(40 commits)</sub>
 
 - 📌 [`d248b044`](https://github.com/vicharanashala/tenali/commit/d248b04444275b5c94c499d9ce97148ebe126b12) — **muditagrawal2007** — auto-fix lint issues
     - 📁 **1 file:** `client/src/vachana/exercises/NoiseFilter.jsx` `+38 −69`
@@ -528,6 +1325,10 @@
 - 📌 [`7a081087`](https://github.com/vicharanashala/tenali/commit/7a0810875a006161524616e3a541a3cae51b6781) — **muditagrawal2007** — misconceptions.js: add missing isPrime function
     - 📁 **1 file:** `client/src/lib/misconceptions.js` `+29 −19`
     - 📊 **`+29 −19`** · 1 file
+- 🐛 [`fe3de177`](https://github.com/vicharanashala/tenali/commit/fe3de177208be0df85d6b9ef01c134fe1884a402) — **priyanshu7725** — resolve duplicate style attribute syntax error in App.jsx
+    - 📁 **1 file:** `client/src/App.jsx` `+2 −3`
+    - 📊 **`+2 −3`** · 1 file
+- 📌 [`c1bb5006`](https://github.com/vicharanashala/tenali/commit/c1bb50062be3b9511788e9fc8d1b2aee2547af93) — **priyanshu7725** — Merge upstream/main into feature/monster-misconceptions
 - 📌 [`0b62128e`](https://github.com/vicharanashala/tenali/commit/0b62128ee971ff4a685c223ad2b0a35a19faca18) — **muditagrawal2007** — Merge branch 'new_f' of https://github.com/muditagrawal2007/Tenali_123 into new_f
 - 📌 [`eecea2c0`](https://github.com/vicharanashala/tenali/commit/eecea2c085ad3f52ef6723470b9a5a1e24a86d6a) — **muditagrawal2007** — Fix lint errors: remove duplicate App files, fix unused vars, empty blocks, duplicate keys, hooks violations, and correct vite proxy port
     - 📁 **21 files:** `client/src/App 2.jsx` `+0 −4331`, `client/src/App 3.jsx` `+0 −4411`, `client/src/App 4.jsx` `+0 −5001`, `client/src/App 5.jsx` `+0 −5095`, `client/src/App 6.jsx` `+0 −5189`, `client/src/BearingsLabApp.jsx` `+12 −11`, `client/src/LinearAlgebraApp.jsx` `+103 −35`, `client/src/ProbLabApp.jsx` `+28 −27` *(+13 more in [`eecea2c0`](https://github.com/vicharanashala/tenali/commit/eecea2c085ad3f52ef6723470b9a5a1e24a86d6a))*
@@ -537,8 +1338,26 @@
     - 📊 **`+4397 −34`** · 19 files
 - 📌 [`8aca1f76`](https://github.com/vicharanashala/tenali/commit/8aca1f7688d12917e62ba58db6e061f56d86eb5a) — **muditagrawal2007** — Merge branch 'vicharanashala:main' into new_f
 
-#### 📅 2026-07-21  <sub>(10 commits)</sub>
+#### 📅 2026-07-21  <sub>(19 commits)</sub>
 
+- 📝 [`27e480e5`](https://github.com/vicharanashala/tenali/commit/27e480e573bbf5f67ad07ec65df17cbdae94f03c) — **priyanshu7725** — changelog v0.1.1 - Guided Solver copy reframing
+    - 📁 **1 file:** `client/src/monsters/CHANGELOG.md` `+25 −0`
+    - 📊 **`+25 −0`** · 1 file
+- 💄 [`0d1ea63c`](https://github.com/vicharanashala/tenali/commit/0d1ea63c4ae8514f7ea29d56f77260deb574af03) — **priyanshu7725** — reframe Guided Solver button copy as invitation, drop failure language
+    - 📁 **1 file:** `client/src/monsters/CureFlow.jsx` `+1 −1`
+    - 📊 **`+1 −1`** · 1 file
+- 📝 [`41d2c72b`](https://github.com/vicharanashala/tenali/commit/41d2c72b9e6766f52da44c75821174ae3ced07cf) — **priyanshu7725** — changelog v0.1.0 - Guided Solver layer and audit fixes
+    - 📁 **1 file:** `client/src/monsters/CHANGELOG.md` `+110 −0`
+    - 📊 **`+110 −0`** · 1 file
+- ✨ [`4e333718`](https://github.com/vicharanashala/tenali/commit/4e3337183564339c9da104262eb9452133ea073b) — **priyanshu7725** — add Guided Solver step-by-step walkthrough with cure-fail escalation
+    - 📁 **5 files:** `client/src/App.jsx` `+23 −1`, `client/src/monsters/GuidedSolver.jsx` `+554 −0`, `client/src/monsters/HallPanel.jsx` `+12 −5`, `client/src/monsters/MonsterDetail.jsx` `+34 −1`, `client/src/monsters/__tests__/guidedSolver.test.cjs` `+29 −0`
+    - 📊 **`+652 −7`** · 5 files
+- 🐛 [`60dd8d81`](https://github.com/vicharanashala/tenali/commit/60dd8d81808a65a2243298782aad86a9c9fdf013) — **priyanshu7725** — import getCureHistory in CureFlow and fix CSS stroke-width in MonsterAvatar
+    - 📁 **2 files:** `client/src/monsters/CureFlow.jsx` `+48 −3`, `client/src/monsters/MonsterAvatar.jsx` `+1 −1`
+    - 📊 **`+49 −4`** · 2 files
+- ✨ [`3f152666`](https://github.com/vicharanashala/tenali/commit/3f1526669d9c94a83d5d8cd94dbb77c29104c2c7) — **Ayush** — add suggestion icon bottom right of quiz
+    - 📁 **1 file:** `client/src/App.jsx` `+197 −32`
+    - 📊 **`+197 −32`** · 1 file
 - 📌 [`14cfd2ad`](https://github.com/vicharanashala/tenali/commit/14cfd2ad3c1c2ea140200ebd86b06dbaa5ada572) — **jgupta05072003-code** — 🔀 PR [#79](https://github.com/vicharanashala/tenali/pull/79) from `vicharanashala` — fix/chartjs-dependency
 - 🐛 [`5885fe94`](https://github.com/vicharanashala/tenali/commit/5885fe94becccb54be99e04c0e243555ee0ba4b2) — **Jinal Gupta** — add missing chart.js peer dependency for user progress tracking
     - 📁 **2 files:** `client/package-lock.json` `+6 −531`, `client/package.json` `+1 −0`
@@ -557,8 +1376,15 @@
 - 🐛 [`0bdadeaa`](https://github.com/vicharanashala/tenali/commit/0bdadeaa31f5bee3de77b08179da884293dd5db3) — **Jinal Gupta** — add missing mafs dependency for concept playgrounds
     - 📁 **2 files:** `client/package-lock.json` `+95 −0`, `client/package.json` `+1 −0`
     - 📊 **`+96 −0`** · 2 files
+- 📌 [`612bc5c9`](https://github.com/vicharanashala/tenali/commit/612bc5c90857f1a41aad7302ae398a5d6968b5be) — **Ayush** — Merge upstream/main into feature/learning_path_v2
+- 📌 [`88a6c362`](https://github.com/vicharanashala/tenali/commit/88a6c362d0c63b475d1b71ce0e4e8575d306c222) — **Ayush** — move level map into hamburger
+    - 📁 **1 file:** `client/src/App.jsx` `+15 −25`
+    - 📊 **`+15 −25`** · 1 file
+- 🔧 [`1af84581`](https://github.com/vicharanashala/tenali/commit/1af84581d6f94889fe21f6ecf27761d1f3b07889) — **Ayush** — restore stashed graph and PathMap updates
+    - 📁 **3 files:** `graph/index.html` `+11 −245`, `graph/path.html` `+22 −183`, `server/index.js` `+5 −0`
+    - 📊 **`+38 −428`** · 3 files
 
-#### 📅 2026-07-20  <sub>(32 commits)</sub>
+#### 📅 2026-07-20  <sub>(35 commits)</sub>
 
 - ✨ [`cd026f37`](https://github.com/vicharanashala/tenali/commit/cd026f37d4b4af3185f226595d6de2004edea1df) — **S Hamsalekha** — Add support for tracking  user progress .
     - 📁 **3 files:** `client/package-lock.json` `+65 −23`, `client/package.json` `+1 −0`, `client/src/App.jsx` `+368 −1`
@@ -590,12 +1416,18 @@
 - 📌 [`74e57a42`](https://github.com/vicharanashala/tenali/commit/74e57a4263b6406c6cf6828c88e386f907da2cd6) — **SaniyaJos** — fixed radius vs diameter challenge
     - 📁 **1 file:** `client/src/ContrastChallengeApp.jsx` `+2 −2`
     - 📊 **`+2 −2`** · 1 file
+- ✨ [`7669413d`](https://github.com/vicharanashala/tenali/commit/7669413df6aa796ac1bd894bc0cb79834b2257c4) — **priyanshu7725** — add MonsterDetail component and supporting UI for monitoring and curing monster breaches
+    - 📁 **4 files:** `client/src/monsters/CureFlow.jsx` `+1 −1`, `client/src/monsters/HallPanel.jsx` `+0 −7`, `client/src/monsters/MonsterDetail.jsx` `+6 −35`, `client/src/monsters/__tests__/hallPanel.test.cjs` `+3 −7`
+    - 📊 **`+10 −50`** · 4 files
 - 📌 [`aacee659`](https://github.com/vicharanashala/tenali/commit/aacee659eb5c2095cc77432b455c7819fb7fa9c5) — **jgupta05072003-code** — 🔀 PR [#46](https://github.com/vicharanashala/tenali/pull/46) from `patnaikArpita` — main
 - 📌 [`aa167530`](https://github.com/vicharanashala/tenali/commit/aa1675307824ff393b72fd337a452de99c330bfc) — **jgupta05072003-code** — 🔀 PR [#65](https://github.com/vicharanashala/tenali/pull/65) from `vicharanashala` — fix/module-theming
 - 📌 [`96983bba`](https://github.com/vicharanashala/tenali/commit/96983bba9f773af9d398f438d7831b8b911af4aa) — **Anshul Kanodia** — 🔀 PR [#8](https://github.com/vicharanashala/tenali/pull/8) from `patnaikArpita` — Re-added-geometry-game-20July
 - 📌 [`5aa05b48`](https://github.com/vicharanashala/tenali/commit/5aa05b48f3bfe779c6d4fce28c4ed2fbf02932be) — **AnshulKanodia** — added MVP , enchancements , suggestion
     - 📁 **3 files:** `client/src/App.jsx` `+76 −23`, `client/src/GeometryApp.jsx` `+1692 −0`, `client/src/geometry.json` `+422 −0`
     - 📊 **`+2190 −23`** · 3 files
+- 📌 [`55fbcb67`](https://github.com/vicharanashala/tenali/commit/55fbcb67a1e5e5756d8d8c1e6f5f032d3143d3a8) — **Ayush** — Fix graph-data.json fetch path; graph and PathMap now share single data source
+    - 📁 **4 files:** `.gitignore` `+1 −0`, `client/src/App.jsx` `+1188 −86`, `client/vite.config.js` `+2 −0`, `graph/graph-data.json` `+878 −0`
+    - 📊 **`+2069 −86`** · 4 files
 - 📌 [`f336fec5`](https://github.com/vicharanashala/tenali/commit/f336fec540dc0fc9b511932391c8fa08ea26b788) — **muditagrawal2007** — Fix riddle: add /riddle pathname route, remove double app-shell/card nesting
     - 📁 **1 file:** `client/src/App.jsx` `+15 −4`
     - 📊 **`+15 −4`** · 1 file
@@ -626,9 +1458,21 @@
 - 📌 [`726393bc`](https://github.com/vicharanashala/tenali/commit/726393bc2dc58717611066b8e5aa17acc46fae32) — **muditagrawal2007** — remove flashcard apps: Cross-Section Explorer, Spatial Reasoning, 2D↔3D Translator, Shape Slicer 3D, Net Builder, Scribble Guess
     - 📁 **17 files:** `client/package-lock.json` `+611 −11`, `client/package.json` `+4 −1`, `client/src/App.css` `+227 −19`, `client/src/App.jsx` `+659 −63`, `client/src/CrossSectionApp.jsx` `+241 −0`, `client/src/NetBuilderApp.jsx` `+266 −0`, `client/src/ScribbleGuessApp.jsx` `+811 −0`, `client/src/ShapeSlicer3D.jsx` `+240 −0` *(+9 more in [`726393bc`](https://github.com/vicharanashala/tenali/commit/726393bc2dc58717611066b8e5aa17acc46fae32))*
     - 📊 **`+4882 −257`** · 17 files
+- ✨ [`326b5f38`](https://github.com/vicharanashala/tenali/commit/326b5f38d4430d7b350b69c30f604bc85c861a54) — **priyanshu7725** — implement static monster explanations, detail UI, and update changelog.
+    - 📁 **3 files:** `client/src/monsters/CHANGELOG.md` `+3 −4`, `client/src/monsters/MonsterDetail.jsx` `+37 −96`, `client/src/monsters/monsterExplanations.js` `+0 −17`
+    - 📊 **`+40 −117`** · 3 files
 
-#### 📅 2026-07-19  <sub>(2 commits)</sub>
+#### 📅 2026-07-19  <sub>(5 commits)</sub>
 
+- ✨ [`99c4fc4d`](https://github.com/vicharanashala/tenali/commit/99c4fc4dc6f64efdaf2d10e665f1bd51cd5926ec) — **priyanshu7725** — make Sign Swapper zap teleport instant without slide animation
+    - 📁 **1 file:** `client/src/monsters/MonsterDetail.jsx` `+8 −1`
+    - 📊 **`+8 −1`** · 1 file
+- ✨ [`958b2ca2`](https://github.com/vicharanashala/tenali/commit/958b2ca2e62d5651fcf2dda58f31f10f26aa3996) — **priyanshu7725** — improve tips descriptions and implement step-by-step frog hopping animations
+    - 📁 **2 files:** `client/src/monsters/MonsterDetail.jsx` `+38 −9`, `client/src/monsters/monsterExplanations.js` `+8 −8`
+    - 📊 **`+46 −17`** · 2 files
+- ✨ [`1e596ad9`](https://github.com/vicharanashala/tenali/commit/1e596ad917b1acca0578162ddceb920f30461f83) — **priyanshu7725** — implement kid-friendly interactive visual monster detail views
+    - 📁 **2 files:** `client/src/monsters/MonsterDetail.jsx` `+405 −4`, `client/src/monsters/monsterExplanations.js` `+12 −26`
+    - 📊 **`+417 −30`** · 2 files
 - 📌 [`750aaa1d`](https://github.com/vicharanashala/tenali/commit/750aaa1d26423d0d533cb2f4002a46bf969858e5) — **Shreejal Bangera** — Add progress tracking and results screen to Reading Traps
     - 📁 **1 file:** `client/src/vachana/exercises/ReadingTraps.jsx` `+189 −39`
     - 📊 **`+189 −39`** · 1 file
@@ -636,7 +1480,7 @@
     - 📁 **6 files:** `client/src/locales/bn.json` `+218 −0`, `client/src/locales/en.json` `+230 −0`, `client/src/locales/hi.json` `+242 −0`, `client/src/locales/mr.json` `+218 −0`, `client/src/locales/ta.json` `+218 −0`, `client/src/locales/te.json` `+218 −0`
     - 📊 **`+1344 −0`** · 6 files
 
-#### 📅 2026-07-18  <sub>(12 commits)</sub>
+#### 📅 2026-07-18  <sub>(18 commits)</sub>
 
 - ✨ [`f3232157`](https://github.com/vicharanashala/tenali/commit/f3232157dcc43a535c08143d797f2b955c199096) — **SaniyaJos** — enhance contrast challenge with discovery steps and unified flow
     - 📁 **1 file:** `client/src/ContrastChallengeApp.jsx` `+6636 −1156`
@@ -645,6 +1489,12 @@
 - 📌 [`ab9339a0`](https://github.com/vicharanashala/tenali/commit/ab9339a0ad95694f597c530e12b82efecff272b6) — **Shreejal Bangera** — Add Reading Traps multi-level exercise and gameplay improvements
     - 📁 **2 files:** `client/src/vachana/exercises/ReadingTraps.jsx` `+537 −55`, `client/src/vachana/exercises/changelog.md` `+63 −0`
     - 📊 **`+600 −55`** · 2 files
+- 🐛 [`24108cee`](https://github.com/vicharanashala/tenali/commit/24108ceec15b7b85e32e0226c46ab42bd65ef518) — **priyanshu7725** — decouple useTimer and QuizLayout imports in language apps to resolve circular dependency
+    - 📁 **5 files:** `client/src/components/QuizLayout.jsx` `+80 −0`, `client/src/hooks/useTimer.js` `+69 −0`, `client/src/language/CrosswordApp.jsx` `+2 −1`, `client/src/language/WordCreatorApp.jsx` `+2 −1`, `client/src/language/WordSearchApp.jsx` `+2 −1`
+    - 📊 **`+155 −3`** · 5 files
+- 🐛 [`1bf33e0c`](https://github.com/vicharanashala/tenali/commit/1bf33e0cae976e7232c52308e3c05799fbcacaea) — **priyanshu7725** — resolve load-time circular dependency with App.jsx using React.lazy and Suspense for LanguageDashboard
+    - 📁 **1 file:** `client/src/App.jsx` `+5 −3`
+    - 📊 **`+5 −3`** · 1 file
 - 🐛 [`a20f15f2`](https://github.com/vicharanashala/tenali/commit/a20f15f23b11aae42f82f76b57b452bd0d751702) — **24F3005086** — remove MasteryBadge usage from concept playgrounds since it belongs to BKT branch
     - 📁 **2 files:** `client/src/lib/concept/QFormulaConceptApp.jsx` `+1 −2`, `client/src/lib/simul-concept/SimulConceptApp.jsx` `+1 −2`
     - 📊 **`+2 −4`** · 2 files
@@ -666,13 +1516,40 @@
 - 📌 [`9ff1128b`](https://github.com/vicharanashala/tenali/commit/9ff1128b00e3b097a0595fe2bad3f533758f6830) — **Dipto Subhro** — remove settings_icon.svg and update tutorial/reset layout logic
     - 📁 **3 files:** `client/public/settings_icon.svg` `+0 −29`, `client/src/vachana/exercises/NoiseFilter.jsx` `+89 −43`, `client/src/vachana/index.jsx` `+2 −1`
     - 📊 **`+91 −73`** · 3 files
+- 🔧 [`50a1790f`](https://github.com/vicharanashala/tenali/commit/50a1790f7d7475f31e342c56f3c4f8ccfeaf71e2) — **priyanshu7725** — updated CHANGELOG.md
+    - 📁 **1 file:** `client/src/monsters/CHANGELOG.md` `+0 −18`
+    - 📊 **`+0 −18`** · 1 file
 - 📌 [`4bfa35f5`](https://github.com/vicharanashala/tenali/commit/4bfa35f5cb7b6961afb7b89129444d1bd57f4a83) — **muditagrawal2007** — Merge branch 'vicharanashala:main' into new_f
+- ✨ [`b1b2c528`](https://github.com/vicharanashala/tenali/commit/b1b2c528a2ffa55588d075fb2fe2a44addc44852) — **priyanshu7725** — expand Bracketeer to support linear and double-bracket distribution
+    - 📁 **3 files:** `client/src/monsters/CureFlow.jsx` `+7 −1`, `client/src/monsters/__tests__/classifier.test.js` `+9 −0`, `client/src/monsters/classifier.js` `+90 −26`
+    - 📊 **`+106 −27`** · 3 files
+- ✨ [`9b143ea8`](https://github.com/vicharanashala/tenali/commit/9b143ea89faddc15f34396feb8c29e90ce1ce8ae) — **priyanshu7725** — implement monster misconceptions framework
+    - 📁 **5 files:** `client/src/App.jsx` `+106 −87`, `client/src/components/OnboardingTour.jsx` `+6 −1`, `client/src/monsters/__tests__/classifier.test.js` `+2 −2`, `client/src/monsters/__tests__/fetchInterceptor.test.js` `+24 −4`, `client/src/monsters/fetchInterceptor.js` `+9 −2`
+    - 📊 **`+147 −96`** · 5 files
+- ✨ [`1433f631`](https://github.com/vicharanashala/tenali/commit/1433f631156c7c611e9813d8dbb5ad1743129061) — **priyanshu7725** — implement monster-related components and state management for tracking, details, and curing flows
+    - 📁 **8 files:** `client/src/App.jsx` `+128 −12`, `client/src/monsters/CureFlow.jsx` `+93 −34`, `client/src/monsters/MonsterAvatar.jsx` `+61 −37`, `client/src/monsters/MonsterCard.jsx` `+14 −4`, `client/src/monsters/MonsterDetail.jsx` `+30 −6`, `client/src/monsters/MonsterToast.jsx` `+77 −59`, `client/src/monsters/fetchInterceptor.js` `+14 −9`, `client/src/monsters/monsterStore.js` `+32 −0`
+    - 📊 **`+449 −161`** · 8 files
 - 📌 [`2cf35360`](https://github.com/vicharanashala/tenali/commit/2cf353600671734e630fb4e697e189c0396a1a93) — **Shreejal Bangera** — Implement Reading Traps overview and level navigation
     - 📁 **1 file:** `client/src/vachana/exercises/ReadingTraps.jsx` `+184 −0`
     - 📊 **`+184 −0`** · 1 file
 
-#### 📅 2026-07-17  <sub>(60 commits)</sub>
+#### 📅 2026-07-17  <sub>(66 commits)</sub>
 
+- ✨ [`f91a8578`](https://github.com/vicharanashala/tenali/commit/f91a8578a14b87b20d13fb6f99015446c66e0326) — **priyanshu7725** — add Monster collection system including UI components, API interceptors, and progress tracking
+    - 📁 **11 files:** `client/src/App.jsx` `+1598 −1594`, `client/src/monsters/CHANGELOG.md` `+70 −0`, `client/src/monsters/CureFlow.jsx` `+127 −18`, `client/src/monsters/HallPanel.jsx` `+11 −9`, `client/src/monsters/MonsterAvatar.jsx` `+265 −0`, `client/src/monsters/MonsterCard.jsx` `+13 −6`, `client/src/monsters/MonsterDetail.jsx` `+49 −17`, `client/src/monsters/MonsterToast.jsx` `+4 −20` *(+3 more in [`f91a8578`](https://github.com/vicharanashala/tenali/commit/f91a8578a14b87b20d13fb6f99015446c66e0326))*
+    - 📊 **`+2172 −1675`** · 11 files
+- ✨ [`151f3aac`](https://github.com/vicharanashala/tenali/commit/151f3aac9ddc154221ef65d0088439f2100802c0) — **priyanshu7725** — add debug monster seeding
+    - 📁 **2 files:** `client/src/monsters/__tests__/fetchInterceptor.test.js` `+14 −0`, `client/src/monsters/fetchInterceptor.js` `+37 −1`
+    - 📊 **`+51 −1`** · 2 files
+- 🐛 [`29454f93`](https://github.com/vicharanashala/tenali/commit/29454f93d37c3a73699eb48e36bd848bf58fa041) — **priyanshu7725** — open hall from repeat toast
+    - 📁 **2 files:** `client/src/App.jsx` `+4 −1`, `client/src/monsters/__tests__/hallPanel.test.cjs` `+4 −1`
+    - 📊 **`+8 −2`** · 2 files
+- ✨ [`2ba93a04`](https://github.com/vicharanashala/tenali/commit/2ba93a040d01247a283e2c477a0f721a949ace0a) — **priyanshu7725** — add five-question cure flow
+    - 📁 **3 files:** `client/src/App.jsx` `+13 −4`, `client/src/monsters/CureFlow.jsx` `+170 −0`, `client/src/monsters/__tests__/monsterToast.parse.cjs` `+1 −0`
+    - 📊 **`+184 −4`** · 3 files
+- 🐛 [`b901d719`](https://github.com/vicharanashala/tenali/commit/b901d719b1f32bdbd74baa1f1d4231fef7a7f30e) — **priyanshu7725** — normalize generic quiz answers
+    - 📁 **3 files:** `client/src/monsters/MonsterToast.jsx` `+7 −4`, `client/src/monsters/__tests__/fetchInterceptor.test.js` `+28 −2`, `client/src/monsters/fetchInterceptor.js` `+49 −22`
+    - 📊 **`+84 −28`** · 3 files
 - 📌 [`dcd8bbe1`](https://github.com/vicharanashala/tenali/commit/dcd8bbe1a5e8f3d78a478f6164c9718effb4eaff) — **Harsh** — Treasure hunt:- solve and seek
     - 📁 **12 files:** `client/src/App.jsx` `+3 −0`, `client/src/treasurehunt/EquationGate.jsx` `+164 −0`, `client/src/treasurehunt/TreasureHuntApp.jsx` `+587 −0`, `client/src/treasurehunt/equationgate.css` `+184 −0`, `client/src/treasurehunt/treasurehunt.css` `+323 −0`, `client/vite.config.js` `+2 −0`, `package-lock.json` `+1 −1`, `server/index.js` `+17 −0` *(+4 more in [`dcd8bbe1`](https://github.com/vicharanashala/tenali/commit/dcd8bbe1a5e8f3d78a478f6164c9718effb4eaff))*
     - 📊 **`+2731 −1`** · 12 files
@@ -829,13 +1706,19 @@
 - 📌 [`746d96fc`](https://github.com/vicharanashala/tenali/commit/746d96fc6b807e205ca34b761cc6933f39aa15cf) — **jgupta05072003-code** — 🔀 PR [#54](https://github.com/vicharanashala/tenali/pull/54) from `sharonyamita-spec` — feature/math-detective-agency
 - 📌 [`3b992825`](https://github.com/vicharanashala/tenali/commit/3b992825667d4226d1d66a38c0076c755bdc5745) — **Sharonya Banerjee** — Merge upstream/main into feature/math-detective-agency, resolve client/package-lock.json conflict
 - 📌 [`cde80697`](https://github.com/vicharanashala/tenali/commit/cde80697ab8d4bcb2049a999a47d76ffb54dc902) — **jgupta05072003-code** — 🔀 PR [#9](https://github.com/vicharanashala/tenali/pull/9) from `Ritish007-svg` — feature/level-wise-explanation
+- 📌 [`32ed6754`](https://github.com/vicharanashala/tenali/commit/32ed6754faa27bca033140cd83a8be782773ed62) — **Vaibhav** — Refactor and align with upstream, revert docs and minimize deletions
+    - 📁 **4 files:** `DESIGN_RATIONALE.md` `+0 −70`, `HOWTO_EXTEND.md` `+0 −74`, `client/src/App.jsx` `+41 −45`, `version.md` `+87 −418`
+    - 📊 **`+128 −607`** · 4 files
 
-#### 📅 2026-07-16  <sub>(54 commits)</sub>
+#### 📅 2026-07-16  <sub>(55 commits)</sub>
 
 - 📌 [`3e5716f8`](https://github.com/vicharanashala/tenali/commit/3e5716f8c5bc8b9f7e94bf779a638b5785579213) — **Ritish Karmakar** — Merge upstream/main and resolve conflicts with level-wise explanation feature
 - 📌 [`88f107f3`](https://github.com/vicharanashala/tenali/commit/88f107f3a670925aa6e27bbb322e59d6b1358cb0) — **Ritish Karmakar** — Replace CHANGELOG with cleaned-up Versions 1-4 summary
     - 📁 **1 file:** `CHANGELOG.md` `+39 −4`
     - 📊 **`+39 −4`** · 1 file
+- 📝 [`ef6df12e`](https://github.com/vicharanashala/tenali/commit/ef6df12e2390164b39fde89711e9fac2bc400f99) — **Vaibhav** — Resolve version/VERSION.md case conflict and combine logs
+    - 📁 **2 files:** `VERSION.md` `+0 −374`, `version.md` `+382 −4`
+    - 📊 **`+382 −378`** · 2 files
 - 🐛 [`df68cb98`](https://github.com/vicharanashala/tenali/commit/df68cb98798995a5c0cfdec6b01bc17dcc56b76a) — **24F3005086** — place AuthMenu inside I18nProvider and consume translations in deeper modules
     - 📁 **2 files:** `client/src/IdliVadaSambharApp.jsx` `+4 −2`, `client/src/main.jsx` `+5 −3`
     - 📊 **`+9 −5`** · 2 files
@@ -1434,11 +2317,80 @@
     - 📊 **`+1861 −250`** · 2 files
 - 📌 [`88fb6fc6`](https://github.com/vicharanashala/tenali/commit/88fb6fc6b6d22a60ef38962144b4d020e4f8fd1b) — **jgupta05072003-code** — 🔀 PR [#10](https://github.com/vicharanashala/tenali/pull/10) from `muditagrawal2007` — new
 
-#### 📅 2026-07-09  <sub>(27 commits)</sub>
+#### 📅 2026-07-09  <sub>(54 commits)</sub>
 
+- ✨ [`b3573e4c`](https://github.com/vicharanashala/tenali/commit/b3573e4c77e47e878b38f15b3c51ae148148f22d) — **priyanshu7725** — add tenali:openHall event for programmatic Hall opening
+    - 📁 **1 file:** `client/src/App.jsx` `+5 −0`
+    - 📊 **`+5 −0`** · 1 file
+- ✨ [`e111ada8`](https://github.com/vicharanashala/tenali/commit/e111ada8b7b91964e67218e4fe8fdf536ad2fca2) — **priyanshu7725** — expose event history in debug surface via _monstersDebug.eventLog()
+    - 📁 **1 file:** `client/src/monsters/fetchInterceptor.js` `+32 −1`
+    - 📊 **`+32 −1`** · 1 file
+- 🐛 [`bc54a288`](https://github.com/vicharanashala/tenali/commit/bc54a288cfe8954a3927177f01dd6117005c1695) — **priyanshu7725** — add 22 missing topic API proxy entries discovered in audit
+    - 📁 **1 file:** `client/vite.config.js` `+30 −0`
+    - 📊 **`+30 −0`** · 1 file
+- 🐛 [`6feace80`](https://github.com/vicharanashala/tenali/commit/6feace8031f0a8214426a46ebc14e78f276cbfd7) — **priyanshu7725** — add proxy entries for decimals, squaring, lineareq topic APIs
+    - 📁 **1 file:** `client/vite.config.js` `+6 −0`
+    - 📊 **`+6 −0`** · 1 file
+- 🐛 [`8e9d478f`](https://github.com/vicharanashala/tenali/commit/8e9d478f6b65b074dfe54709aea6ce24d25a7995) — **priyanshu7725** — capture /question response + /check request body to classify wrong answers
+    - 📁 **2 files:** `client/src/monsters/__tests__/fetchInterceptor.test.js` `+62 −5`, `client/src/monsters/fetchInterceptor.js` `+85 −14`
+    - 📊 **`+147 −19`** · 2 files
+- 📝 [`f13e48f6`](https://github.com/vicharanashala/tenali/commit/f13e48f651d7c6c7ba6f9eb263294a21cd4878f8) — **priyanshu7725** — CHANGELOG entry for step 6
+    - 📁 **1 file:** `client/src/monsters/CHANGELOG.md` `+84 −0`
+    - 📊 **`+84 −0`** · 1 file
+- ✨ [`1761b4d0`](https://github.com/vicharanashala/tenali/commit/1761b4d0c281c1c981872eb0a9d0f3b2cb95c14e) — **priyanshu7725** — HallPanel + MonsterCard + MonsterDetail (step 6)
+    - 📁 **7 files:** `client/src/App.jsx` `+46 −2`, `client/src/monsters/HallPanel.jsx` `+285 −0`, `client/src/monsters/MonsterCard.jsx` `+167 −0`, `client/src/monsters/MonsterDetail.jsx` `+310 −0`, `client/src/monsters/__tests__/hallPanel.test.cjs` `+129 −0`, `client/src/monsters/__tests__/monsterToast.parse.cjs` `+3 −0`, `client/src/monsters/fetchInterceptor.js` `+16 −2`
+    - 📊 **`+956 −4`** · 7 files
+- 📝 [`cf3ad92c`](https://github.com/vicharanashala/tenali/commit/cf3ad92cfa182f85738b9e108914a101faabce87) — **priyanshu7725** — CHANGELOG entry for step 5
+    - 📁 **1 file:** `client/src/monsters/CHANGELOG.md` `+64 −0`
+    - 📊 **`+64 −0`** · 1 file
+- ✨ [`92b611b6`](https://github.com/vicharanashala/tenali/commit/92b611b697e2e707cbe6e7175eefa90a14829500) — **priyanshu7725** — toast component + App.jsx mount (step 5)
+    - 📁 **4 files:** `client/src/App.jsx` `+11 −0`, `client/src/monsters/MonsterToast.jsx` `+271 −0`, `client/src/monsters/__tests__/monsterToast.parse.cjs` `+40 −0`, `client/src/monsters/__tests__/monsterToast.test.cjs` `+193 −0`
+    - 📊 **`+515 −0`** · 4 files
+- 📝 [`ae0f86b6`](https://github.com/vicharanashala/tenali/commit/ae0f86b6033af4452fa7af9c7270f4b4c3a994c9) — **priyanshu7725** — CHANGELOG entry for step 4
+    - 📁 **1 file:** `client/src/monsters/CHANGELOG.md` `+66 −0`
+    - 📊 **`+66 −0`** · 1 file
+- ✨ [`b4b3e101`](https://github.com/vicharanashala/tenali/commit/b4b3e101a58a5d413f92243553dd53ead2c84939) — **priyanshu7725** — fetch interceptor with topic allow-list + debug surface + atomic append (step 4)
+    - 📁 **2 files:** `client/src/monsters/__tests__/fetchInterceptor.test.js` `+202 −0`, `client/src/monsters/fetchInterceptor.js` `+394 −0`
+    - 📊 **`+596 −0`** · 2 files
+- 📝 [`580633d6`](https://github.com/vicharanashala/tenali/commit/580633d6ac474c956e96577d70a8ba471422871c) — **priyanshu7725** — CHANGELOG entry for step 3
+    - 📁 **1 file:** `client/src/monsters/CHANGELOG.md` `+51 −0`
+    - 📊 **`+51 −0`** · 1 file
+- 🐛 [`1a81ec55`](https://github.com/vicharanashala/tenali/commit/1a81ec55251d6eab339a3d449ca202042f77afa8) — **priyanshu7725** — broaden Bracketeer regex, fix Decimal Drifter ratio threshold
+    - 📁 **2 files:** `client/src/monsters/__tests__/classifier.test.js` `+55 −0`, `client/src/monsters/classifier.js` `+21 −12`
+    - 📊 **`+76 −12`** · 2 files
+- ✨ [`a82ba1f6`](https://github.com/vicharanashala/tenali/commit/a82ba1f61b36514aac801efb5b3b997345d95028) — **priyanshu7725** — 4-rule classifier with first-match-wins (step 3)
+    - 📁 **1 file:** `client/src/monsters/classifier.js` `+196 −0`
+    - 📊 **`+196 −0`** · 1 file
+- 📝 [`3081a602`](https://github.com/vicharanashala/tenali/commit/3081a6026af40eae45ada686d34895b848b23800) — **priyanshu7725** — CHANGELOG entry for step 2
+    - 📁 **1 file:** `client/src/monsters/CHANGELOG.md` `+42 −0`
+    - 📊 **`+42 −0`** · 1 file
+- ✨ [`90757819`](https://github.com/vicharanashala/tenali/commit/90757819012e341c71b5d05d6d5a8ad405eb074d) — **priyanshu7725** — localStorage abstraction (step 2)
+    - 📁 **1 file:** `client/src/monsters/monsterStore.js` `+276 −0`
+    - 📊 **`+276 −0`** · 1 file
+- 📝 [`7daadc79`](https://github.com/vicharanashala/tenali/commit/7daadc790c4358cee3b2909a6f2d44f57c5ec7ce) — **priyanshu7725** — CHANGELOG entry for step 1
+    - 📁 **1 file:** `client/src/monsters/CHANGELOG.md` `+24 −0`
+    - 📊 **`+24 −0`** · 1 file
+- ✨ [`a655d4cb`](https://github.com/vicharanashala/tenali/commit/a655d4cbb9d5622b8b926896d921765c406e7b8d) — **priyanshu7725** — add static explanations (step 1)
+    - 📁 **1 file:** `client/src/monsters/monsterExplanations.js` `+100 −0`
+    - 📊 **`+100 −0`** · 1 file
+- ✨ [`34562992`](https://github.com/vicharanashala/tenali/commit/34562992781d8de1539d79dfa11c062c15a15843) — **priyanshu7725** — create feature branch, scaffold CHANGELOG
+    - 📁 **1 file:** `client/src/monsters/CHANGELOG.md` `+49 −0`
+    - 📊 **`+49 −0`** · 1 file
 - 📌 [`5356ef99`](https://github.com/vicharanashala/tenali/commit/5356ef991acced2616f057f5f17df454edf4287a) — **Ritish Karmakar** — Refactor Percentages layout to one-card-at-a-time and fix AudioContext singleton; update changelog
     - 📁 **6 files:** `CHANGELOG.md` `+49 −1`, `client/src/App.css` `+15 −0`, `client/src/App.jsx` `+109 −128`, `client/src/PercentExplanationApp.css` `+1542 −654`, `client/src/PercentExplanationApp.jsx` `+400 −228`, `client/src/audioContext.js` `+46 −0`
     - 📊 **`+2161 −1011`** · 6 files
+- 📝 [`423e42fd`](https://github.com/vicharanashala/tenali/commit/423e42fd2b9acc0637121e2233951f8f678e25b4) — **Bithika-Jain** — Remove binary assets references from VERSION.md in favor of direct PR uploads
+    - 📁 **1 file:** `VERSION.md` `+2 −9`
+    - 📊 **`+2 −9`** · 1 file
+- 📝 [`4a89db7a`](https://github.com/vicharanashala/tenali/commit/4a89db7a0529b2dcbb125576e9c8b5abec9c2e95) — **Bithika-Jain** — Append Feature BC v1.0 specifications following v0.9 in VERSION.md
+    - 📁 **1 file:** `VERSION.md` `+269 −15`
+    - 📊 **`+269 −15`** · 1 file
+- 📝 [`28c06748`](https://github.com/vicharanashala/tenali/commit/28c06748ca1811d3b9d47a0f45bc0a08a777762f) — **Bithika-Jain** — Detail final Feature BC v1.0 specifications and technical evolution in VERSION.md
+    - 📁 **1 file:** `VERSION.md` `+86 −223`
+    - 📊 **`+86 −223`** · 1 file
+- 📝 [`2c354914`](https://github.com/vicharanashala/tenali/commit/2c3549145db30885775b388dd3f8e739a9f2c634) — **Bithika-Jain** — Detail Feature BC development steps across versions v0.1 to v0.9 in VERSION.md
+    - 📁 **1 file:** `VERSION.md` `+243 −25`
+    - 📊 **`+243 −25`** · 1 file
 - ✨ [`129f48cc`](https://github.com/vicharanashala/tenali/commit/129f48cc3f3f197147690c7da622e19b1c72202e) — **Vaibhav** — implement Vachana Mathematical Literacy Lab
     - 📁 **1 file:** `client/src/App.jsx` `+1141 −0`
     - 📊 **`+1141 −0`** · 1 file
@@ -1499,6 +2451,9 @@
 - 🐛 [`a7297e4c`](https://github.com/vicharanashala/tenali/commit/a7297e4c171f4492560d25a9f9debb8f3bc87f3d) — **varshini-nandula** — update completion screen to encourage student to try again
     - 📁 **1 file:** `client/src/App.jsx` `+2 −2`
     - 📊 **`+2 −2`** · 1 file
+- 📝 [`3756dffb`](https://github.com/vicharanashala/tenali/commit/3756dffbc2dd16bd4bd7195c26c49ca978f500fc) — **Bithika-Jain** — Remove binary assets references from VERSION.md in favor of direct PR uploads
+    - 📁 **1 file:** `VERSION.md` `+2 −9`
+    - 📊 **`+2 −9`** · 1 file
 - ✨ [`613278e5`](https://github.com/vicharanashala/tenali/commit/613278e54b9e3c8218f6e0507bcebbdf222dde30) — **Shubh dixit** — replace emojis with standard lucide-react icons
     - 📁 **5 files:** `client/package-lock.json` `+12 −2`, `client/package.json` `+1 −0`, `client/src/VisualMathLabRedux.jsx` `+27 −26`, `client/src/components/OnboardingTour.jsx` `+2 −1`, `client/src/components/VoiceAssistant.jsx` `+6 −5`
     - 📊 **`+48 −34`** · 5 files
@@ -1517,8 +2472,17 @@
 - 📝 [`8fd68adc`](https://github.com/vicharanashala/tenali/commit/8fd68adce338a0113b270d98ceac0e2e54c89a02) — **varshini-nandula** — add docs directory to .gitignore
     - 📁 **3 files:** `.gitignore` `+2 −0`, `docs/feature_walkthrough/learning-transfer-challenges-walkthrough.md` `+0 −164`, `docs/implementation_plans/learning_transfer_challenges_plan` `+0 −201`
     - 📊 **`+2 −365`** · 3 files
+- 📝 [`3bbf8a51`](https://github.com/vicharanashala/tenali/commit/3bbf8a514f931e2c9f426fafbdc913678a5272c7) — **Bithika-Jain** — Append Feature BC v1.0 specifications following v0.9 in VERSION.md
+    - 📁 **1 file:** `VERSION.md` `+269 −15`
+    - 📊 **`+269 −15`** · 1 file
+- 📝 [`fc35d800`](https://github.com/vicharanashala/tenali/commit/fc35d800031cd5ce6e63f6bde7d43c1e52fdbe0b) — **Bithika-Jain** — Detail final Feature BC v1.0 specifications and technical evolution in VERSION.md
+    - 📁 **1 file:** `VERSION.md` `+86 −223`
+    - 📊 **`+86 −223`** · 1 file
+- 📝 [`e3667190`](https://github.com/vicharanashala/tenali/commit/e36671908f54adbd8857edb659a2f19e2116a37c) — **Bithika-Jain** — Detail Feature BC development steps across versions v0.1 to v0.9 in VERSION.md
+    - 📁 **1 file:** `VERSION.md` `+243 −25`
+    - 📊 **`+243 −25`** · 1 file
 
-#### 📅 2026-07-08  <sub>(13 commits)</sub>
+#### 📅 2026-07-08  <sub>(25 commits)</sub>
 
 - 📌 [`61997df5`](https://github.com/vicharanashala/tenali/commit/61997df5f7447b280b558678ee8c3f8f5ffe582a) — **Ritish Karmakar** — Add comprehensive changelog for Percentages Level 1 feature
     - 📁 **1 file:** `CHANGELOG.md` `+100 −1`
@@ -1526,9 +2490,45 @@
 - 📌 [`eed3ad86`](https://github.com/vicharanashala/tenali/commit/eed3ad86a1c433ef500c736dd654f148a4a705c6) — **Ritish Karmakar** — Implement step-wise diagnostic quiz for Percentages with kid-friendly UI
     - 📁 **3 files:** `client/src/App.css` `+713 −0`, `client/src/App.jsx` `+994 −248`, `client/src/PercentExplanationApp.jsx` `+780 −101`
     - 📊 **`+2487 −349`** · 3 files
+- 📝 [`067c05c8`](https://github.com/vicharanashala/tenali/commit/067c05c846b7ee4f983b659634e0b40130acbf11) — **Bithika-Jain** — Sync manual improvements to DESIGN_RATIONALE.md
+    - 📁 **1 file:** `DESIGN_RATIONALE.md` `+1 −1`
+    - 📊 **`+1 −1`** · 1 file
+- 📝 [`053cfa9e`](https://github.com/vicharanashala/tenali/commit/053cfa9e2a9ed2b9fa405cde802615da16ab675f) — **Bithika-Jain** — Reformat VERSION.md to match v0.1-v0.9 template specifications
+    - 📁 **1 file:** `VERSION.md` `+42 −36`
+    - 📊 **`+42 −36`** · 1 file
+- 📝 [`bfb612f0`](https://github.com/vicharanashala/tenali/commit/bfb612f0e67432394e4214b3525cfd14f7fd3f53) — **Bithika-Jain** — Update Q2 in DESIGN_RATIONALE.md to clarify gradual rollout of topics
+    - 📁 **1 file:** `DESIGN_RATIONALE.md` `+1 −2`
+    - 📊 **`+1 −2`** · 1 file
+- 📝 [`78d1ee54`](https://github.com/vicharanashala/tenali/commit/78d1ee54864d76a56a0e960bbd058fdba40d9cc7) — **Bithika-Jain** — Add Q11-Q14 FAQs to DESIGN_RATIONALE.md
+    - 📁 **1 file:** `DESIGN_RATIONALE.md` `+2 −35`
+    - 📊 **`+2 −35`** · 1 file
+- 📝 [`772249a9`](https://github.com/vicharanashala/tenali/commit/772249a950399241121fbc5eef15dc90d863a371) — **Bithika-Jain** — Add Q11-Q14 deep-dive FAQs to DESIGN_RATIONALE.md based on SRS specs
+    - 📁 **1 file:** `DESIGN_RATIONALE.md` `+34 −0`
+    - 📊 **`+34 −0`** · 1 file
+- ✨ [`66b8ea85`](https://github.com/vicharanashala/tenali/commit/66b8ea857d7bd0494989d22905d75e7c803cdf53) — **Bithika-Jain** — Implement Feature BC Conceptual MCQ Variants and Design Rationale
+    - 📁 **18 files:** `DESIGN_RATIONALE.md` `+70 −0`, `HOWTO_EXTEND.md` `+74 −0`, `VERSION.md` `+40 −0`, `client/src/App.jsx` `+356 −49`, `client/vite.config.js` `+2 −0`, `conceptual/questions/basicarith_signs.json` `+14 −0`, `conceptual/questions/fractionadd_add.json` `+15 −0`, `conceptual/questions/fractionadd_div.json` `+15 −0` *(+10 more in [`66b8ea85`](https://github.com/vicharanashala/tenali/commit/66b8ea857d7bd0494989d22905d75e7c803cdf53))*
+    - 📊 **`+839 −132`** · 18 files
+- 📝 [`31dc7e41`](https://github.com/vicharanashala/tenali/commit/31dc7e418a29901dc3e2fb3353a0a5e7a9aaa025) — **Bithika-Jain** — Sync manual improvements to DESIGN_RATIONALE.md
+    - 📁 **1 file:** `DESIGN_RATIONALE.md` `+1 −1`
+    - 📊 **`+1 −1`** · 1 file
+- 📝 [`bd46e392`](https://github.com/vicharanashala/tenali/commit/bd46e392ec7b6068d04551dd70451910c50c927f) — **Bithika-Jain** — Reformat VERSION.md to match v0.1-v0.9 template specifications
+    - 📁 **1 file:** `VERSION.md` `+42 −36`
+    - 📊 **`+42 −36`** · 1 file
+- 📝 [`746e6a1e`](https://github.com/vicharanashala/tenali/commit/746e6a1edf78b67abf484c457aa85b30ea8b0824) — **Bithika-Jain** — Update Q2 in DESIGN_RATIONALE.md to clarify gradual rollout of topics
+    - 📁 **1 file:** `DESIGN_RATIONALE.md` `+1 −2`
+    - 📊 **`+1 −2`** · 1 file
+- 📝 [`4e3c90f6`](https://github.com/vicharanashala/tenali/commit/4e3c90f61928feeb6703011f91366d8c7401b47a) — **Bithika-Jain** — Add Q11-Q14 FAQs to DESIGN_RATIONALE.md
+    - 📁 **1 file:** `DESIGN_RATIONALE.md` `+2 −35`
+    - 📊 **`+2 −35`** · 1 file
+- 📝 [`8d2593da`](https://github.com/vicharanashala/tenali/commit/8d2593da0016eba23af55b8bfcdefbb5bf2281a4) — **Bithika-Jain** — Add Q11-Q14 deep-dive FAQs to DESIGN_RATIONALE.md based on SRS specs
+    - 📁 **1 file:** `DESIGN_RATIONALE.md` `+34 −0`
+    - 📊 **`+34 −0`** · 1 file
 - ✨ [`1a54b571`](https://github.com/vicharanashala/tenali/commit/1a54b571d1875c1329ece0511bd11ee80baa46f4) — **KCDharshan9** — implement initial tap-to-define word glossary
     - 📁 **14 files:** `AI_HANDOVER.md` `+106 −0`, `LLM_GUIDELINES.md` `+191 −0`, `client/src/App.css` `+105 −0`, `client/src/App.jsx` `+12 −11`, `client/src/components/GlossaryText.jsx` `+224 −0`, `client/src/data/glossaryTerms.json` `+40 −0`, `client/vite.config.js` `+26 −0`, `context.md` `+90 −0` *(+6 more in [`1a54b571`](https://github.com/vicharanashala/tenali/commit/1a54b571d1875c1329ece0511bd11ee80baa46f4))*
     - 📊 **`+5432 −12`** · 14 files
+- ✨ [`8f5b0c76`](https://github.com/vicharanashala/tenali/commit/8f5b0c76fdef63aeb07d8f7711df17afe2cb0f1c) — **Bithika-Jain** — Implement Feature BC Conceptual MCQ Variants and Design Rationale
+    - 📁 **16 files:** `DESIGN_RATIONALE.md` `+70 −0`, `HOWTO_EXTEND.md` `+74 −0`, `VERSION.md` `+40 −0`, `client/src/App.jsx` `+353 −48`, `client/vite.config.js` `+2 −0`, `conceptual/questions/basicarith_signs.json` `+14 −0`, `conceptual/questions/fractionadd_add.json` `+15 −0`, `conceptual/questions/fractionadd_div.json` `+15 −0` *(+8 more in [`8f5b0c76`](https://github.com/vicharanashala/tenali/commit/8f5b0c76fdef63aeb07d8f7711df17afe2cb0f1c))*
+    - 📊 **`+779 −48`** · 16 files
 - ✨ [`8108475e`](https://github.com/vicharanashala/tenali/commit/8108475e892dbf4e4ffac166909a561df5cdaca8) — **poorvipravallika06** — implement interactive LCM & HCF module with curiosity and confidence meter
     - 📁 **3 files:** `client/src/App.jsx` `+2 −1`, `client/src/LcmHcfApp.css` `+1179 −0`, `client/src/LcmHcfApp.jsx` `+1877 −0`
     - 📊 **`+3058 −1`** · 3 files

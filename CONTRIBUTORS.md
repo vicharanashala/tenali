@@ -50,41 +50,85 @@
 <!-- live-snapshot:start -->
 | 🏆 Commits | 🔀 Merged PRs | 👥 Contributors | 🧩 Puzzles | 📚 Vocab | 🌍 GK |
 |----------:|------------:|--------------:|---------:|-------:|----:|
-| **882** | **80** | **25** | **69** | **7,662** | **991** |
+| **1219** | **131** | **69** | **93** | **7,662** | **991** |
 <!-- live-snapshot:end -->
 
 ## 🥇 Leaderboard
 
 <!-- live-rank:start -->
-_Live data — last regenerated 2026-08-23 · auto-refreshed by [`github-actions[bot]`](https://github.com/features/actions) on every push to `main` and every 12h._
+_Live data — last regenerated 2026-12-13 · auto-refreshed by [`github-actions[bot]`](https://github.com/features/actions) on every push to `main` and every 12h._
 
 | # | 👤 Real Name | 🔗 GitHub ID | 📝 Commits | 🔀 PRs | 🏷️ Role |
 |--:|:-------------|:-------------|----------:|-----:|:--------|
 | 🥇 | **S. R. S. Iyengar**<br/><sub>↳ also commits as <b>sudarshan</b></sub> | [sudarshansudarshan](https://github.com/sudarshansudarshan) | **281** | 0  | Lead Architect · Curriculum Author · 69 puzzle families |
-| 🥈 | **Mudit Agrawal** | [muditagrawal2007](https://github.com/muditagrawal2007) | **193** | 25  | Maintainer · Battle Arena · Linear Algebra · Sudoku · Playground |
-| 🥉 | **Jinal Gupta** | [jgupta05072003-code](https://github.com/jgupta05072003-code) | **93** | 0  | Upstream Repo Maintainer & PR Reviewer |
-| 4. | **Lakshmi Varshini Nandula ** | [varshini-nandula](https://github.com/varshini-nandula) | **43** | 1  | Profile Showcase & Offline Storage |
-| 5. | **Sameer Mishra** | [24F3005086](https://github.com/24F3005086) | **36** | 4  | i18n · Accessibility · Concept Labs |
-| 6. | **Vaibhav Satish**<br/><sub>↳ also commits as <b>Vaibhav</b></sub> | [Vaibhav-sa30](https://github.com/Vaibhav-sa30) | **35** | 2  | Vachana Literacy Lab & Vocabulary |
-| 7. | **DIPTOSUBHRO DATTA**<br/><sub>↳ also commits as <b>Dipto Subhro</b></sub> | [diptosubhro-ctrl](https://github.com/diptosubhro-ctrl) | **33** | 1  | Tutorial System + Noise Filter Refactor |
-| 8. | **Ritish Karmakar** | [Ritish007-svg](https://github.com/Ritish007-svg) | **27** | 1  | Percentages Level-wise Explanation |
-| 9. | **saniyajos**<br/><sub>↳ also commits as <b>SaniyaJos</b></sub> | [saniyajos](https://github.com/saniyajos) | **22** | 0  | — |
-| 10. | **K C Dharshan** | [KCDharshan9](https://github.com/KCDharshan9) | **21** | 1  | Tap-to-Define Word Glossary |
-| 11. | **Ahana Banerjee** | [ahana4banerjee](https://github.com/ahana4banerjee) | **20** | 2  | Goal Practice & Learning Journey |
-| 12. | **harshyy07** | [harshyy07](https://github.com/harshyy07) | **16** | 1  | — |
-| 13. | **Shubh Dixit**<br/><sub>↳ also commits as <b>Shubh dixit</b></sub> | [Shubhdix9](https://github.com/Shubhdix9) | **16** | 2  | Premium UI Suite + Word Games |
-| 14. | **shreejal-bangera**<br/><sub>↳ also commits as <b>Shreejal Bangera</b></sub> | [shreejal-bangera](https://github.com/shreejal-bangera) | **8** | 0  | — |
-| 15. | **SemiColonSlayer** | [sharonyamita-spec](https://github.com/sharonyamita-spec) | **6** | 1  | Math Detective Agency |
-| 16. | **PANDRAJU POORVI PRAVALLIKA** | [poorvipravallika06](https://github.com/poorvipravallika06) | **6** | 1  | HCF/LCM Interactive Module |
-| 17. | **Rukmender T** | [RukmenderT](https://github.com/RukmenderT) | **5** | 1  | Curiosity Mode |
-| 18. | **tanvish desai** | [tanvishdesai](https://github.com/tanvishdesai) | **4** | 1  | — |
-| 19. | **Disha Bansal** | [disha01bansal](https://github.com/disha01bansal) | **4** | 0  | — |
-| 20. | **S. Hamsalekha**<br/><sub>↳ also commits as <b>S Hamsalekha</b></sub> | [S-Hamsalekha-annamai](https://github.com/S-Hamsalekha-annamai) | **3** | 1  | Track User Progress |
-| 21. | **Krishna Gelra** | [KrishnaG-101](https://github.com/KrishnaG-101) | **3** | 1  | Language Puzzles Framework |
-| 22. | **Remy baastin rayappan** | [remy-baastin](https://github.com/remy-baastin) | **2** | 1  | — |
-| 23. | **harsh**<br/><sub>↳ also commits as <b>Harsh</b></sub> | [harsh](https://github.com/harsh) | **2** | 0  | — |
-| 24. | **Anshul Kanodia** | [AnshulKanodia](https://github.com/AnshulKanodia) | **2** | 0  | Geometry Game Restoration |
-| 25. | **Vasuki** | [vasuki-tenali](https://github.com/vasuki-tenali) | **1** | 0  | Infra contributor |
+| 🥈 | **25f2002654**<br/><sub>↳ also commits as <b>Mudit Agrawal</b></sub> | [muditagrawal2007](https://github.com/muditagrawal2007) | **193** | 25  | Maintainer · Battle Arena · Linear Algebra · Sudoku · Playground |
+| 🥉 | **Jinal Gupta** | [jgupta05072003-code](https://github.com/jgupta05072003-code) | **153** | 0  | Upstream Repo Maintainer & PR Reviewer |
+| 4. | **Priyanshu Kumar** | [priyanshu7725](https://github.com/priyanshu7725) | **54** | 1  | — |
+| 5. | **Vaibhav Satish**<br/><sub>↳ also commits as <b>Vaibhav</b></sub> | [Vaibhav-sa30](https://github.com/Vaibhav-sa30) | **50** | 3  | Vachana Literacy Lab & Vocabulary |
+| 6. | **Lakshmi Varshini Nandula ** | [varshini-nandula](https://github.com/varshini-nandula) | **43** | 1  | Profile Showcase & Offline Storage |
+| 7. | **Sameer Mishra** | [24F3005086](https://github.com/24F3005086) | **36** | 4  | i18n · Accessibility · Concept Labs |
+| 8. | **DIPTOSUBHRO DATTA**<br/><sub>↳ also commits as <b>Dipto Subhro</b></sub> | [diptosubhro-ctrl](https://github.com/diptosubhro-ctrl) | **33** | 1  | Tutorial System + Noise Filter Refactor |
+| 9. | **bithika-jain**<br/><sub>↳ also commits as <b>Bithika-Jain</b></sub> | [bithika-jain](https://github.com/bithika-jain) | **32** | 0  | — |
+| 10. | **Ritish Karmakar** | [Ritish007-svg](https://github.com/Ritish007-svg) | **27** | 1  | Percentages Level-wise Explanation |
+| 11. | **saniyajos**<br/><sub>↳ also commits as <b>SaniyaJos</b></sub> | [saniyajos](https://github.com/saniyajos) | **22** | 0  | — |
+| 12. | **K C Dharshan** | [KCDharshan9](https://github.com/KCDharshan9) | **21** | 1  | Tap-to-Define Word Glossary |
+| 13. | **Ahana Banerjee** | [ahana4banerjee](https://github.com/ahana4banerjee) | **20** | 2  | Goal Practice & Learning Journey |
+| 14. | **ayush**<br/><sub>↳ also commits as <b>Ayush</b></sub> | [ayush](https://github.com/ayush) | **19** | 0  | — |
+| 15. | **harshi** | [harshyy07](https://github.com/harshyy07) | **16** | 1  | — |
+| 16. | **Shubh Dixit**<br/><sub>↳ also commits as <b>Shubh dixit</b></sub> | [Shubhdix9](https://github.com/Shubhdix9) | **16** | 2  | Premium UI Suite + Word Games |
+| 17. | **athira**<br/><sub>↳ also commits as <b>Athira</b></sub> | [athira](https://github.com/athira) | **15** | 0  | — |
+| 18. | **Krishna Gelra** | [KrishnaG-101](https://github.com/KrishnaG-101) | **12** | 2  | Language Puzzles Framework |
+| 19. | **jinal-gupta**<br/><sub>↳ also commits as <b>JINAL GUPTA</b></sub> | [jinal-gupta](https://github.com/jinal-gupta) | **12** | 0  | — |
+| 20. | **lalithasriharshitha**<br/><sub>↳ also commits as <b>LalithaSriHarshitha</b></sub> | [lalithasriharshitha](https://github.com/lalithasriharshitha) | **10** | 0  | — |
+| 21. | **25f2002654** | [25f2002654](https://github.com/25f2002654) | **9** | 0  | — |
+| 22. | **tanvish desai** | [tanvishdesai](https://github.com/tanvishdesai) | **9** | 2  | — |
+| 23. | **shreejal-bangera**<br/><sub>↳ also commits as <b>Shreejal Bangera</b></sub> | [shreejal-bangera](https://github.com/shreejal-bangera) | **8** | 0  | — |
+| 24. | **cursor-agent**<br/><sub>↳ also commits as <b>Cursor Agent</b></sub> | [cursor-agent](https://github.com/cursor-agent) | **6** | 0  | — |
+| 25. | **ayushkochhar**<br/><sub>↳ also commits as <b>AYUSHKOCHHAR</b></sub> | [ayushkochhar](https://github.com/ayushkochhar) | **6** | 0  | — |
+| 26. | **krishna009-pro**<br/><sub>↳ also commits as <b>Krishna009-pro</b></sub> | [krishna009-pro](https://github.com/krishna009-pro) | **6** | 0  | — |
+| 27. | **SemiColonSlayer** | [sharonyamita-spec](https://github.com/sharonyamita-spec) | **6** | 1  | Math Detective Agency |
+| 28. | **PANDRAJU POORVI PRAVALLIKA** | [poorvipravallika06](https://github.com/poorvipravallika06) | **6** | 1  | HCF/LCM Interactive Module |
+| 29. | **tarang-rajvanshi**<br/><sub>↳ also commits as <b>Tarang Rajvanshi</b></sub> | [tarang-rajvanshi](https://github.com/tarang-rajvanshi) | **5** | 0  | — |
+| 30. | **tenzai-aj**<br/><sub>↳ also commits as <b>Tenzai-AJ</b></sub> | [tenzai-aj](https://github.com/tenzai-aj) | **5** | 0  | — |
+| 31. | **Rukmender T** | [RukmenderT](https://github.com/RukmenderT) | **5** | 1  | Curiosity Mode |
+| 32. | **gurnoor-singh**<br/><sub>↳ also commits as <b>Gurnoor Singh</b></sub> | [gurnoor-singh](https://github.com/gurnoor-singh) | **4** | 0  | — |
+| 33. | **shreya-s-salian**<br/><sub>↳ also commits as <b>Shreya S Salian</b></sub> | [shreya-s-salian](https://github.com/shreya-s-salian) | **4** | 0  | — |
+| 34. | **sai-sowjanya-meka**<br/><sub>↳ also commits as <b>Sai Sowjanya Meka</b></sub> | [sai-sowjanya-meka](https://github.com/sai-sowjanya-meka) | **4** | 0  | — |
+| 35. | **Ayush Mishra** | [codefixxx](https://github.com/codefixxx) | **4** | 2  | — |
+| 36. | **Anshul Kanodia** | [AnshulKanodia](https://github.com/AnshulKanodia) | **4** | 1  | Geometry Game Restoration |
+| 37. | **sharad**<br/><sub>↳ also commits as <b>Sharad</b></sub> | [sharad](https://github.com/sharad) | **4** | 0  | — |
+| 38. | **sharad-**<br/><sub>↳ also commits as <b>Sharad.</b></sub> | [sharad-](https://github.com/sharad-) | **4** | 0  | — |
+| 39. | **Disha Bansal** | [disha01bansal](https://github.com/disha01bansal) | **4** | 0  | — |
+| 40. | **laxman-y** | [laxman-y](https://github.com/laxman-y) | **3** | 0  | — |
+| 41. | **code-zero07**<br/><sub>↳ also commits as <b>Code-Zero07</b></sub> | [code-zero07](https://github.com/code-zero07) | **3** | 0  | — |
+| 42. | **v-t-rushi-kannan**<br/><sub>↳ also commits as <b>V T Rushi Kannan</b></sub> | [v-t-rushi-kannan](https://github.com/v-t-rushi-kannan) | **3** | 0  | — |
+| 43. | **yummypancake2607**<br/><sub>↳ also commits as <b>yummyPancake2607</b></sub> | [yummypancake2607](https://github.com/yummypancake2607) | **3** | 0  | — |
+| 44. | **pradeep-gupta7**<br/><sub>↳ also commits as <b>Pradeep-gupta7</b></sub> | [pradeep-gupta7](https://github.com/pradeep-gupta7) | **3** | 0  | — |
+| 45. | **S. Hamsalekha**<br/><sub>↳ also commits as <b>S Hamsalekha</b></sub> | [S-Hamsalekha-annamai](https://github.com/S-Hamsalekha-annamai) | **3** | 1  | Track User Progress |
+| 46. | **jaspreet-j**<br/><sub>↳ also commits as <b>Jaspreet-j</b></sub> | [jaspreet-j](https://github.com/jaspreet-j) | **2** | 0  | — |
+| 47. | **tarang**<br/><sub>↳ also commits as <b>Tarang</b></sub> | [tarang](https://github.com/tarang) | **2** | 0  | — |
+| 48. | **sweta010708-ai** | [sweta010708-ai](https://github.com/sweta010708-ai) | **2** | 0  | — |
+| 49. | **sonali-bharti**<br/><sub>↳ also commits as <b>Sonali Bharti</b></sub> | [sonali-bharti](https://github.com/sonali-bharti) | **2** | 0  | — |
+| 50. | **swati-jain**<br/><sub>↳ also commits as <b>Swati Jain</b></sub> | [swati-jain](https://github.com/swati-jain) | **2** | 0  | — |
+| 51. | **nirmal-np**<br/><sub>↳ also commits as <b>Nirmal_np</b></sub> | [nirmal-np](https://github.com/nirmal-np) | **2** | 0  | — |
+| 52. | **disha-singh**<br/><sub>↳ also commits as <b>Disha Singh</b></sub> | [disha-singh](https://github.com/disha-singh) | **2** | 0  | — |
+| 53. | **Remy baastin rayappan** | [remy-baastin](https://github.com/remy-baastin) | **2** | 1  | — |
+| 54. | **harsh**<br/><sub>↳ also commits as <b>Harsh</b></sub> | [harsh](https://github.com/harsh) | **2** | 0  | — |
+| 55. | **disha**<br/><sub>↳ also commits as <b>Disha</b></sub> | [disha](https://github.com/disha) | **1** | 0  | — |
+| 56. | **rhytam-biswas**<br/><sub>↳ also commits as <b>Rhytam Biswas</b></sub> | [rhytam-biswas](https://github.com/rhytam-biswas) | **1** | 0  | — |
+| 57. | **vedhiga**<br/><sub>↳ also commits as <b>Vedhiga</b></sub> | [vedhiga](https://github.com/vedhiga) | **1** | 0  | — |
+| 58. | **anshika-o**<br/><sub>↳ also commits as <b>Anshika-o</b></sub> | [anshika-o](https://github.com/anshika-o) | **1** | 0  | — |
+| 59. | **halima-parvin** | [halima-parvin](https://github.com/halima-parvin) | **1** | 0  | — |
+| 60. | **sneha-jindal**<br/><sub>↳ also commits as <b>Sneha Jindal</b></sub> | [sneha-jindal](https://github.com/sneha-jindal) | **1** | 0  | — |
+| 61. | **megana-kurugodu**<br/><sub>↳ also commits as <b>Megana Kurugodu</b></sub> | [megana-kurugodu](https://github.com/megana-kurugodu) | **1** | 0  | — |
+| 62. | **lakshit-verma**<br/><sub>↳ also commits as <b>Lakshit Verma</b></sub> | [lakshit-verma](https://github.com/lakshit-verma) | **1** | 0  | — |
+| 63. | **aadya-singh**<br/><sub>↳ also commits as <b>Aadya Singh</b></sub> | [aadya-singh](https://github.com/aadya-singh) | **1** | 0  | — |
+| 64. | **dynosuprovo**<br/><sub>↳ also commits as <b>DYNOSuprovo</b></sub> | [dynosuprovo](https://github.com/dynosuprovo) | **1** | 0  | — |
+| 65. | **athira-kv**<br/><sub>↳ also commits as <b>Athira Kv</b></sub> | [athira-kv](https://github.com/athira-kv) | **1** | 0  | — |
+| 66. | **garv-arora**<br/><sub>↳ also commits as <b>Garv Arora</b></sub> | [garv-arora](https://github.com/garv-arora) | **1** | 0  | — |
+| 67. | **pradeep-gupta**<br/><sub>↳ also commits as <b>Pradeep Gupta</b></sub> | [pradeep-gupta](https://github.com/pradeep-gupta) | **1** | 0  | — |
+| 68. | **priyanshu-kumar**<br/><sub>↳ also commits as <b>Priyanshu Kumar</b></sub> | [priyanshu-kumar](https://github.com/priyanshu-kumar) | **1** | 0  | — |
+| 69. | **Vasuki** | [vasuki-tenali](https://github.com/vasuki-tenali) | **1** | 0  | Infra contributor |
 <!-- live-rank:end -->
 
 ---
@@ -132,8 +176,8 @@ _Live data — last regenerated 2026-08-23 · auto-refreshed by [`github-actions
   <table>
     <tr>
       <td align="center" width="220">
-        <a href="https://github.com/muditagrawal2007"><img src="https://avatars.githubusercontent.com/u/228782706?v=4&s=120" width="120" style="border-radius:50%; border:3px solid #C0C0C0;" alt="Mudit Agrawal"/></a>
-        <br/><b>Mudit Agrawal</b>
+        <a href="https://github.com/muditagrawal2007"><img src="https://avatars.githubusercontent.com/u/228782706?v=4&s=120" width="120" style="border-radius:50%; border:3px solid #C0C0C0;" alt="25f2002654"/></a>
+        <br/><b>25f2002654</b>
         <br/><a href="https://github.com/muditagrawal2007">@muditagrawal2007</a>
         <br/><sub>🏆 193 commits · 25 PRs merged</sub>
       </td>
@@ -166,7 +210,7 @@ _Live data — last regenerated 2026-08-23 · auto-refreshed by [`github-actions
         <br/><b>Jinal Gupta</b>
         <br/><sub><i>(git: J. Gupta)</i></sub>
         <br/><a href="https://github.com/jgupta05072003-code">@jgupta05072003-code</a>
-        <br/><sub>🏆 93 commits · 0 PRs merged</sub>
+        <br/><sub>🏆 153 commits · 0 PRs merged</sub>
       </td>
       <td valign="top" width="*">
         <h4>🥉 Upstream Repo Maintainer & PR Reviewer</h4>
@@ -189,13 +233,62 @@ _Live data — last regenerated 2026-08-23 · auto-refreshed by [`github-actions
   <table>
     <tr>
       <td align="center" width="220">
+        <a href="https://github.com/priyanshu7725"><img src="https://avatars.githubusercontent.com/u/179143675?v=4&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="Priyanshu Kumar"/></a>
+        <br/><b>Priyanshu Kumar</b>
+        <br/><a href="https://github.com/priyanshu7725">@priyanshu7725</a>
+        <br/><sub>🏆 54 commits · 1 PR merged</sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>4. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>54 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/Vaibhav-sa30"><img src="https://avatars.githubusercontent.com/u/86743451?v=4&s=120" width="120" style="border-radius:50%; border:3px solid #FF6B6B;" alt="Vaibhav Satish"/></a>
+        <br/><b>Vaibhav Satish</b>
+        <br/><a href="https://github.com/Vaibhav-sa30">@Vaibhav-sa30</a>
+        <br/><sub>🏆 50 commits · 3 PRs merged</sub>
+        <br/><sub>📍 India · 🐦 @vee42O · 🌐 https://vaibhavsatish-research.vercel.app</sub>
+        <br/><sub>🔗 also commits as: <b>Vaibhav</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>5. Vachana Literacy Lab & Vocabulary</h4>
+        <ul>
+          <li>🆕 <b>Vachana Mathematical Literacy Lab (PR #18)</b> — standalone literacy module with grid dashboard, 8+ exercises across v0.1.x</li>
+          <li>🔤 <b>Notation Literacy Exercise (PR #57)</b> — teaches math notation & root decoding with etymology references</li>
+          <li>🔍 <b>Vocabulary Explorer</b> — adaptive placement check, MCQ auto-submit, guided exploration</li>
+          <li>🧭 <b>Vocab Quiz UX</b> — numeric shortcuts, color-coded feedback, manual submit, previous-question navigation</li>
+          <li>🪟 <b>History view fix</b> — placement-test state overlap fix + previous button</li>
+          <li>♻️ <b>Modularization</b> — split Vachana Literacy Lab into separate component files</li>
+          <li>📚 <b>Exercise research docs</b> — pedagogical references + CHANGELOG entries for every v0.1.x release</li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
         <a href="https://github.com/varshini-nandula"><img src="https://avatars.githubusercontent.com/u/174730796?v=4&s=120" width="120" style="border-radius:50%; border:3px solid #CD7F32;" alt="Lakshmi Varshini Nandula "/></a>
         <br/><b>Lakshmi Varshini Nandula </b>
         <br/><a href="https://github.com/varshini-nandula">@varshini-nandula</a>
         <br/><sub>🏆 43 commits · 1 PR merged</sub>
+        <br/><sub>📍 Palakollu, India</sub>
       </td>
       <td valign="top" width="*">
-        <h4>4. Profile Showcase & Offline Storage</h4>
+        <h4>6. Profile Showcase & Offline Storage</h4>
         <ul>
           <li>🏅 <b>Profile Achievement Showcase (PR #59)</b> — badge cabinet, category dropdown, circular close buttons</li>
           <li>📦 <b>Scalable MongoDB collections</b> — <code>UserStats</code>, <code>UserMilestone</code>, <code>UserTopicProgress</code>, <code>UserCollectionProgress</code></li>
@@ -221,7 +314,7 @@ _Live data — last regenerated 2026-08-23 · auto-refreshed by [`github-actions
         <br/><sub>🏆 36 commits · 4 PRs merged</sub>
       </td>
       <td valign="top" width="*">
-        <h4>5. i18n · Accessibility · Concept Labs</h4>
+        <h4>7. i18n · Accessibility · Concept Labs</h4>
         <ul>
           <li>🌍 <b>Internationalization (PR #51)</b> — full i18n framework, locales directory, translation layer</li>
           <li>♿ <b>Accessibility panel (PR #50)</b> — high-contrast toggle, reduced motion, keyboard nav, ARIA roles</li>
@@ -241,33 +334,6 @@ _Live data — last regenerated 2026-08-23 · auto-refreshed by [`github-actions
   <table>
     <tr>
       <td align="center" width="220">
-        <a href="https://github.com/Vaibhav-sa30"><img src="https://avatars.githubusercontent.com/u/86743451?v=4&s=120" width="120" style="border-radius:50%; border:3px solid #FF6B6B;" alt="Vaibhav Satish"/></a>
-        <br/><b>Vaibhav Satish</b>
-        <br/><a href="https://github.com/Vaibhav-sa30">@Vaibhav-sa30</a>
-        <br/><sub>🏆 35 commits · 2 PRs merged</sub>
-        <br/><sub>📍 India · 🐦 @vee42O · 🌐 https://vaibhavsatish-research.vercel.app</sub>
-        <br/><sub>🔗 also commits as: <b>Vaibhav</b></sub>
-      </td>
-      <td valign="top" width="*">
-        <h4>6. Vachana Literacy Lab & Vocabulary</h4>
-        <ul>
-          <li>🆕 <b>Vachana Mathematical Literacy Lab (PR #18)</b> — standalone literacy module with grid dashboard, 8+ exercises across v0.1.x</li>
-          <li>🔤 <b>Notation Literacy Exercise (PR #57)</b> — teaches math notation & root decoding with etymology references</li>
-          <li>🔍 <b>Vocabulary Explorer</b> — adaptive placement check, MCQ auto-submit, guided exploration</li>
-          <li>🧭 <b>Vocab Quiz UX</b> — numeric shortcuts, color-coded feedback, manual submit, previous-question navigation</li>
-          <li>🪟 <b>History view fix</b> — placement-test state overlap fix + previous button</li>
-          <li>♻️ <b>Modularization</b> — split Vachana Literacy Lab into separate component files</li>
-          <li>📚 <b>Exercise research docs</b> — pedagogical references + CHANGELOG entries for every v0.1.x release</li>
-        </ul>
-      </td>
-    </tr>
-  </table>
-</p>
-
-<p align="center">
-  <table>
-    <tr>
-      <td align="center" width="220">
         <a href="https://github.com/diptosubhro-ctrl"><img src="https://avatars.githubusercontent.com/u/248255769?v=4&s=120" width="120" style="border-radius:50%; border:3px solid #9B59B6;" alt="DIPTOSUBHRO DATTA"/></a>
         <br/><b>DIPTOSUBHRO DATTA</b>
         <br/><a href="https://github.com/diptosubhro-ctrl">@diptosubhro-ctrl</a>
@@ -276,7 +342,7 @@ _Live data — last regenerated 2026-08-23 · auto-refreshed by [`github-actions
         <br/><sub>🔗 also commits as: <b>Dipto Subhro</b></sub>
       </td>
       <td valign="top" width="*">
-        <h4>7. Tutorial System + Noise Filter Refactor</h4>
+        <h4>8. Tutorial System + Noise Filter Refactor</h4>
         <ul>
           <li>🆕 <b>Tenali Main overhaul (PR #58)</b> — full UI standardization, premium dark theme, module layout improvements</li>
           <li>🧹 <b>Noise Filter refactor</b> — cleaned up level boundaries, removed subject intros, shortened Level 1 questions</li>
@@ -295,13 +361,35 @@ _Live data — last regenerated 2026-08-23 · auto-refreshed by [`github-actions
   <table>
     <tr>
       <td align="center" width="220">
+        <a href="https://github.com/bithika-jain"><img src="https://github.com/bithika-jain.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="bithika-jain"/></a>
+        <br/><b>bithika-jain</b>
+        <br/><a href="https://github.com/bithika-jain">@bithika-jain</a>
+        <br/><sub>🏆 32 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Bithika-Jain</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>9. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>32 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
         <a href="https://github.com/Ritish007-svg"><img src="https://avatars.githubusercontent.com/u/214147769?v=4&s=120" width="120" style="border-radius:50%; border:3px solid #E67E22;" alt="Ritish Karmakar"/></a>
         <br/><b>Ritish Karmakar</b>
         <br/><a href="https://github.com/Ritish007-svg">@Ritish007-svg</a>
         <br/><sub>🏆 27 commits · 1 PR merged</sub>
       </td>
       <td valign="top" width="*">
-        <h4>8. Percentages Level-wise Explanation</h4>
+        <h4>10. Percentages Level-wise Explanation</h4>
         <ul>
           <li>📈 <b>Level-wise Percentages (PR #9)</b> — diagnostic quiz for Percentages with kid-friendly UI</li>
           <li>🪜 <b>Percentages Level 1 (Find)</b> — first explanation level with hover info popups, boxed theory cards, mobile-responsive fixes</li>
@@ -326,7 +414,7 @@ _Live data — last regenerated 2026-08-23 · auto-refreshed by [`github-actions
         <br/><sub>🔗 also commits as: <b>SaniyaJos</b></sub>
       </td>
       <td valign="top" width="*">
-        <h4>9. New Contributor</h4>
+        <h4>11. New Contributor</h4>
         <ul>
           <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
           <li>📊 <b>22 commits</b> across this repo's history</li>
@@ -348,7 +436,7 @@ _Live data — last regenerated 2026-08-23 · auto-refreshed by [`github-actions
         <br/><sub>📍 India</sub>
       </td>
       <td valign="top" width="*">
-        <h4>10. Tap-to-Define Word Glossary</h4>
+        <h4>12. Tap-to-Define Word Glossary</h4>
         <ul>
           <li>📖 <b>Tap-to-Define Word Glossary (PR #20)</b> — Word Explorer + enriched definition popovers with SVG visuals</li>
           <li>🆕 <b>Learn These Words pre-quiz (Feature AQ)</b> — vocab warmup section</li>
@@ -373,7 +461,7 @@ _Live data — last regenerated 2026-08-23 · auto-refreshed by [`github-actions
         <br/><sub>📍 Hyderabad, India · 🌐 banerjeeahana4@gmail.com</sub>
       </td>
       <td valign="top" width="*">
-        <h4>11. Goal Practice & Learning Journey</h4>
+        <h4>13. Goal Practice & Learning Journey</h4>
         <ul>
           <li>📚 <b>Goal-based Practice Sessions (PR #11)</b> — isolated goal-practice module that hides "standard mode" pills</li>
           <li>🧠 <b>Learning Intelligence Layer (LIL)</b> — architected LIL with cross-app goal-practice integration</li>
@@ -393,13 +481,35 @@ _Live data — last regenerated 2026-08-23 · auto-refreshed by [`github-actions
   <table>
     <tr>
       <td align="center" width="220">
-        <a href="https://github.com/harshyy07"><img src="https://avatars.githubusercontent.com/u/181761505?v=4&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="harshyy07"/></a>
-        <br/><b>harshyy07</b>
+        <a href="https://github.com/ayush"><img src="https://github.com/ayush.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="ayush"/></a>
+        <br/><b>ayush</b>
+        <br/><a href="https://github.com/ayush">@ayush</a>
+        <br/><sub>🏆 19 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Ayush</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>14. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>19 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/harshyy07"><img src="https://avatars.githubusercontent.com/u/181761505?v=4&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="harshi"/></a>
+        <br/><b>harshi</b>
         <br/><a href="https://github.com/harshyy07">@harshyy07</a>
         <br/><sub>🏆 16 commits · 1 PR merged</sub>
       </td>
       <td valign="top" width="*">
-        <h4>12. New Contributor</h4>
+        <h4>15. New Contributor</h4>
         <ul>
           <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
           <li>📊 <b>16 commits</b> across this repo's history</li>
@@ -422,7 +532,7 @@ _Live data — last regenerated 2026-08-23 · auto-refreshed by [`github-actions
         <br/><sub>🔗 also commits as: <b>Shubh dixit</b></sub>
       </td>
       <td valign="top" width="*">
-        <h4>13. Premium UI Suite + Word Games</h4>
+        <h4>16. Premium UI Suite + Word Games</h4>
         <ul>
           <li>🏆 <b>Premium Core Educational Suite (PR #53)</b> — UI standardization, premium dark theme, module layout improvements</li>
           <li>➕ <b>Addition crash fix</b> — fixed ReferenceError for <code>setIsGoalMode</code> and removed extra modes</li>
@@ -442,6 +552,136 @@ _Live data — last regenerated 2026-08-23 · auto-refreshed by [`github-actions
   <table>
     <tr>
       <td align="center" width="220">
+        <a href="https://github.com/athira"><img src="https://github.com/athira.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="athira"/></a>
+        <br/><b>athira</b>
+        <br/><a href="https://github.com/athira">@athira</a>
+        <br/><sub>🏆 15 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Athira</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>17. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>15 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/KrishnaG-101"><img src="https://avatars.githubusercontent.com/u/155518412?v=4&s=120" width="120" style="border-radius:50%; border:3px solid #27AE60;" alt="Krishna Gelra"/></a>
+        <br/><b>Krishna Gelra</b>
+        <br/><a href="https://github.com/KrishnaG-101">@KrishnaG-101</a>
+        <br/><sub>🏆 12 commits · 2 PRs merged</sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>18. Language Puzzles Framework</h4>
+        <ul>
+          <li>🧩 <b>Modular Language Puzzles framework (PR #35)</b> — pluggable architecture for word/letter puzzles</li>
+          <li>🆕 <b>Word Creator</b> — fill-in-the-blanks to create new words</li>
+          <li>⚡ <b>Latency optimization</b> — reduced <code>wordCreator</code> verification time</li>
+          <li>🔀 <b>Merge conflict resolution</b> — clean upstream merge</li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/jinal-gupta"><img src="https://github.com/jinal-gupta.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="jinal-gupta"/></a>
+        <br/><b>jinal-gupta</b>
+        <br/><a href="https://github.com/jinal-gupta">@jinal-gupta</a>
+        <br/><sub>🏆 12 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>JINAL GUPTA</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>19. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>12 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/lalithasriharshitha"><img src="https://github.com/lalithasriharshitha.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="lalithasriharshitha"/></a>
+        <br/><b>lalithasriharshitha</b>
+        <br/><a href="https://github.com/lalithasriharshitha">@lalithasriharshitha</a>
+        <br/><sub>🏆 10 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>LalithaSriHarshitha</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>20. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>10 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/25f2002654"><img src="https://github.com/25f2002654.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="25f2002654"/></a>
+        <br/><b>25f2002654</b>
+        <br/><a href="https://github.com/25f2002654">@25f2002654</a>
+        <br/><sub>🏆 9 commits · 0 PRs merged</sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>21. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>9 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/tanvishdesai"><img src="https://avatars.githubusercontent.com/u/143877933?v=4&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="tanvish desai"/></a>
+        <br/><b>tanvish desai</b>
+        <br/><a href="https://github.com/tanvishdesai">@tanvishdesai</a>
+        <br/><sub>🏆 9 commits · 2 PRs merged</sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>22. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>9 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
         <a href="https://github.com/shreejal-bangera"><img src="https://github.com/shreejal-bangera.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="shreejal-bangera"/></a>
         <br/><b>shreejal-bangera</b>
         <br/><a href="https://github.com/shreejal-bangera">@shreejal-bangera</a>
@@ -449,10 +689,76 @@ _Live data — last regenerated 2026-08-23 · auto-refreshed by [`github-actions
         <br/><sub>🔗 also commits as: <b>Shreejal Bangera</b></sub>
       </td>
       <td valign="top" width="*">
-        <h4>14. New Contributor</h4>
+        <h4>23. New Contributor</h4>
         <ul>
           <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
           <li>📊 <b>8 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/cursor-agent"><img src="https://github.com/cursor-agent.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="cursor-agent"/></a>
+        <br/><b>cursor-agent</b>
+        <br/><a href="https://github.com/cursor-agent">@cursor-agent</a>
+        <br/><sub>🏆 6 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Cursor Agent</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>24. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>6 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/ayushkochhar"><img src="https://github.com/ayushkochhar.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="ayushkochhar"/></a>
+        <br/><b>ayushkochhar</b>
+        <br/><a href="https://github.com/ayushkochhar">@ayushkochhar</a>
+        <br/><sub>🏆 6 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>AYUSHKOCHHAR</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>25. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>6 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/krishna009-pro"><img src="https://github.com/krishna009-pro.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="krishna009-pro"/></a>
+        <br/><b>krishna009-pro</b>
+        <br/><a href="https://github.com/krishna009-pro">@krishna009-pro</a>
+        <br/><sub>🏆 6 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Krishna009-pro</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>26. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>6 commits</b> across this repo's history</li>
           <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
         </ul>
       </td>
@@ -472,7 +778,7 @@ _Live data — last regenerated 2026-08-23 · auto-refreshed by [`github-actions
         <br/><sub><i>(SemiColonSlayer)</i></sub>
       </td>
       <td valign="top" width="*">
-        <h4>15. Math Detective Agency</h4>
+        <h4>27. Math Detective Agency</h4>
         <ul>
           <li>🕵️ <b>Math Detective Agency (PR #54)</b> — story-based mystery math cases with chained clue progression</li>
           <li>🪪 <b>Badge detail modal</b> — CSS for badge detail modal in <code>App.css</code></li>
@@ -494,7 +800,7 @@ _Live data — last regenerated 2026-08-23 · auto-refreshed by [`github-actions
         <br/><sub>🏆 6 commits · 1 PR merged</sub>
       </td>
       <td valign="top" width="*">
-        <h4>16. HCF/LCM Interactive Module</h4>
+        <h4>28. HCF/LCM Interactive Module</h4>
         <ul>
           <li>🍕 <b>Interactive LCM & HCF (PR #12)</b> — dynamic quiz with stepper locks, validation popups, accordion examples, mistake redirection</li>
           <li>🎯 <b>Confidence meter</b> — confidence-based quiz progression with sequential redirection</li>
@@ -511,13 +817,57 @@ _Live data — last regenerated 2026-08-23 · auto-refreshed by [`github-actions
   <table>
     <tr>
       <td align="center" width="220">
+        <a href="https://github.com/tarang-rajvanshi"><img src="https://github.com/tarang-rajvanshi.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="tarang-rajvanshi"/></a>
+        <br/><b>tarang-rajvanshi</b>
+        <br/><a href="https://github.com/tarang-rajvanshi">@tarang-rajvanshi</a>
+        <br/><sub>🏆 5 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Tarang Rajvanshi</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>29. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>5 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/tenzai-aj"><img src="https://github.com/tenzai-aj.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="tenzai-aj"/></a>
+        <br/><b>tenzai-aj</b>
+        <br/><a href="https://github.com/tenzai-aj">@tenzai-aj</a>
+        <br/><sub>🏆 5 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Tenzai-AJ</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>30. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>5 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
         <a href="https://github.com/RukmenderT"><img src="https://avatars.githubusercontent.com/u/206398340?v=4&s=120" width="120" style="border-radius:50%; border:3px solid #8E44AD;" alt="Rukmender T"/></a>
         <br/><b>Rukmender T</b>
         <br/><a href="https://github.com/RukmenderT">@RukmenderT</a>
         <br/><sub>🏆 5 commits · 1 PR merged</sub>
       </td>
       <td valign="top" width="*">
-        <h4>17. Curiosity Mode</h4>
+        <h4>31. Curiosity Mode</h4>
         <ul>
           <li>🤔 <b>Curiosity Mode (PR #56)</b> — variation discovery puzzles that explore "what if" scenarios</li>
           <li>🪟 <b>Hamburger menu integration</b> — restored Curiosity Mode after upstream merges</li>
@@ -533,13 +883,145 @@ _Live data — last regenerated 2026-08-23 · auto-refreshed by [`github-actions
   <table>
     <tr>
       <td align="center" width="220">
-        <a href="https://github.com/tanvishdesai"><img src="https://avatars.githubusercontent.com/u/143877933?v=4&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="tanvish desai"/></a>
-        <br/><b>tanvish desai</b>
-        <br/><a href="https://github.com/tanvishdesai">@tanvishdesai</a>
-        <br/><sub>🏆 4 commits · 1 PR merged</sub>
+        <a href="https://github.com/gurnoor-singh"><img src="https://github.com/gurnoor-singh.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="gurnoor-singh"/></a>
+        <br/><b>gurnoor-singh</b>
+        <br/><a href="https://github.com/gurnoor-singh">@gurnoor-singh</a>
+        <br/><sub>🏆 4 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Gurnoor Singh</b></sub>
       </td>
       <td valign="top" width="*">
-        <h4>18. New Contributor</h4>
+        <h4>32. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>4 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/shreya-s-salian"><img src="https://github.com/shreya-s-salian.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="shreya-s-salian"/></a>
+        <br/><b>shreya-s-salian</b>
+        <br/><a href="https://github.com/shreya-s-salian">@shreya-s-salian</a>
+        <br/><sub>🏆 4 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Shreya S Salian</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>33. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>4 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/sai-sowjanya-meka"><img src="https://github.com/sai-sowjanya-meka.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="sai-sowjanya-meka"/></a>
+        <br/><b>sai-sowjanya-meka</b>
+        <br/><a href="https://github.com/sai-sowjanya-meka">@sai-sowjanya-meka</a>
+        <br/><sub>🏆 4 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Sai Sowjanya Meka</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>34. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>4 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/codefixxx"><img src="https://avatars.githubusercontent.com/u/119620136?v=4&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="Ayush Mishra"/></a>
+        <br/><b>Ayush Mishra</b>
+        <br/><a href="https://github.com/codefixxx">@codefixxx</a>
+        <br/><sub>🏆 4 commits · 2 PRs merged</sub>
+        <br/><sub>📍 Delhi · 🌐 https://portfolio-ayush-mishra.vercel.app/</sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>35. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>4 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/AnshulKanodia"><img src="https://avatars.githubusercontent.com/u/113899062?v=4&s=120" width="120" style="border-radius:50%; border:3px solid #7F8C8D;" alt="Anshul Kanodia"/></a>
+        <br/><b>Anshul Kanodia</b>
+        <br/><a href="https://github.com/AnshulKanodia">@AnshulKanodia</a>
+        <br/><sub>🏆 4 commits · 1 PR merged</sub>
+        <br/><sub>📍 india · 🌐 anshulkanodia.me</sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>36. Geometry Game Restoration</h4>
+        <ul>
+          <li>🔺 <b>Re-added Geometry Game (PR #8)</b> — restored the 20-July geometry game after it was lost in a merge</li>
+          <li>🔀 <b>Upstream merge integration</b> for <code>patnaikArpita/Re-added-geometry-game-20July</code></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/sharad"><img src="https://github.com/sharad.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="sharad"/></a>
+        <br/><b>sharad</b>
+        <br/><a href="https://github.com/sharad">@sharad</a>
+        <br/><sub>🏆 4 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Sharad</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>37. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>4 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/sharad-"><img src="https://github.com/sharad-.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="sharad-"/></a>
+        <br/><b>sharad-</b>
+        <br/><a href="https://github.com/sharad-">@sharad-</a>
+        <br/><sub>🏆 4 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Sharad.</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>38. New Contributor</h4>
         <ul>
           <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
           <li>📊 <b>4 commits</b> across this repo's history</li>
@@ -560,10 +1042,120 @@ _Live data — last regenerated 2026-08-23 · auto-refreshed by [`github-actions
         <br/><sub>🏆 4 commits · 0 PRs merged</sub>
       </td>
       <td valign="top" width="*">
-        <h4>19. New Contributor</h4>
+        <h4>39. New Contributor</h4>
         <ul>
           <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
           <li>📊 <b>4 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/laxman-y"><img src="https://avatars.githubusercontent.com/u/197087906?v=4&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="laxman-y"/></a>
+        <br/><b>laxman-y</b>
+        <br/><a href="https://github.com/laxman-y">@laxman-y</a>
+        <br/><sub>🏆 3 commits · 0 PRs merged</sub>
+        <br/><sub>🌐 laxman-portfolio.vercel.app</sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>40. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>3 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/code-zero07"><img src="https://github.com/code-zero07.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="code-zero07"/></a>
+        <br/><b>code-zero07</b>
+        <br/><a href="https://github.com/code-zero07">@code-zero07</a>
+        <br/><sub>🏆 3 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Code-Zero07</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>41. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>3 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/v-t-rushi-kannan"><img src="https://github.com/v-t-rushi-kannan.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="v-t-rushi-kannan"/></a>
+        <br/><b>v-t-rushi-kannan</b>
+        <br/><a href="https://github.com/v-t-rushi-kannan">@v-t-rushi-kannan</a>
+        <br/><sub>🏆 3 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>V T Rushi Kannan</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>42. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>3 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/yummypancake2607"><img src="https://github.com/yummypancake2607.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="yummypancake2607"/></a>
+        <br/><b>yummypancake2607</b>
+        <br/><a href="https://github.com/yummypancake2607">@yummypancake2607</a>
+        <br/><sub>🏆 3 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>yummyPancake2607</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>43. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>3 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/pradeep-gupta7"><img src="https://github.com/pradeep-gupta7.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="pradeep-gupta7"/></a>
+        <br/><b>pradeep-gupta7</b>
+        <br/><a href="https://github.com/pradeep-gupta7">@pradeep-gupta7</a>
+        <br/><sub>🏆 3 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Pradeep-gupta7</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>44. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>3 commits</b> across this repo's history</li>
           <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
         </ul>
       </td>
@@ -582,7 +1174,7 @@ _Live data — last regenerated 2026-08-23 · auto-refreshed by [`github-actions
         <br/><sub>🔗 also commits as: <b>S Hamsalekha</b></sub>
       </td>
       <td valign="top" width="*">
-        <h4>20. Track User Progress</h4>
+        <h4>45. Track User Progress</h4>
         <ul>
           <li>📊 <b>Track User Progress (PR #77)</b> — per-user attempt log, progress timeline, mastery milestones</li>
           <li>🗂️ <b><code>StudentAttemptLog</code></b> model in MongoDB for fine-grained analytics</li>
@@ -597,18 +1189,149 @@ _Live data — last regenerated 2026-08-23 · auto-refreshed by [`github-actions
   <table>
     <tr>
       <td align="center" width="220">
-        <a href="https://github.com/KrishnaG-101"><img src="https://avatars.githubusercontent.com/u/155518412?v=4&s=120" width="120" style="border-radius:50%; border:3px solid #27AE60;" alt="Krishna Gelra"/></a>
-        <br/><b>Krishna Gelra</b>
-        <br/><a href="https://github.com/KrishnaG-101">@KrishnaG-101</a>
-        <br/><sub>🏆 3 commits · 1 PR merged</sub>
+        <a href="https://github.com/jaspreet-j"><img src="https://github.com/jaspreet-j.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="jaspreet-j"/></a>
+        <br/><b>jaspreet-j</b>
+        <br/><a href="https://github.com/jaspreet-j">@jaspreet-j</a>
+        <br/><sub>🏆 2 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Jaspreet-j</b></sub>
       </td>
       <td valign="top" width="*">
-        <h4>21. Language Puzzles Framework</h4>
+        <h4>46. New Contributor</h4>
         <ul>
-          <li>🧩 <b>Modular Language Puzzles framework (PR #35)</b> — pluggable architecture for word/letter puzzles</li>
-          <li>🆕 <b>Word Creator</b> — fill-in-the-blanks to create new words</li>
-          <li>⚡ <b>Latency optimization</b> — reduced <code>wordCreator</code> verification time</li>
-          <li>🔀 <b>Merge conflict resolution</b> — clean upstream merge</li>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>2 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/tarang"><img src="https://github.com/tarang.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="tarang"/></a>
+        <br/><b>tarang</b>
+        <br/><a href="https://github.com/tarang">@tarang</a>
+        <br/><sub>🏆 2 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Tarang</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>47. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>2 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/sweta010708-ai"><img src="https://avatars.githubusercontent.com/u/260088154?v=4&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="sweta010708-ai"/></a>
+        <br/><b>sweta010708-ai</b>
+        <br/><a href="https://github.com/sweta010708-ai">@sweta010708-ai</a>
+        <br/><sub>🏆 2 commits · 0 PRs merged</sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>48. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>2 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/sonali-bharti"><img src="https://github.com/sonali-bharti.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="sonali-bharti"/></a>
+        <br/><b>sonali-bharti</b>
+        <br/><a href="https://github.com/sonali-bharti">@sonali-bharti</a>
+        <br/><sub>🏆 2 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Sonali Bharti</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>49. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>2 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/swati-jain"><img src="https://github.com/swati-jain.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="swati-jain"/></a>
+        <br/><b>swati-jain</b>
+        <br/><a href="https://github.com/swati-jain">@swati-jain</a>
+        <br/><sub>🏆 2 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Swati Jain</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>50. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>2 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/nirmal-np"><img src="https://github.com/nirmal-np.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="nirmal-np"/></a>
+        <br/><b>nirmal-np</b>
+        <br/><a href="https://github.com/nirmal-np">@nirmal-np</a>
+        <br/><sub>🏆 2 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Nirmal_np</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>51. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>2 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/disha-singh"><img src="https://github.com/disha-singh.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="disha-singh"/></a>
+        <br/><b>disha-singh</b>
+        <br/><a href="https://github.com/disha-singh">@disha-singh</a>
+        <br/><sub>🏆 2 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Disha Singh</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>52. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>2 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
         </ul>
       </td>
     </tr>
@@ -625,7 +1348,7 @@ _Live data — last regenerated 2026-08-23 · auto-refreshed by [`github-actions
         <br/><sub>🏆 2 commits · 1 PR merged</sub>
       </td>
       <td valign="top" width="*">
-        <h4>22. New Contributor</h4>
+        <h4>53. New Contributor</h4>
         <ul>
           <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
           <li>📊 <b>2 commits</b> across this repo's history</li>
@@ -647,7 +1370,7 @@ _Live data — last regenerated 2026-08-23 · auto-refreshed by [`github-actions
         <br/><sub>🔗 also commits as: <b>Harsh</b></sub>
       </td>
       <td valign="top" width="*">
-        <h4>23. New Contributor</h4>
+        <h4>54. New Contributor</h4>
         <ul>
           <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
           <li>📊 <b>2 commits</b> across this repo's history</li>
@@ -662,17 +1385,303 @@ _Live data — last regenerated 2026-08-23 · auto-refreshed by [`github-actions
   <table>
     <tr>
       <td align="center" width="220">
-        <a href="https://github.com/AnshulKanodia"><img src="https://avatars.githubusercontent.com/u/113899062?v=4&s=120" width="120" style="border-radius:50%; border:3px solid #7F8C8D;" alt="Anshul Kanodia"/></a>
-        <br/><b>Anshul Kanodia</b>
-        <br/><a href="https://github.com/AnshulKanodia">@AnshulKanodia</a>
-        <br/><sub>🏆 2 commits · 0 PRs merged</sub>
-        <br/><sub>📍 india · 🌐 anshulkanodia.me</sub>
+        <a href="https://github.com/disha"><img src="https://github.com/disha.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="disha"/></a>
+        <br/><b>disha</b>
+        <br/><a href="https://github.com/disha">@disha</a>
+        <br/><sub>🏆 1 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Disha</b></sub>
       </td>
       <td valign="top" width="*">
-        <h4>24. Geometry Game Restoration</h4>
+        <h4>55. New Contributor</h4>
         <ul>
-          <li>🔺 <b>Re-added Geometry Game (PR #8)</b> — restored the 20-July geometry game after it was lost in a merge</li>
-          <li>🔀 <b>Upstream merge integration</b> for <code>patnaikArpita/Re-added-geometry-game-20July</code></li>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>1 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/rhytam-biswas"><img src="https://github.com/rhytam-biswas.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="rhytam-biswas"/></a>
+        <br/><b>rhytam-biswas</b>
+        <br/><a href="https://github.com/rhytam-biswas">@rhytam-biswas</a>
+        <br/><sub>🏆 1 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Rhytam Biswas</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>56. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>1 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/vedhiga"><img src="https://github.com/vedhiga.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="vedhiga"/></a>
+        <br/><b>vedhiga</b>
+        <br/><a href="https://github.com/vedhiga">@vedhiga</a>
+        <br/><sub>🏆 1 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Vedhiga</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>57. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>1 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/anshika-o"><img src="https://github.com/anshika-o.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="anshika-o"/></a>
+        <br/><b>anshika-o</b>
+        <br/><a href="https://github.com/anshika-o">@anshika-o</a>
+        <br/><sub>🏆 1 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Anshika-o</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>58. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>1 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/halima-parvin"><img src="https://avatars.githubusercontent.com/u/332380921?v=4&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="halima-parvin"/></a>
+        <br/><b>halima-parvin</b>
+        <br/><a href="https://github.com/halima-parvin">@halima-parvin</a>
+        <br/><sub>🏆 1 commits · 0 PRs merged</sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>59. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>1 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/sneha-jindal"><img src="https://github.com/sneha-jindal.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="sneha-jindal"/></a>
+        <br/><b>sneha-jindal</b>
+        <br/><a href="https://github.com/sneha-jindal">@sneha-jindal</a>
+        <br/><sub>🏆 1 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Sneha Jindal</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>60. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>1 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/megana-kurugodu"><img src="https://github.com/megana-kurugodu.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="megana-kurugodu"/></a>
+        <br/><b>megana-kurugodu</b>
+        <br/><a href="https://github.com/megana-kurugodu">@megana-kurugodu</a>
+        <br/><sub>🏆 1 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Megana Kurugodu</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>61. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>1 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/lakshit-verma"><img src="https://github.com/lakshit-verma.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="lakshit-verma"/></a>
+        <br/><b>lakshit-verma</b>
+        <br/><a href="https://github.com/lakshit-verma">@lakshit-verma</a>
+        <br/><sub>🏆 1 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Lakshit Verma</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>62. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>1 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/aadya-singh"><img src="https://github.com/aadya-singh.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="aadya-singh"/></a>
+        <br/><b>aadya-singh</b>
+        <br/><a href="https://github.com/aadya-singh">@aadya-singh</a>
+        <br/><sub>🏆 1 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Aadya Singh</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>63. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>1 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/dynosuprovo"><img src="https://github.com/dynosuprovo.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="dynosuprovo"/></a>
+        <br/><b>dynosuprovo</b>
+        <br/><a href="https://github.com/dynosuprovo">@dynosuprovo</a>
+        <br/><sub>🏆 1 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>DYNOSuprovo</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>64. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>1 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/athira-kv"><img src="https://github.com/athira-kv.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="athira-kv"/></a>
+        <br/><b>athira-kv</b>
+        <br/><a href="https://github.com/athira-kv">@athira-kv</a>
+        <br/><sub>🏆 1 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Athira Kv</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>65. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>1 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/garv-arora"><img src="https://github.com/garv-arora.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="garv-arora"/></a>
+        <br/><b>garv-arora</b>
+        <br/><a href="https://github.com/garv-arora">@garv-arora</a>
+        <br/><sub>🏆 1 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Garv Arora</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>66. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>1 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/pradeep-gupta"><img src="https://github.com/pradeep-gupta.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="pradeep-gupta"/></a>
+        <br/><b>pradeep-gupta</b>
+        <br/><a href="https://github.com/pradeep-gupta">@pradeep-gupta</a>
+        <br/><sub>🏆 1 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Pradeep Gupta</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>67. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>1 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center" width="220">
+        <a href="https://github.com/priyanshu-kumar"><img src="https://github.com/priyanshu-kumar.png?size=120&s=120" width="120" style="border-radius:50%; border:3px solid #888888;" alt="priyanshu-kumar"/></a>
+        <br/><b>priyanshu-kumar</b>
+        <br/><a href="https://github.com/priyanshu-kumar">@priyanshu-kumar</a>
+        <br/><sub>🏆 1 commits · 0 PRs merged</sub>
+        <br/><sub>🔗 also commits as: <b>Priyanshu Kumar</b></sub>
+      </td>
+      <td valign="top" width="*">
+        <h4>68. New Contributor</h4>
+        <ul>
+          <li>🆕 <b>New contributor</b> — auto-added by the readme-bot</li>
+          <li>📊 <b>1 commits</b> across this repo's history</li>
+          <li>🔗 <i>Add a <code>FALLBACK_PROFILES</code> entry in <code>scripts/update-readme-contributors.js</code> to enrich this card with real name, avatar, location, and curated feature list</i></li>
         </ul>
       </td>
     </tr>
@@ -689,7 +1698,7 @@ _Live data — last regenerated 2026-08-23 · auto-refreshed by [`github-actions
         <br/><sub>🏆 1 commits · 0 PRs merged</sub>
       </td>
       <td valign="top" width="*">
-        <h4>25. Infra contributor</h4>
+        <h4>69. Infra contributor</h4>
         <ul>
           <li>🔧 <b>Single administrative / infrastructure commit</b> to the project</li>
           <li>📧 <i>Email was private — no public GitHub profile linked</i></li>

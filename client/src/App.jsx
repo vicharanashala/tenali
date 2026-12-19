@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @fileoverview Tenali - Educational Quiz Platform (React Frontend)
  *
  * This monolithic React application serves as the main frontend for Tenali, an adaptive
@@ -21,13 +21,13 @@
  * Progress persistence: Adaptive tables app saves current table progress in localStorage
  */
 
-
+import TatsavitApp from './apps/TatsavitApp.jsx'
 
 import { HintModal } from './components/HintSystem/HintModal.jsx';
 import { useQuizHintsAndXp } from './components/HintSystem/useHints.jsx';
 import React, { useEffect, useState, useRef, useMemo, useCallback } from 'react';
+import ConceptualVisualDiagram from './components/ConceptualVisualDiagram';
 import VoiceAssistant from './components/VoiceAssistant';
-import { motion } from 'framer-motion';
 import OnboardingTour from './components/OnboardingTour';
 import SpatialReasoningMCQ from './SpatialReasoningMCQ';
 import ScribbleGuessApp from './ScribbleGuessApp';
@@ -35,19 +35,34 @@ import ShapeSlicer3D from './ShapeSlicer3D';
 import ShapeTranslatorApp from './ShapeTranslatorApp';
 import NetBuilderApp from './NetBuilderApp';
 import CrossSectionApp from './CrossSectionApp';
+import DailyWarmupCard from './components/DailyWarmupCard';
+import IntervalSchedulingApp from './apps/IntervalSchedulingApp'
 
 window.React = React;
 console.log("React version:", React.version);
 import LinearAlgebraApp from './LinearAlgebraApp'
+import PathMap, {
+  PmQuestBanner,
+  PmSuggestIcon,
+  PmGoalModal,
+  PmHomeSection,
+  PmHamburgerItem
+} from './PathMap';
+import { pmTrackAnswer } from './pathMapHelpers';
+import { TILES, FEATURED_TILES, MATH_LAB_ENTRY, GEOCRAFT_ENTRY } from './features/tiles'
+import LandingPage from './components/LandingPage/LandingPage.jsx'
+import LandingNavbar from './components/LandingPage/LandingNavbar.jsx'
+import { createDynamicWeightBank } from './balanceScaleBank.js';
 
 
 /**
  * useProgressSubmit Hook
  * Submits the result of a quiz question to the backend to track mastery and ensure unique questions.
  */
-function useProgressSubmit(revealed, isCorrect, topic, questionId) {
+export function useProgressSubmit(revealed, isCorrect, topic, questionId) {
   useEffect(() => {
     if (!revealed) return;
+    try { pmTrackAnswer(topic, 'medium', isCorrect); } catch {}
     const token = localStorage.getItem('tenali-auth-token');
     if (!token || !topic) return;
 
@@ -79,6 +94,7 @@ import MindReaderApp2 from './MindReaderApp2'
 import TreasureHuntApp from './treasurehunt/TreasureHuntApp.jsx'
 import EnhancedMathDetectiveApp from './detective-app'
 import GlossaryText from './components/GlossaryText'
+import LearningVisual from './components/LearningVisual'
 import KeyTerms from './components/KeyTerms'
 import InteractiveLcmHcfApp from './LcmHcfApp';
 import IdliVadaSambharApp from './IdliVadaSambharApp';
@@ -98,13 +114,44 @@ import VisualMathLabRedux, {
 import CoordinateGrid from './components/CoordinateGrid';
 import LanguageDashboard from './language/LanguageDashboard'
 import ContrastChallengeApp, { QuizLayoutExtension } from './ContrastChallengeApp'
+import CoordGeomInteractiveApp from './apps/CoordGeomInteractiveApp.jsx'
+import ExtractedCustomApp from './apps/CustomApp.jsx'
 import { VOCAB_CORPUS } from './vocabCorpus'
 import PercentExplanationApp from './PercentExplanationApp'
 import { playSound } from './audioContext'
+import { installMonstersInterceptor } from './monsters/fetchInterceptor.js';
+import MonsterToast from './monsters/MonsterToast.jsx';
+import HallPanel from './monsters/HallPanel.jsx';
+import CureFlow from './monsters/CureFlow.jsx';
+import GuidedSolver from './monsters/GuidedSolver.jsx';
+import { load as loadMonsterLog, getMonsterHealedState } from './monsters/monsterStore.js';
+import MonsterAvatar from './monsters/MonsterAvatar.jsx';
 import GeometryApp from './GeometryApp';
 import EquationSandboxApp from './lib/EquationSandboxApp.jsx';
 import QFormulaConceptApp from './lib/concept/QFormulaConceptApp.jsx';
 import SimulConceptApp from './lib/simul-concept/SimulConceptApp.jsx';
+
+// Concept Playgrounds entry points.
+//
+// modeMap renders <ActiveApp {...standardProps} />, which cannot supply the
+// topic's quiz component, so each concept app gets a thin wrapper that passes
+// it in. The quiz apps themselves are unchanged and their own tiles still work.
+// Both are login-gated: the concept session API authenticates every request.
+function QFormulaConceptMode({ onBack }) {
+  return (
+    <AuthGate>
+      <QFormulaConceptApp onBack={onBack} QFormulaApp={QFormulaApp} />
+    </AuthGate>
+  );
+}
+
+function SimulConceptMode({ onBack }) {
+  return (
+    <AuthGate>
+      <SimulConceptApp onBack={onBack} SimulQuizApp={SimulApp} />
+    </AuthGate>
+  );
+}
 import DiagnosticQuiz from './lib/DiagnosticQuiz.jsx';
 import { useI18n } from './lib/i18n.jsx';
 import CuriosityApp from './Curiosity.jsx';
@@ -117,6 +164,12 @@ import PlaygroundApp from './PlaygroundApp';
 import LocalCompilerApp from './LocalCompilerApp';
 import BattleApp from './BattleApp';
 import SudokuApp from './SudokuApp';
+import WaterJugLab from './WaterJugLab';
+import EquationCraftingLab from './EquationCraftingLab';
+import { getLearnContent } from './data/learnContent.js';
+import AnglesLearnPage from './components/learning/AnglesLearnPage';
+import GSTLearnPage from './components/learning/GSTLearnPage';
+import FractionsLearnPage from './components/learning/FractionsLearnPage';
 
 // API base URL from environment variables (Vite)
 export const API = import.meta.env.VITE_API_BASE_URL || '';
@@ -134,6 +187,36 @@ const stripBase = (pn) => {
   if (b && (x === b || x.startsWith(b + '/'))) x = x.slice(b.length);
   return x || '/';
 };
+
+// Pretty URLs (#246): a bare /<mode> path is sent to the long-standing
+// /?mode=<mode> URL, so everything after that (URL sync, Back/Forward)
+// behaves exactly as it does for ?mode= links. replace() keeps the pretty
+// URL out of history, so Back does not land on it again.
+function RedirectTo({ href }) {
+  useEffect(() => {
+    window.location.replace(href);
+  }, [href]);
+  return null;
+}
+
+// Shown for a path that is neither a page nor a mode, instead of silently
+// rendering the home grid as if the URL had worked.
+function PageNotFound({ pathname }) {
+  return (
+    <div className="app-shell">
+      <div className="card" style={{ textAlign: 'center' }}>
+        <h1 style={{ marginTop: 0 }}>Page not found</h1>
+        <p style={{ color: 'var(--clr-text-soft)' }}>
+          There is no Tenali page at <code>{pathname}</code>.
+        </p>
+        <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap', marginTop: '20px' }}>
+          <button type="button" onClick={() => { window.location.href = withBase('/?view=puzzles') }}>Browse all puzzles</button>
+          <button type="button" onClick={() => { window.location.href = withBase('/') }}>Go to the home page</button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 // Global fetch interceptor to automatically attach authorization header
 const originalFetch = window.fetch;
@@ -170,7 +253,7 @@ const TENALI_BUILD_DATE = '2026-07-14 17:49 IST'
 const AUTH_TOKEN_KEY = 'tenali-auth-token'
 const AUTH_USER_KEY = 'tenali-auth-user'
 const AUTH_EVENT = 'tenali-auth-change'
-function authGetToken() { try { return localStorage.getItem(AUTH_TOKEN_KEY) || null } catch { return null } }
+export function authGetToken() { try { return localStorage.getItem(AUTH_TOKEN_KEY) || null } catch { return null } }
 function authGetUser() { try { return JSON.parse(localStorage.getItem(AUTH_USER_KEY) || 'null') } catch { return null } }
 function authSet(token, user) {
   try {
@@ -247,7 +330,13 @@ function AuthMenu({ t = (s) => s }) {
     window.addEventListener('keydown', onKey)
     const onNav = e => { setOpen(false) }
     window.addEventListener('tenali-navigate', onNav)
-    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('tenali-navigate', onNav) }
+    const onOpenAuth = () => setOpen(prev => !prev)
+    window.addEventListener('tenali:openAuth', onOpenAuth)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('tenali-navigate', onNav)
+      window.removeEventListener('tenali:openAuth', onOpenAuth)
+    }
   }, [])
 
   const navigateTo = (mode) => {
@@ -280,6 +369,7 @@ function AuthMenu({ t = (s) => s }) {
     <>
       <button
         type="button"
+        className="auth-menu-floating-btn"
         aria-label="Menu"
         onClick={() => setOpen(o => !o)}
         style={{
@@ -488,7 +578,7 @@ const AUTO_ADVANCE_MS = 3500
  * @param {React.MutableRefObject<Function>} advanceFnRef - Ref to the advance function
  * @param {boolean} isCorrect - Whether the user's answer was correct
  */
-function useAutoAdvance(revealed, advanceFnRef, isCorrect) {
+export function useAutoAdvance(revealed, advanceFnRef, isCorrect) {
   useEffect(() => {
     // Disabled auto-advance so user has to click "Next Question" manually.
     return;
@@ -499,7 +589,7 @@ function useAutoAdvance(revealed, advanceFnRef, isCorrect) {
  * Speed-run time limits per difficulty level (seconds).
  * Easy: 8s | Medium: 12s | Hard: 20s | Extra Hard: 30s | Adaptive: 15s
  */
-function getSpeedRunLimit(difficulty, isAdaptive) {
+export function getSpeedRunLimit(difficulty, isAdaptive) {
   if (isAdaptive) return 10
   const limits = { easy: 5, medium: 10, hard: 15, extrahard: 20 }
   return limits[difficulty] ?? 10
@@ -648,7 +738,7 @@ function saveGymResult({ gymName, totalQuestions, correctAnswers, timeTakenSecon
   saveHistory(record)
 }
 
-function ResultsTable({ results }) {
+export function ResultsTable({ results }) {
   const processedRef = useRef(false);
   useEffect(() => {
     if (processedRef.current) return;
@@ -683,9 +773,9 @@ function ResultsTable({ results }) {
           {results.map((r, i) => (
             <tr key={i} className={r.correct ? 'row-correct' : 'row-wrong'}>
               <td>{i + 1}</td>
-              <td>{r.question}</td>
-              <td>{r.userAnswer}</td>
-              <td>{r.correct ? `✓ (${r.correctAnswer})` : `✗ (${r.correctAnswer})`}</td>
+              <td>{r.question || r.prompt || `Question ${i + 1}`}</td>
+              <td>{r.userAnswer || '-'}</td>
+              <td>{r.correct ? `✓ (${r.correctAnswer || r.display || ''})` : `✗ (${r.correctAnswer || r.display || 'Ans'})`}</td>
               {hasCarries && (
                 <td style={{ fontSize: '0.8rem', whiteSpace: 'pre-line' }}>
                   {r.userCarries && <span>Yours: {r.userCarries}</span>}
@@ -1075,7 +1165,7 @@ const enhanceFinishedScreen = (node, sessionGoal) => {
  * structured card with highlighted answer and formatted explanation.
  * For normal correct/wrong feedback, renders inline text.
  */
-function renderFeedback(feedback, isCorrect) {
+export function renderFeedback(feedback, isCorrect) {
   if (!feedback) return null
   const isSolve = isCorrect === false && feedback.startsWith('Solution:')
   if (!isSolve) {
@@ -1167,7 +1257,7 @@ function DifficultySlider({ pct, onChange, maxWidth = 260 }) {
   )
 }
 
-function NumPad({ value, onChange, onSubmit, disabled, showDecimal, showSlash, showCaret, showX }) {
+export function NumPad({ value, onChange, onSubmit, disabled, showDecimal, showSlash, showCaret, showX }) {
   /**
    * press(key): Handle numpad key press
    * - '0'-'9': append to value
@@ -4905,7 +4995,7 @@ function AdaptiveMixedApp({ studentName }) {
           {question && (
             <>
               <div className="question-box" style={{ fontSize: '1.4rem' }}>
-                {question.prompt} = ?
+                {question.prompt}{question.prompt.trim().endsWith('?') ? '' : ' = ?'}
               </div>
               <p style={{ fontSize: '0.75rem', opacity: 0.5, textAlign: 'center', margin: '0.25rem 0' }}>
                 {question.type === 'fraction-add' || question.type === 'fraction-mul' ? 'Answer as simplified fraction (e.g., 3/4)' :
@@ -41609,261 +41699,6 @@ function DragDropCountingApp({ onBack }) {
   )
 }
 
-function CoordGeomInteractiveApp({ onBack }) {
-  const [started, setStarted] = useState(false);
-  const [finished, setFinished] = useState(false);
-  const [round, setRound] = useState(0);
-  const [numQuestions, setNumQuestions] = useState('10');
-  const [difficulty, setDifficulty] = useState('easy');
-  const [score, setScore] = useState(0);
-
-  const [currentQ, setCurrentQ] = useState(null);
-  const [dartPos, setDartPos] = useState(null); // {x, y}
-  const [textAnswer, setTextAnswer] = useState(''); // for distance, gradient, etc.
-  const [revealed, setRevealed] = useState(false);
-  const [isCorrect, setIsCorrect] = useState(null);
-  const [feedback, setFeedback] = useState('');
-  const [results, setResults] = useState([]);
-
-  useProgressSubmit(revealed, isCorrect, 'coordgeom', currentQ?.id);
-  const timer = useTimer();
-
-  const loadQuestion = async () => {
-    try {
-      const r = await fetch(`${API}/coordgeom-api/question?difficulty=${difficulty}`);
-      if (!r.ok) throw new Error('Server error');
-      const data = await r.json();
-      setCurrentQ(data);
-      setDartPos(null);
-      setTextAnswer('');
-      setRevealed(false);
-      setIsCorrect(null);
-      setFeedback('');
-      timer.start();
-    } catch (e) {
-      console.error(e);
-      setFeedback('Error loading question. ' + e.message);
-    }
-  };
-
-  const startGame = () => {
-    const qCount = parseInt(numQuestions) || 10;
-    setNumQuestions(String(qCount));
-    setStarted(true);
-    setFinished(false);
-    setRound(1);
-    setScore(0);
-    setResults([]);
-    loadQuestion();
-  };
-
-  // CoordinateGrid handles clicks internally
-
-  const handleCheck = async () => {
-    if (revealed) return;
-    if (currentQ?.type === 'coord' && !dartPos) return;
-    if (currentQ?.type !== 'coord' && !textAnswer.trim()) return;
-
-    const timeTaken = timer.stop();
-    setRevealed(true);
-
-    try {
-      const payload = {
-        ...currentQ,
-        userAnswer: currentQ.type === 'coord' ? `(${dartPos.x}, ${dartPos.y})` : textAnswer
-      };
-      const r = await fetch(`${API}/coordgeom-api/check`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const data = await r.json();
-
-      const correct = data.correct;
-      setIsCorrect(correct);
-      setFeedback(data.message + (correct ? ` ${data.display} is correct!` : ` The answer was ${data.display}.`));
-      if (correct) setScore(s => s + 1);
-
-      setResults(prev => [...prev, {
-        question: currentQ.prompt,
-        userAnswer: payload.userAnswer,
-        correctAnswer: data.display,
-        correct,
-        time: timeTaken
-      }]);
-    } catch (e) {
-      console.error(e);
-      setFeedback('Error checking answer.');
-    }
-  };
-
-  const handleSolve = () => {
-    if (revealed || !currentQ) return;
-    timer.stop();
-    setRevealed(true);
-    setIsCorrect(false);
-    setFeedback(`Solution: The answer is ${currentQ.display}.`);
-    setResults(prev => [...prev, {
-      question: currentQ.prompt,
-      userAnswer: '—',
-      correctAnswer: currentQ.display,
-      correct: false,
-      time: 0
-    }]);
-  };
-
-  const nextQuestion = () => {
-    if (round >= Number(numQuestions)) {
-      setFinished(true);
-    } else {
-      setRound(r => r + 1);
-      loadQuestion();
-    }
-  };
-
-  if (!started) {
-    const diffLabels = { easy: 'Easy — Foundations', medium: 'Medium — Lengths', hard: 'Hard — Slopes & Eqs', extrahard: 'Extra Hard — Advanced' };
-    return (
-      <div style={{ minHeight: '100vh', background: '#181512', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', fontFamily: 'Inter, sans-serif' }}>
-        <div style={{
-          background: '#2D2520', border: '1.5px solid #4A4038', borderRadius: '28px',
-          boxShadow: '0 20px 40px rgba(0,0,0,.45)', padding: '48px 40px', maxWidth: '720px', width: '100%',
-          textAlign: 'center', position: 'relative'
-        }}>
-          <button onClick={onBack} style={{
-            position: 'absolute', top: '24px', left: '24px', background: 'transparent',
-            border: '1px solid #5B5048', borderRadius: '6px', padding: '6px 14px',
-            color: '#A89C93', fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer'
-          }}>← Home</button>
-
-          <h1 style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontWeight: 700, fontSize: '48px', color: '#F4F1ED', margin: '0 0 12px', lineHeight: 1.1 }}>
-            Coordinate Geometry
-          </h1>
-          <p style={{ color: '#988D84', fontSize: '0.9rem', margin: '0 0 40px', fontFamily: 'Inter, sans-serif', fontWeight: 400 }}>
-            Choose a level and solve coordinate geometry challenges
-          </p>
-          <p style={{ color: '#988D84', fontSize: '0.9rem', margin: '0 0 24px', fontFamily: 'Inter, sans-serif', fontWeight: 400 }}>
-            Practice coordinate geometry!
-          </p>
-
-          <div style={{ marginBottom: '24px' }}>
-            <h3 style={{ color: '#F4F1ED', fontSize: '0.9rem', margin: '0 0 16px', fontFamily: 'Inter, sans-serif', fontWeight: 700 }}>
-              Select Difficulty:
-            </h3>
-            <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '12px' }}>
-              {['easy', 'medium', 'hard', 'extrahard'].map(d => (
-                <button key={d} onClick={() => setDifficulty(d)} style={{
-                  background: difficulty === d ? '#F08C46' : 'transparent',
-                  border: difficulty === d ? '1px solid #F08C46' : '1px solid #5B5048',
-                  borderRadius: '50px', padding: '8px 16px',
-                  color: difficulty === d ? '#FFF' : '#988D84', fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer'
-                }}>
-                  {diffLabels[d]}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div style={{ marginBottom: '32px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <label style={{ color: '#988D84', fontSize: '0.85rem', margin: '0 0 12px', fontFamily: 'Inter, sans-serif', fontWeight: 400 }}>
-              How many questions?
-            </label>
-            <input type="text" value={numQuestions} onChange={(e) => { const v = e.target.value; if (v === '' || /^\d+$/.test(v)) setNumQuestions(v) }} style={{
-              background: '#463B34', border: '1px solid #5B5048', borderRadius: '6px',
-              padding: '10px', color: '#FFF', fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: '0.9rem',
-              width: '100px', textAlign: 'center', outline: 'none'
-            }} placeholder="10" />
-          </div>
-
-          <button onClick={startGame} style={{
-            background: '#F08C46', border: 'none', borderRadius: '6px',
-            padding: '10px 24px', color: '#FFF', fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: '0.9rem', cursor: 'pointer'
-          }}>
-            Start Quiz
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  if (finished) {
-    return (
-      <QuizLayout title="Coordinate Geometry" onBack={onBack}>
-        <ResultsView score={score} total={Number(numQuestions)} results={results} onRetry={startGame} />
-      </QuizLayout>
-    );
-  }
-
-  return (
-    <QuizLayout title="Coordinate Geometry" onBack={onBack}>
-      <div style={{ textAlign: 'center' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, padding: '0 4px' }}>
-          <span style={{ color: 'var(--clr-muted)', fontSize: '0.85rem' }}>Round {round} / {numQuestions}</span>
-          <span style={{ fontWeight: 700, color: 'var(--clr-accent)' }}>Score: {score}</span>
-        </div>
-
-        <h3 className="prompt-text">{currentQ?.prompt}</h3>
-
-        <div style={{ margin: '20px auto', display: 'flex', justifyContent: 'center' }}>
-          <CoordinateGrid
-            points={currentQ?.points || []}
-            onClick={currentQ?.type === 'coord' && !revealed ? (pos) => setDartPos(pos) : undefined}
-            cursorType={currentQ?.type === 'coord' ? 'crosshair' : 'default'}
-            userTarget={dartPos}
-            revealedTarget={revealed && !isCorrect && currentQ?.type === 'coord' ? { x: currentQ.ansX, y: currentQ.ansY } : null}
-            connectPoints={true}
-            width={350}
-            height={350}
-          />
-        </div>
-
-        {currentQ?.type === 'coord' ? (
-          dartPos && !revealed && (
-            <p style={{ color: 'var(--clr-muted)', fontSize: '0.85rem', margin: '8px 0 0' }}>
-              Selected Point: ({dartPos.x}, {dartPos.y})
-            </p>
-          )
-        ) : (
-          <div style={{ marginTop: 20 }}>
-            <input
-              type="text"
-              className="answer-input"
-              placeholder={currentQ?.type === 'equation' ? 'e.g. y=-3/4x+2' : currentQ?.type === 'fraction' ? 'e.g. -3/4' : 'e.g. 13'}
-              value={textAnswer}
-              onChange={e => !revealed && setTextAnswer(e.target.value)}
-              onKeyDown={e => { if (e.key === 'Enter') handleCheck(); }}
-              disabled={revealed}
-            />
-          </div>
-        )}
-
-        <div className="button-row" style={{ marginTop: 20, justifyContent: 'center', gap: '10px' }}>
-          {!revealed ? (
-            <>
-              <button className="btn" onClick={handleCheck} disabled={currentQ?.type === 'coord' ? !dartPos : !textAnswer.trim()}>
-                Check Answer
-              </button>
-              <button className="btn" onClick={handleSolve} style={{ background: 'transparent', border: '1px solid var(--clr-border)', color: 'var(--clr-muted)' }}>
-                💡 Solve
-              </button>
-            </>
-          ) : (
-            <button className="btn" onClick={nextQuestion}>
-              Next Question
-            </button>
-          )}
-        </div>
-
-        {revealed && (
-          <div style={{ marginTop: 20 }}>
-            {renderFeedback(feedback, isCorrect)}
-          </div>
-        )}
-      </div>
-    </QuizLayout>
-  );
-}
-
 function DartBoardApp({ onBack }) {
   const [started, setStarted] = useState(false);
   const [finished, setFinished] = useState(false);
@@ -42153,39 +41988,6 @@ function BalanceScaleApp({ onBack }) {
   const targetTotal = question ? (Number(question.a) + Number(question.b)) : 0
   const rightTotal = rightBlocks.reduce((acc, b) => acc + b.val, 0)
 
-  const createDynamicWeightBank = (target) => {
-    let denominations = [];
-    if (target >= 500) {
-      denominations = [500, 100, 50, 10, 5, 1];
-    } else if (target >= 100) {
-      denominations = [100, 50, 10, 5, 1];
-    } else if (target >= 15) {
-      denominations = [50, 10, 5, 1];
-    } else {
-      denominations = [5, 1];
-    }
-
-    let bank = [];
-    denominations.forEach(d => {
-      let count = 4;
-      if (d === 100) count = 10;
-      if (d === 50) count = 6;
-      if (d === 10) count = 15;
-      if (d === 5) count = 8;
-      if (d === 1) count = 15;
-
-      const needed = Math.ceil(target / d) + 2;
-      if (needed > count) {
-        count = needed;
-      }
-
-      for (let i = 0; i < count; i++) {
-        bank.push({ id: `bank-${d}-${i}-${Math.random()}`, val: d });
-      }
-    });
-    return bank;
-  };
-
   const fetchQuestion = async (selectedLevel) => {
     setLoading(true)
     setFeedback('')
@@ -42434,24 +42236,156 @@ function App() {
     }
   })
 
-  // Synchronize browser URL query parameters dynamically with the active mode state
+  // Current view when mode is null: 'landing' (full landing page) or 'puzzles' (90+ puzzles grid)
+  const [currentView, setCurrentView] = useState(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('mode')) return 'puzzles';
+      if (params.get('view') === 'puzzles') return 'puzzles';
+      return 'landing';
+    } catch {
+      return 'landing';
+    }
+  })
+
+  // Install monsters interceptor once on mount.
+  // It wraps window.fetch to detect wrong answers and dispatch a CustomEvent
+  // for MonsterToast (and Hall, when added). Spec §5.
+  useEffect(() => {
+    try { installMonstersInterceptor() } catch (_e) { /* never break the app */ }
+  }, [])
+
+  // Misconception Monsters — Hall modal state. Spec §6.5.
+  // The monsterLog is hydrated from localStorage on mount. Toast CTA / future
+  // header icon can flip hallOpen; HallPanel reads from monsterLog snapshot.
+  const [monsterLog, setMonsterLog] = useState(() => {
+    try { return loadMonsterLog() } catch { return null }
+  })
+  const [hallOpen, setHallOpen] = useState(false)
+  const [activeCure, setActiveCure] = useState(null)
+  const [guidedSolverMonsterId, setGuidedSolverMonsterId] = useState(null)
+  const [activeInterruption, setActiveInterruption] = useState(null)
+
+  // Track monsters triggered during the active play session
+  const sessionMonstersRef = useRef(new Set())
+  const previousModeRef = useRef(null)
+
+  // Dispatch session summary when returning to menu from active quiz
+  useEffect(() => {
+    if (previousModeRef.current && !mode) {
+      if (sessionMonstersRef.current.size > 0) {
+        const monsterIds = Array.from(sessionMonstersRef.current)
+        window.dispatchEvent(new CustomEvent('tenali:sessionSummary', {
+          detail: { monsterIds }
+        }))
+      }
+    }
+    if (mode) {
+      sessionMonstersRef.current.clear()
+    }
+    previousModeRef.current = mode
+  }, [mode])
+
+  // Listen to wrong answer events for inline card interruptions and session tracking
+  useEffect(() => {
+    function handle(e) {
+      const detail = e.detail || {}
+      if (!detail.monsterId) return
+
+      // Track this trigger for the post-game summary
+      sessionMonstersRef.current.add(detail.monsterId)
+
+      const healedState = getMonsterHealedState(detail.monsterId)
+      setActiveInterruption({
+        monsterId: detail.monsterId,
+        state: healedState,
+        isIntro: detail.isNew === true
+      })
+
+      setTimeout(() => {
+        setActiveInterruption(null)
+      }, 2500)
+    }
+    window.addEventListener('tenali:wrongAnswer', handle)
+    return () => window.removeEventListener('tenali:wrongAnswer', handle)
+  }, [])
+
+  // Keep monsterLog in sync with localStorage. The fetchInterceptor's
+  // monsterStore.append() writes to localStorage; we re-hydrate when the
+  // browser fires a 'storage' event (e.g. another tab). For same-tab writes
+  // we expose a small global hook that the interceptor can call; fallback is
+  // a window event.
+  useEffect(() => {
+    function onStorage(e) {
+      if (e && e.key === 'tenali.monsterLog.v1') {
+        try { setMonsterLog(loadMonsterLog()) } catch { }
+      }
+    }
+    function onMonsterLogChanged() {
+      try { setMonsterLog(loadMonsterLog()) } catch { }
+    }
+    function onOpenHall() {
+      setHallOpen(true)
+    }
+    window.addEventListener('storage', onStorage)
+    window.addEventListener('tenali:monsterLogChanged', onMonsterLogChanged)
+    window.addEventListener('tenali:openHall', onOpenHall)
+    return () => {
+      window.removeEventListener('storage', onStorage)
+      window.removeEventListener('tenali:monsterLogChanged', onMonsterLogChanged)
+      window.removeEventListener('tenali:openHall', onOpenHall)
+    }
+  }, [])
+
+  // Synchronize browser URL query parameters dynamically with the active mode and view state
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
       const currentMode = params.get('mode');
+      const currentParamView = params.get('view');
       if (mode) {
         if (currentMode !== mode) {
-          window.history.replaceState({}, '', `${BASE}/?mode=${mode}`);
+          window.history.pushState({ mode }, '', `${BASE}/?mode=${mode}`);
         }
       } else {
-        if (currentMode) {
-          window.history.replaceState({}, '', `${BASE}/`);
+        if (currentView === 'puzzles') {
+          if (currentParamView !== 'puzzles' || currentMode) {
+            window.history.replaceState({}, '', `${BASE}/?view=puzzles`);
+          }
+        } else {
+          if (currentMode || currentParamView) {
+            window.history.replaceState({}, '', `${BASE}/`);
+          }
         }
       }
     } catch (e) {
       console.error('Failed to sync URL mode:', e);
     }
-  }, [mode]);
+  }, [mode, currentView]);
+
+  // Listen for browser Back/Forward navigation (popstate) to restore mode and view
+  useEffect(() => {
+    const handlePopState = () => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const urlMode = params.get('mode') || null;
+        const urlView = params.get('view') || (urlMode ? 'puzzles' : 'landing');
+        setMode(urlMode);
+        setCurrentView(urlView === 'puzzles' ? 'puzzles' : 'landing');
+        if (urlMode === 'angles') {
+          setLearningPhase('select');
+        } else {
+          setLearningPhase(null);
+        }
+        setIsGoalMode(urlMode === 'goalpractice');
+      } catch (e) {
+        console.error('Failed to handle popstate:', e);
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   const { user } = useAuth()
   const [completedTopics, setCompletedTopics] = useState(() => {
@@ -43435,6 +43369,16 @@ function App() {
   // Route: /extendedeuclid → Extended Euclidean algorithm quiz
   if (pathname === '/extendedeuclid') {
     return <ExtendedEuclidApp />
+  }
+
+  // Route: /water-jug-lab → Water Jug GCD Lab
+  if (pathname === '/water-jug-lab') {
+    return <WaterJugLab onBack={() => { window.location.href = withBase('/') }} />
+  }
+
+  // Route: /equation-crafting-lab → Equation Crafting Lab
+  if (pathname === '/equation-crafting-lab') {
+    return <EquationCraftingLab onBack={() => { window.location.href = withBase('/') }} />
   }
 
   // Route: /linear → Linear Algebra flashcards (proctored quiz)
@@ -44541,7 +44485,14 @@ function App() {
                   {/* Image Types */}
                   {(question.type === 'image-numpad' || question.type === 'image-option') && question.image && (
                     <div style={{ textAlign: 'center', margin: '0 auto 16px' }}>
-                      <img src={question.image} alt="Riddle" style={{ maxWidth: '100%', maxHeight: 280, width: 'auto', height: 'auto', objectFit: 'contain', borderRadius: 'var(--radius)', border: '1px solid var(--clr-border)', background: 'var(--clr-input)' }} />
+                      <img
+                        src={withBase(question.image.startsWith('/') ? question.image : `/${question.image}`)}
+                        alt={question.title || 'Visual Riddle'}
+                        onError={(e) => {
+                          console.warn(`[Math Riddles] Failed to load riddle image: ${e.target.src}`);
+                        }}
+                        style={{ maxWidth: '100%', maxHeight: 280, width: 'auto', height: 'auto', objectFit: 'contain', borderRadius: 'var(--radius)', border: '1px solid var(--clr-border)', background: 'var(--clr-input)' }}
+                      />
                     </div>
                   )}
 
@@ -44586,7 +44537,11 @@ function App() {
                           }}
                         >
                           {question.optionImages && question.optionImages[i] ? (
-                            <img src={question.optionImages[i]} alt={opt} style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '4px' }} />
+                            <img
+                              src={withBase(question.optionImages[i].startsWith('/') ? question.optionImages[i] : `/${question.optionImages[i]}`)}
+                              alt={opt}
+                              style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '4px' }}
+                            />
                           ) : opt}
                         </button>
                       ))}
@@ -44714,11 +44669,13 @@ function App() {
     polyfactor: PolyFactorApp,     // Polynomial factoring
     primefactor: PrimeFactorApp,   // Prime factorization
     qformula: QFormulaApp,         // Quadratic formula
+    'qformula-concept': QFormulaConceptMode, // Quadratic formula — 5-stage concept lab
     simul: SimulApp,               // Simultaneous equations
+    'simul-concept': SimulConceptMode,       // Simultaneous equations — 5-stage concept lab
     funceval: FuncEvalApp,         // Function evaluation
     lineq: LineEqApp,              // Line equation
     basicarith: BasicArithApp,     // Basic arithmetic (+, −, ×)
-    fractionadd: FractionAddApp,   // Fraction addition
+    fractionadd: FractionsPage,    // Fractions (Learn -> Test)
     surds: SurdsApp,               // Surds (simplify, add, multiply, rationalise)
     indices: IndicesApp,           // Indices (laws of exponents)
     sequences: SequencesApp,       // Sequences & Series
@@ -44770,7 +44727,7 @@ function App() {
     heron: HeronApp,               // Heron's Formula
     shares: SharesApp,             // Shares & Dividends
     banking: BankingApp,           // Banking (RD)
-    gst: GSTApp,                   // GST
+    gst: GSTPage,                  // GST (Learn -> Test)
     section: SectionApp,           // Section Formula
     linprog: LinProgApp,           // Linear Programming
     circmeasure: CircMeasureApp,   // Circular Measure
@@ -44779,7 +44736,7 @@ function App() {
     tatsavit: TatsavitApp,         // Tatsavit (progressive math drill)
     language: LanguageDashboard,   // Language Puzzles Dashboard
     randommix: RandomMixApp,       // Random Mix (adaptive)
-    custom: CustomApp,             // Custom lesson builder
+    custom: ExtractedCustomApp,    // Custom lesson builder
     mindreader: MindReaderWrapper,     // Tenali Mind Reader wrapper
     mindreader_tenali: MindReaderApp, // Tenali guesses
     mindreader_you: MindReaderApp2,   // You guess
@@ -44796,8 +44753,11 @@ function App() {
     polygym: PolyGymApp,           // Polynomials Gym — arithmetic → monomial algebra (MCQ)
     treasurehunt: TreasureHuntApp, // Treasure Hunt — solve & seek grid game
     // matrixmystics mode removed — Matrix Mystics content now embedded in LinearAlgebraApp's mission quiz
-    trackProgress: null,
+    trackProgress: ProgressTrackerApp,
     riddle: RiddleApp,              // Math Riddles
+    'water-jug-lab': WaterJugLab,
+    'equation-crafting-lab': EquationCraftingLab,
+    pathmap: PathMap, // Learning Path (prerequisite graph & personalized path)
   }
 
   // Get the component to render (or null if mode not set)
@@ -44876,10 +44836,6 @@ function App() {
       );
     }
 
-    if (mode === 'trackProgress') {
-      return <ProgressTrackerApp onBack={() => setMode(null)} />;
-    }
-
     if (ActiveApp) {
       const appEl = (
         <ActiveApp
@@ -44922,12 +44878,22 @@ function App() {
 
     return (
       <Home
+        onBackToLanding={() => {
+          setCurrentView('landing');
+          try { window.history.replaceState({}, '', `${BASE}/`); } catch (e) {}
+        }}
         onSelect={(key) => {
+          setCurrentView('puzzles');
           if (key === 'goalpractice') {
             setMode('goalpractice');
           } else if (key === 'adventure') {
             window.location.href = '/adventure';
+          } else if (key === 'angles') {
+            // PROTOTYPE: ONLY Angles enters the Learn/Test gateway
+            setIsGoalMode(false);
+            handleSelectMode(key);
           } else {
+            // All other topics bypass the gateway and go straight to quiz configuration
             setMode(key);
             setIsGoalMode(false);
           }
@@ -44936,17 +44902,584 @@ function App() {
     );
   };
 
+  // ========== LEARN / TEST GATEWAY ==========
+  const [learningPhase, setLearningPhase] = useState(() => {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('mode') === 'angles' ? 'select' : null;
+  } catch {
+    return null;
+  }
+})
+  const [learnData, setLearnData] = useState(null)
+  const [revealedBlocks, setRevealedBlocks] = useState(1)
+  const [blockStartTime, setBlockStartTime] = useState(Date.now())
+  const [warningMessage, setWarningMessage] = useState(null)
+
+  useEffect(() => {
+    if (mode && learningPhase === 'learn') {
+      const topicName = getModeLabel(mode)
+      setLearnData(null)
+      getLearnContent(mode, topicName).then(data => {
+        setLearnData(data)
+      })
+    }
+  }, [mode, learningPhase])
+
+
+  const getModeLabel = (key) => {
+    const labels = {
+      gk: 'General Knowledge', addition: 'Addition', quadratic: 'Quadratic Substitution',
+      multiply: 'Multiplication Tables', vocab: 'Vocabulary', spot: 'Twin Hunt',
+      sqrt: 'Square Root', polymul: 'Polynomial Multiplication', polyfactor: 'Polynomial Factoring',
+      primefactor: 'Prime Factorization', qformula: 'Quadratic Formula', simul: 'Simultaneous Equations',
+      'qformula-concept': 'Quadratics: Concept Lab', 'simul-concept': 'Sim. Equations: Concept Lab',
+      funceval: 'Functions', lineq: 'Line Equations', basicarith: 'Arithmetic',
+      fractionadd: 'Fractions', surds: 'Surds', indices: 'Indices',
+      sequences: 'Sequences & Series', ratio: 'Ratio & Proportion', percent: 'Percentages',
+      sets: 'Sets & Venn Diagrams', trig: 'Trigonometry', ineq: 'Inequalities',
+      coordgeom: 'Coordinate Geometry', prob: 'Probability', stats: 'Statistics',
+      matrix: 'Matrices', vectors: 'Vectors', dotprod: 'Dot Products',
+      transform: 'Transformations', mensur: 'Mensuration', bearings: 'Bearings',
+      log: 'Logarithms', diff: 'Differentiation', bases: 'Number Bases',
+      circleth: 'Circle Theorems', integ: 'Integration', stdform: 'Standard Form',
+      bounds: 'Bounds', sdt: 'Speed, Distance, Time', variation: 'Variation',
+      hcflcm: 'HCF & LCM', profitloss: 'Profit & Loss', rounding: 'Rounding',
+      binomial: 'Binomial Theorem', complex: 'Complex Numbers', angles: 'Angles',
+      triangles: 'Triangles', congruence: 'Congruence', pythag: "Pythagoras' Theorem",
+      polygons: 'Polygons', similarity: 'Similarity', squaring: 'Squaring (a+b)²',
+      lineareq: 'Linear Equations', decimals: 'Decimals', permcomb: 'Permutations & Combinations',
+      limits: 'Limits', invtrig: 'Inverse Trig', remfactor: 'Remainder Theorem',
+      heron: "Heron's Formula", shares: 'Shares & Dividends', banking: 'Banking (RD)',
+      gst: 'GST', section: 'Section Formula', linprog: 'Linear Programming',
+      circmeasure: 'Circular Measure', conics: 'Conic Sections', diffeq: 'Differential Equations',
+      tatsavit: 'Math Drill', randommix: 'Random Mix', custom: 'Custom Lesson',
+      gym: 'Gym', guess: 'Guess the Number',
+      gymdecimals: 'Gym Decimals', funcgym: 'Functions Gym', dotprodgym: 'Dot Products Gym',
+      fracaddgym: 'Fractions Gym', lineqgym: 'Linear Equations Gym',
+      indicesgym: 'Indices Gym', polygym: 'Polynomials Gym',
+    }
+    return labels[key] || key
+  }
+
+  const handleSelectMode = (key) => {
+    setMode(key)
+    setLearningPhase('select')
+    setRevealedBlocks(1)
+    setBlockStartTime(Date.now())
+    setWarningMessage(null)
+  }
+
+  const handleBackToHome = () => {
+    setMode(null)
+    setLearningPhase(null)
+    setRevealedBlocks(1)
+    setBlockStartTime(Date.now())
+    setWarningMessage(null)
+  }
+
+  if (mode && learningPhase === 'select') {
+    const topicName = getModeLabel(mode)
+    return (
+      <div className="app-shell">
+        <button className="theme-toggle" onClick={toggleTheme} title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
+          {theme === 'dark' ? '☀️' : '🌙'}
+        </button>
+        <div className="card">
+          <div style={{ maxWidth: 640, margin: '0 auto', padding: '1.5rem 1rem', color: 'var(--clr-text)' }}>
+            <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+              <button className="back-button" onClick={handleBackToHome}>← Home</button>
+            </div>
+            <div style={{ textAlign: 'center', marginBottom: 32 }}>
+              <h1 style={{ marginBottom: 8, fontSize: '2.5rem' }}>{topicName}</h1>
+              <p className="subtitle" style={{ fontSize: '1.2rem', opacity: 0.8 }}>
+                🤔 How would you like to proceed?
+              </p>
+            </div>
+            <div className="learn-test-selection">
+              <button className="learn-test-card learn-card" onClick={() => { setLearningPhase('learn'); setRevealedBlocks(1); setBlockStartTime(Date.now()); setWarningMessage(null); }}>
+                <span className="learn-test-icon">📖</span>
+                <span className="learn-test-label">Learn</span>
+                <span className="learn-test-desc">Understand the concepts through explanations and examples 💡</span>
+              </button>
+              <button className="learn-test-card test-card" onClick={() => setLearningPhase('test')}>
+                <span className="learn-test-icon">📝</span>
+                <span className="learn-test-label">Test</span>
+                <span className="learn-test-desc">Assess your understanding with a fast-paced quiz 🎯</span>
+              </button>
+            </div>
+            <p style={{ textAlign: 'center', marginTop: 24, fontSize: '1rem', opacity: 0.6, fontStyle: 'italic', fontWeight: '500' }}>
+              "Understand First. Test Later. Learn Better. 🌟"
+            </p>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (mode === 'angles' && learningPhase === 'learn') {
+    return (
+      <div className="app-shell">
+        <button className="theme-toggle" onClick={toggleTheme} title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
+          {theme === 'dark' ? '☀️' : '🌙'}
+        </button>
+        <AnglesLearnPage
+          onStartTest={() => setLearningPhase('test')}
+          onBack={handleBackToHome}
+        />
+      </div>
+    )
+  }
+
+  if (mode && learningPhase === 'learn') {
+    const topicName = getModeLabel(mode)
+
+    if (!learnData) {
+      return (
+        <div className="app-shell">
+          <button className="theme-toggle" onClick={toggleTheme} title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
+            {theme === 'dark' ? '☀️' : '🌙'}
+          </button>
+          <div className="card">
+            <div style={{ maxWidth: 900, margin: '0 auto', padding: '3rem', textAlign: 'center', color: 'var(--clr-text)' }}>
+              <div style={{ fontSize: '1.2rem', opacity: 0.8 }}>Loading learning content...</div>
+            </div>
+          </div>
+        </div>
+      )
+    }
+
+    return (
+      <div className="app-shell">
+        <button className="theme-toggle" onClick={toggleTheme} title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
+          {theme === 'dark' ? '☀️' : '🌙'}
+        </button>
+        <div className="card">
+          <div style={{ maxWidth: 900, margin: '0 auto', padding: '1.5rem 1rem', color: 'var(--clr-text)' }}>
+            <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+              <button className="back-button" onClick={() => setLearningPhase('select')}>← Back</button>
+            </div>
+            <div style={{ textAlign: 'center', marginBottom: 32 }}>
+              <h1 style={mode === 'angles' ? { marginBottom: 12, fontSize: '2.5rem', color: 'var(--clr-heading, var(--clr-text))', fontWeight: '700' } : { marginBottom: 12, fontSize: '2.8rem', background: 'linear-gradient(to right, var(--clr-accent, #2ea043), #1f7f32)', WebkitBackgroundClip: 'text', color: 'transparent', display: 'inline-block', fontWeight: '800' }}>
+                {topicName}
+              </h1>
+              <p className="subtitle" style={mode === 'angles' ? { fontSize: '1.1rem', opacity: 0.8, color: 'var(--clr-text)' } : { fontSize: '1.2rem', opacity: 0.85, fontWeight: '500' }}>
+                📖 Master the concepts before you test yourself!
+              </p>
+            </div>
+            
+            <div className="learn-content-area" style={{ marginTop: 24 }}>
+              <h2 style={mode === 'angles' ? { marginBottom: 24, fontSize: '1.5rem', textAlign: 'center', color: 'var(--clr-text)', fontWeight: '600' } : { marginBottom: 32, fontSize: '1.8rem', textAlign: 'center', color: 'var(--clr-text)', fontWeight: '700' }}>
+                {learnData.title}
+              </h2>
+              
+              <div style={{ 
+                display: 'flex', 
+                flexDirection: 'column',
+                gap: '32px',
+                alignItems: 'center',
+                position: 'relative'
+              }}>
+                {/* Vertical connecting line for timeline effect */}
+                <div style={{
+                  position: 'absolute',
+                  top: '20px',
+                  bottom: '20px',
+                  left: '42px',
+                  width: '4px',
+                  background: 'linear-gradient(to bottom, rgba(46, 160, 67, 0.4), rgba(46, 160, 67, 0.05))',
+                  zIndex: 0,
+                  borderRadius: '4px'
+                }} className="timeline-line"></div>
+
+                {learnData.blocks?.slice(0, revealedBlocks).map((block, idx) => (
+                  <div key={idx} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '24px', width: '100%' }}>
+                    <div style={mode === 'angles' ? {
+                      position: 'relative',
+                      zIndex: 1,
+                      backgroundColor: 'var(--clr-bg)',
+                      padding: '1.5rem 2rem',
+                      borderRadius: '16px',
+                      border: '1px solid var(--clr-border, rgba(100, 100, 100, 0.2))',
+                      lineHeight: '1.6',
+                      fontSize: '1rem',
+                      textAlign: 'left',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '16px',
+                      width: '100%',
+                    } : {
+                      position: 'relative',
+                      zIndex: 1,
+                      backgroundColor: 'var(--clr-bg)',
+                      padding: '2rem 2.5rem',
+                      borderRadius: '24px',
+                      border: '2px solid rgba(46, 160, 67, 0.15)',
+                      lineHeight: '1.75',
+                      fontSize: '1.15rem',
+                      textAlign: 'left',
+                      display: 'flex',
+                      flexDirection: 'row',
+                      gap: '32px',
+                      alignItems: 'flex-start',
+                      boxShadow: '0 8px 30px rgba(0,0,0,0.06)',
+                      transition: 'all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1)',
+                      width: '100%',
+                      backdropFilter: 'blur(10px)',
+                      background: 'linear-gradient(145deg, var(--clr-bg) 0%, rgba(46, 160, 67, 0.05) 100%)'
+                    }}
+                    onMouseOver={(e) => {
+                      if (mode === 'angles') return;
+                      e.currentTarget.style.transform = 'translateY(-6px) scale(1.02)';
+                      e.currentTarget.style.boxShadow = '0 20px 40px rgba(46, 160, 67, 0.15)';
+                      e.currentTarget.style.border = '2px solid var(--clr-accent, #2ea043)';
+                      const icon = e.currentTarget.querySelector('.block-icon-container');
+                      if(icon) icon.style.transform = 'rotate(8deg) scale(1.1)';
+                    }}
+                    onMouseOut={(e) => {
+                      if (mode === 'angles') return;
+                      e.currentTarget.style.transform = 'translateY(0) scale(1)';
+                      e.currentTarget.style.boxShadow = '0 8px 30px rgba(0,0,0,0.06)';
+                      e.currentTarget.style.border = '2px solid rgba(46, 160, 67, 0.15)';
+                      const icon = e.currentTarget.querySelector('.block-icon-container');
+                      if(icon) icon.style.transform = 'rotate(-4deg) scale(1)';
+                    }}
+                    >
+                      {mode !== 'angles' && (
+                        <div className="block-icon-container" style={{
+                          fontSize: '3.5rem',
+                          lineHeight: '1',
+                          padding: '20px',
+                          backgroundColor: 'var(--clr-card)',
+                          borderRadius: '24px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          boxShadow: 'inset 0 -4px 12px rgba(0,0,0,0.05), 0 8px 16px rgba(46, 160, 67, 0.15)',
+                          border: '2px solid rgba(46, 160, 67, 0.25)',
+                          minWidth: '90px',
+                          minHeight: '90px',
+                          transform: 'rotate(-4deg)',
+                          transition: 'transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
+                        }}>
+                          {block.icon}
+                        </div>
+                      )}
+                      <div style={mode === 'angles' ? { width: '100%' } : { flex: 1, width: '100%', paddingTop: '8px' }}>
+                        <h3 style={mode === 'angles' ? { margin: '0 0 12px 0', fontSize: '1.25rem', color: 'var(--clr-heading, var(--clr-text))', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '8px' } : { margin: '0 0 16px 0', fontSize: '1.5rem', color: 'var(--clr-accent, #2ea043)', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          {mode === 'angles' && <span style={{fontSize: '1.25rem'}}>{block.icon}</span>}
+                          {block.title}
+                        </h3>
+                        
+                        {block.visual && (
+  <LearningVisual visual={block.visual} />
+)}
+
+                        {/* Safe: HTML rendered via dangerouslySetInnerHTML originates from trusted local learnContent JSON, not user input. */}
+                        <div 
+                          style={mode === 'angles' ? { whiteSpace: 'pre-wrap', opacity: 0.9, fontSize: '1rem', letterSpacing: '0', lineHeight: '1.75' } : { whiteSpace: 'pre-wrap', opacity: 0.95, fontSize: '1.1rem', letterSpacing: '0.2px' }} 
+                          dangerouslySetInnerHTML={{ __html: (() => {
+                            let html = block.content
+                              .replace(/\*\*(.*?)\*\*/g, mode === 'angles' ? '<strong>$1</strong>' : '<strong style="color: var(--clr-accent, #2ea043); font-weight: 800;">$1</strong>');
+                            if (mode === 'angles') {
+                              // Strip bullet markers and present as clean paragraphs
+                              html = html.replace(/•\s*/g, '');
+                            } else {
+                              html = html.replace(/•/g, '<span style="display: inline-block; transform: scale(1.2); margin-right: 8px;">👉</span>');
+                            }
+                            return html;
+                          })() }} 
+                        />
+                      </div>
+                    </div>
+                    {idx === revealedBlocks - 1 && revealedBlocks < learnData.blocks.length && (
+                      <button 
+                        onClick={() => {
+                          const elapsed = Date.now() - blockStartTime;
+                          const minTime = mode === 'angles' ? 40000 : 60000;
+                          if (elapsed < minTime) {
+                            setWarningMessage(mode === 'angles'
+                              ? 'Please take your time to understand this concept. Read for at least 40 seconds before proceeding.'
+                              : 'Please take your time to understand this concept. Read for at least 1 minute before proceeding.');
+                          } else {
+                            setRevealedBlocks(prev => prev + 1);
+                            setBlockStartTime(Date.now());
+                            setWarningMessage(null);
+                          }
+                        }}
+                        style={{
+                          padding: '12px 24px', borderRadius: '20px', fontSize: '1.1rem',
+                          background: 'transparent', color: 'var(--clr-text)', border: '2px solid var(--clr-accent, #2ea043)',
+                          cursor: 'pointer', fontWeight: '600', transition: 'all 0.2s',
+                          zIndex: 2, backgroundColor: 'var(--clr-bg)'
+                        }}
+                        onMouseOver={e => {
+                          e.currentTarget.style.background = 'var(--clr-accent, #2ea043)';
+                          e.currentTarget.style.color = '#fff';
+                        }}
+                        onMouseOut={e => {
+                          e.currentTarget.style.background = 'var(--clr-bg)';
+                          e.currentTarget.style.color = 'var(--clr-text)';
+                        }}
+                      >
+                        Got it, next step ↓
+                      </button>
+                    )}
+                    {/* Start Test button — appears inside the last block after all blocks are revealed */}
+                    {idx === revealedBlocks - 1 && revealedBlocks === learnData.blocks.length && (
+                      <button 
+                        onClick={() => {
+                          const elapsed = Date.now() - blockStartTime;
+                          const minTime = mode === 'angles' ? 40000 : 60000;
+                          if (elapsed < minTime) {
+                            setWarningMessage(mode === 'angles'
+                              ? 'Please review this section carefully. Read for at least 40 seconds before proceeding to the test.'
+                              : 'Please review the common pitfalls carefully. Read for at least 1 minute before proceeding to the test.');
+                          } else {
+                            setLearningPhase('test');
+                          }
+                        }}
+                        style={{
+                          padding: '16px 36px', borderRadius: 30, fontSize: '1.25rem',
+                          background: 'linear-gradient(135deg, #2ea043, #1f7f32)', color: 'white', border: 'none', cursor: 'pointer',
+                          fontWeight: '800', boxShadow: '0 8px 24px rgba(46, 160, 67, 0.3)',
+                          transition: 'all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1)',
+                          display: 'inline-flex', alignItems: 'center', gap: '12px',
+                          zIndex: 2, marginTop: '8px'
+                        }}
+                        onMouseOver={(e) => {
+                          e.currentTarget.style.transform = 'translateY(-3px) scale(1.05)';
+                          e.currentTarget.style.boxShadow = '0 12px 30px rgba(46, 160, 67, 0.5)';
+                        }}
+                        onMouseOut={(e) => {
+                          e.currentTarget.style.transform = 'translateY(0) scale(1)';
+                          e.currentTarget.style.boxShadow = '0 8px 24px rgba(46, 160, 67, 0.3)';
+                        }}
+                      >
+                        <span>🎯</span> Start Test <span>🚀</span>
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+            
+            {warningMessage && (
+              <div style={{
+                position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+                backgroundColor: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999
+              }}>
+                <div style={{
+                  background: 'var(--clr-surface, #1c1c1f)',
+                  border: '1px solid var(--clr-accent, #2ea043)',
+                  borderRadius: '16px', padding: '32px', maxWidth: '400px',
+                  textAlign: 'center', boxShadow: '0 20px 40px rgba(0,0,0,0.4)',
+                  color: 'var(--clr-text)'
+                }}>
+                  <div style={{ fontSize: '3rem', marginBottom: '16px' }}>⏱️</div>
+                  <h3 style={{ fontSize: '1.5rem', marginBottom: '12px', color: 'var(--clr-accent, #2ea043)' }}>Hold on!</h3>
+                  <p style={{ fontSize: '1.1rem', lineHeight: '1.6', marginBottom: '24px', opacity: 0.9 }}>
+                    {warningMessage}
+                  </p>
+                  <button 
+                    onClick={() => setWarningMessage(null)}
+                    style={{
+                      padding: '10px 24px', borderRadius: '8px', fontSize: '1rem',
+                      background: 'var(--clr-accent, #2ea043)', color: '#fff', border: 'none',
+                      cursor: 'pointer', fontWeight: 'bold'
+                    }}
+                  >
+                    Okay, I'll keep reading
+                  </button>
+                </div>
+              </div>
+            )}
+            {/* Start Test button is now integrated into the last learning block above */}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // ========== ROUTING: PRETTY MODE URLS (#246) ==========
+  // Every page path returned near the top of App, so a path still unmatched
+  // here is either a mode (/trig opens Trigonometry) or not a Tenali page at
+  // all. Links that already carry ?mode= or ?view= keep their existing
+  // behaviour. This sits after the last hook in App, so it never changes how
+  // many hooks a render calls.
+  if (pathname !== '/' && pathname !== '/index.html') {
+    const params = new URLSearchParams(window.location.search)
+    if (!params.has('mode') && !params.has('view')) {
+      const segment = pathname.slice(1)
+      // stripBase lowercases the path; mode keys are matched the same way.
+      const modeKey = Object.keys(modeMap).find((k) => k.toLowerCase() === segment)
+      if (modeKey) {
+        params.set('mode', modeKey)
+        return <RedirectTo href={withBase(`/?${params.toString()}`)} />
+      }
+      return <PageNotFound pathname={pathname} />
+    }
+  }
+
+  // ========== LANDING PAGE VIEW (Default when mode === null and currentView === 'landing') ==========
+  if (mode === null && currentView === 'landing') {
+    return (
+      <div className="landing-view-wrapper">
+        <LandingPage
+          onExplorePuzzles={() => {
+            setCurrentView('puzzles');
+            try { window.history.replaceState({}, '', `${BASE}/?view=puzzles`); } catch (e) {}
+          }}
+          onSelectTopic={(topicKey) => {
+            setCurrentView('puzzles');
+            if (topicKey === 'goalpractice') {
+              setMode('goalpractice');
+            } else if (topicKey === 'angles') {
+              setIsGoalMode(false);
+              handleSelectMode(topicKey);
+            } else {
+              setMode(topicKey);
+              setIsGoalMode(false);
+            }
+          }}
+          currentView={currentView}
+          onViewChange={(v) => {
+            setCurrentView(v);
+            try {
+              if (v === 'puzzles') {
+                window.history.replaceState({}, '', `${BASE}/?view=puzzles`);
+              } else {
+                window.history.replaceState({}, '', `${BASE}/`);
+              }
+            } catch (e) {}
+          }}
+          theme={theme}
+          toggleTheme={toggleTheme}
+        />
+        {/* Misconception Monsters toast & hall overlays */}
+        <MonsterToast
+          onOpenHall={() => setHallOpen(true)}
+          onTap={() => setHallOpen(true)}
+        />
+        <HallPanel
+          open={hallOpen}
+          onClose={() => {
+            setHallOpen(false);
+            setGuidedSolverMonsterId(null);
+          }}
+          monsterLog={monsterLog}
+          initialSelectedId={guidedSolverMonsterId}
+          initialGuidedSolver={!!guidedSolverMonsterId}
+          onStartCure={(monsterId, topic) => {
+            setHallOpen(false);
+            setGuidedSolverMonsterId(null);
+            setActiveCure({ monsterId, topic });
+          }}
+          onOpenGuidedSolver={(monsterId) => {
+            setGuidedSolverMonsterId(monsterId);
+          }}
+          onCloseSolver={() => {
+            setGuidedSolverMonsterId(null);
+          }}
+        />
+        {activeCure && (
+          <CureFlow
+            monsterId={activeCure.monsterId}
+            topic={activeCure.topic}
+            onCancel={() => setActiveCure(null)}
+            onComplete={() => {
+              try { setMonsterLog(loadMonsterLog()); } catch {}
+              setActiveCure(null);
+              setHallOpen(true);
+            }}
+            onOpenGuidedSolver={(monsterId) => {
+              setActiveCure(null);
+              setGuidedSolverMonsterId(monsterId);
+              setHallOpen(true);
+            }}
+          />
+        )}
+        <ReflectionJournal />
+      </div>
+    );
+  }
+
   return (
-    <div className="app-shell">
+    <div className="app-shell" style={{ paddingTop: mode === null ? 0 : undefined }}>
+      {mode === null && (
+        <div style={{ marginBottom: 20, width: '100%' }}>
+          <LandingNavbar
+            currentView={currentView}
+            onViewChange={(v) => {
+              setCurrentView(v);
+              try {
+                if (v === 'puzzles') {
+                  window.history.replaceState({}, '', `${BASE}/?view=puzzles`);
+                } else {
+                  window.history.replaceState({}, '', `${BASE}/`);
+                }
+              } catch (e) {}
+            }}
+            theme={theme}
+            toggleTheme={toggleTheme}
+          />
+        </div>
+      )}
       {mode === null && showTour && <OnboardingTour onFinish={() => { localStorage.setItem('tenali_tour_seen', 'true'); setShowTour(false) }} mode={mode} />}
       {mode === null && (
         <button className="guide-toggle" onClick={() => setShowTour(true)} title="Take a Tour">
           🧭 Guide
         </button>
       )}
-      <button className="theme-toggle" onClick={toggleTheme} title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
-        {theme === 'dark' ? '☀️' : '🌙'}
-      </button>
+      {mode !== null && (
+        <button className="theme-toggle" onClick={toggleTheme} title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
+          {theme === 'dark' ? '☀️' : '🌙'}
+        </button>
+      )}
+      <style>{`
+        .monster-interruption-popup {
+          position: fixed;
+          bottom: 24px;
+          left: 24px;
+          z-index: 1000000;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          pointer-events: none;
+          animation: inline-slide-wobble 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        .monster-interruption-bubble {
+          background: var(--clr-card, #2c2622);
+          color: var(--clr-text, #ede8e3);
+          border: 1.5px solid var(--clr-border, rgba(255,245,230,0.18));
+          border-radius: 12px;
+          padding: 8px 12px;
+          font-size: 12px;
+          font-weight: 700;
+          margin-top: 6px;
+          box-shadow: var(--shadow-card);
+          white-space: nowrap;
+        }
+        @keyframes inline-slide-wobble {
+          0% { transform: translateY(60px) scale(0.5); opacity: 0; }
+          70% { transform: translateY(-5px) scale(1.05); opacity: 0.9; }
+          100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+      `}</style>
+
+      {activeInterruption && (
+        <div className="monster-interruption-popup">
+          <MonsterAvatar monsterId={activeInterruption.monsterId} size={90} state={activeInterruption.state} />
+          <div className="monster-interruption-bubble">
+            {activeInterruption.isIntro
+              ? 'A new monster has breached!'
+              : activeInterruption.state === 'warning'
+                ? '⚠️ Grrr... I am stirring!'
+                : 'Struck again!'}
+          </div>
+        </div>
+      )}
       <div>
         {mode === 'vachana' ? (
           <Vachana onBack={() => setMode(null)} initialAdaptScore={diagnosticState[mode] || 0} />
@@ -44957,6 +45490,52 @@ function App() {
         )}
       </div>
       {renderCelebrationModal()}
+      {/* Misconception Monsters — toast overlay (portals to body) + Hall modal. Spec §6. */}
+      <MonsterToast
+        onOpenHall={() => setHallOpen(true)}
+        onTap={() => setHallOpen(true)}
+      />
+      {mode && mode !== 'pathmap' && (
+        <PmSuggestIcon moduleId={mode} onNavigate={(id) => setMode(id)} />
+      )}
+      <HallPanel
+        open={hallOpen}
+        onClose={() => {
+          setHallOpen(false)
+          setGuidedSolverMonsterId(null)
+        }}
+        monsterLog={monsterLog}
+        initialSelectedId={guidedSolverMonsterId}
+        initialGuidedSolver={!!guidedSolverMonsterId}
+        onStartCure={(monsterId, topic) => {
+          setHallOpen(false)
+          setGuidedSolverMonsterId(null)
+          setActiveCure({ monsterId, topic })
+        }}
+        onOpenGuidedSolver={(monsterId) => {
+          setGuidedSolverMonsterId(monsterId)
+        }}
+        onCloseSolver={() => {
+          // Clear the flag so the next Hall open (from toast, header, etc.)
+          // lands on the grid instead of reopening the same solver.
+          setGuidedSolverMonsterId(null)
+        }}
+      />
+      {activeCure && <CureFlow
+        monsterId={activeCure.monsterId}
+        topic={activeCure.topic}
+        onCancel={() => setActiveCure(null)}
+        onComplete={() => {
+          try { setMonsterLog(loadMonsterLog()) } catch { }
+          setActiveCure(null)
+          setHallOpen(true)
+        }}
+        onOpenGuidedSolver={(monsterId) => {
+          setActiveCure(null)
+          setGuidedSolverMonsterId(monsterId)
+          setHallOpen(true)
+        }}
+      />}
       <ReflectionJournal />
     </div>
   )
@@ -44970,127 +45549,28 @@ function App() {
  * @param {Object} props
  * @param {Function} props.onSelect - Callback when user selects a quiz: receives mode key (e.g., 'gk')
  */
-function Home({ onSelect, completedTopics = [], goldMastery = [], coins = 0, isGoalSelection = false, onBack }) {
+function Home({ onSelect, onBackToLanding, completedTopics = [], goldMastery = [], coins = 0, isGoalSelection = false, onBack }) {
   const [showAbout, setShowAbout] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [search, setSearch] = useState('')
-  const [mrMenuOpen, setMrMenuOpen] = useState(false)
+  const [pmOpen, setPmOpen] = useState(false)
   const featuredApps = [
-    { key: 'randommix', name: 'Random Mix', subtitle: 'Adaptive cross-topic quiz', color: 'featured' },
-    { key: 'custom', name: 'Custom Lesson', subtitle: 'Build your own mixed quiz', color: 'featured' },
-    { key: 'gym', name: 'Gym', subtitle: 'Adaptive workout across all 7 gym puzzles', color: 'featured' },
-    { key: 'treasurehunt', name: 'Treasure Hunt', subtitle: 'Solve & seek on a treasure grid', color: 'featured' },
-    { key: 'contrastlist', name: 'Contrast Challenge', subtitle: 'Distinguish similar concepts', color: 'featured' },
-    { key: 'vachana', name: 'Vachana', subtitle: 'Mathematical Literacy Lab', color: 'featured' },
+    ...FEATURED_TILES,
     { key: 'mindreader', name: 'Mind Reader', subtitle: "Read Tenali's mind!", color: 'featured' },
     { key: 'adventure', name: '👑 Adventure', subtitle: 'Knowledge Crystals — story-driven learning', color: 'featured', isRedirect: true, path: '/adventure' },
   ]
-  // Visual Learning Universe lives only in the hamburger menu
-  const mathLabEntry = { key: 'math-lab', name: '🔬 Visual Learning Universe', subtitle: 'Visual, Mensuration & Addition labs', color: 'orange' }
-  const geocraftEntry = { key: 'geocraft', name: '📐 GeoCraft', subtitle: 'Interactive Geometry Lab', color: 'featured', isRedirect: true, path: '/geocraft' }
+  const mathLabEntry = MATH_LAB_ENTRY
+  const geocraftEntry = GEOCRAFT_ENTRY
 
   const hamburgerApps = [
     ...featuredApps,
     { key: 'curiosity', name: 'Curiosity Mode', subtitle: 'Explore "What if" variations', color: 'pink' },
   ]
 
-  // Set false to remove the Car Journey card from the home grid (hamburger-only mode).
-  const CJ_SHOW_GRID_CARD = true
-
-  // All regular quiz apps sorted alphabetically by name
   const regularApps = [
     { key: 'adventure', name: '👑 Adventure', subtitle: 'Knowledge Crystals — story-driven kingdom quest', color: 'featured' },
-    { key: 'battle', name: '⚔️ Battle Arena', subtitle: 'Live fastest-finger duels', color: 'red' },
-    { key: 'detective', name: '🔍 Detective Agency', subtitle: 'Solve math mysteries and crack cases!', color: 'indigo' },
-    { key: 'comic-addition', name: 'Comic Addition', subtitle: 'Story Mode', color: 'purple' },
-    { key: 'addition', name: 'Addition', subtitle: '20-question addition practice', color: 'blue' },
-    { key: 'column-addition', name: 'Column Addition', subtitle: 'Vertical addition with carrying', color: 'blue' },
-    { key: 'column-division', name: 'Column Division', subtitle: 'Vertical division with long division', color: 'blue' },
-    { key: 'column-multiplication', name: 'Column Multiplication', subtitle: 'Vertical multiplication with carrying', color: 'blue' },
-    { key: 'column-subtraction', name: 'Column Subtraction', subtitle: 'Vertical subtraction with borrowing', color: 'blue' },
-    { key: 'angles', name: 'Angles', subtitle: 'Lines, points, parallel lines', color: 'green' },
-    { key: 'basicarith', name: 'Arithmetic', subtitle: '+, −, ×, ÷ with positive & negative', color: 'purple' },
-    { key: 'banking', name: 'Banking (RD)', subtitle: 'Interest & recurring deposits', color: 'blue' },
-    { key: 'bearings', name: 'Bearings', subtitle: 'Three-figure bearings', color: 'green' },
-    { key: 'binomial', name: 'Binomial Theorem', subtitle: 'Expansions & coefficients', color: 'purple' },
-    { key: 'bounds', name: 'Bounds', subtitle: 'Upper & lower bounds', color: 'blue' },
-    { key: 'circmeasure', name: 'Circular Measure', subtitle: 'Radians, arc length, sectors', color: 'green' },
-    { key: 'circleth', name: 'Circle Theorems', subtitle: 'Angles, tangents, cyclic quads', color: 'purple' },
-    { key: 'complex', name: 'Complex Numbers', subtitle: 'Add, multiply, modulus', color: 'blue' },
-    { key: 'congruence', name: 'Congruence', subtitle: 'SSS, SAS, ASA, RHS', color: 'green' },
-    { key: 'conics', name: 'Conic Sections', subtitle: 'Circle, parabola, ellipse, hyperbola', color: 'purple' },
-    { key: 'coordgeom', name: 'Coord. Geometry', subtitle: 'Midpoint, distance, gradient', color: 'blue' },
-    { key: 'decimals', name: 'Decimals', subtitle: 'Add, subtract, multiply, divide', color: 'blue' },
-    { key: 'diff', name: 'Differentiation', subtitle: 'Power rule, turning points', color: 'purple' },
-    { key: 'diffeq', name: 'Differential Eq.', subtitle: 'Order, degree, solve DEs', color: 'green' },
-    { key: 'dotprod', name: 'Dot Products', subtitle: 'Vectors, matrices, fill blanks', color: 'blue' },
-    { key: 'fractionadd', name: 'Fractions', subtitle: 'Add, subtract, multiply & divide', color: 'green' },
-    { key: 'funceval', name: 'Functions', subtitle: 'Evaluate f(x), f(x,y), f(x,y,z)', color: 'green' },
-    { key: 'gk', name: 'GK', subtitle: 'General Knowledge questions', color: 'purple' },
-    { key: 'gst', name: 'GST', subtitle: 'Goods & Services Tax', color: 'purple' },
-    { key: 'hcflcm', name: 'HCF & LCM', subtitle: 'Highest common factor & LCM', color: 'blue' },
-    { key: 'idlivada', name: 'Idli Vada Sambhar', subtitle: 'Multiples, common multiples & LCM game', color: 'orange' },
-    { key: 'heron', name: "Heron's Formula", subtitle: 'Triangle area from sides', color: 'blue' },
-    { key: 'indices', name: 'Indices', subtitle: 'Laws of exponents', color: 'purple' },
-    { key: 'ineq', name: 'Inequalities', subtitle: 'Linear & quadratic inequalities', color: 'green' },
-    { key: 'integ', name: 'Integration', subtitle: 'Reverse differentiation & areas', color: 'blue' },
-    { key: 'invtrig', name: 'Inverse Trig', subtitle: 'arcsin, arccos, arctan', color: 'green' },
-    { key: 'limits', name: 'Limits', subtitle: 'Evaluate limits', color: 'purple' },
-    { key: 'linearalgebra', name: 'Linear Algebra', subtitle: '56 missions across 6 modules', color: 'orange' },
-    { key: 'lineareq', name: 'Linear Equations', subtitle: 'Solve for x in one variable', color: 'blue' },
-    { key: 'lineq', name: 'Line Equation', subtitle: 'Find m and c from two points', color: 'green' },
-    { key: 'linprog', name: 'Linear Programming', subtitle: 'Optimize objective functions', color: 'green' },
-    { key: 'log', name: 'Logarithms', subtitle: 'Evaluate, simplify, solve', color: 'purple' },
-    { key: 'matrix', name: 'Matrices', subtitle: 'Add, multiply, determinant', color: 'blue' },
-    { key: 'mensur', name: 'Mensuration', subtitle: 'Area, volume, surface area', color: 'green' },
-    { key: 'multiply', name: 'Multiplication', subtitle: 'Practice any times table (2–19)', color: 'purple' },
-    { key: 'bases', name: 'Number Bases', subtitle: 'Binary, decimal, hexadecimal', color: 'green' },
-    { key: 'basic-arith-lab', name: 'Origin', subtitle: 'Practice +, -, ×, ÷ with varied templates', color: 'blue' },
-    { key: 'percent', name: 'Percentages', subtitle: 'Find, increase, reverse, compound', color: 'blue' },
-    { key: 'permcomb', name: 'Perm. & Comb.', subtitle: 'Permutations & combinations', color: 'purple' },
-    { key: 'polyfactor', name: 'Poly Factor', subtitle: 'Factor a quadratic expression', color: 'green' },
-    { key: 'polymul', name: 'Poly Multiply', subtitle: 'Multiply two polynomials', color: 'blue' },
-    { key: 'polygons', name: 'Polygons', subtitle: 'Interior & exterior angles', color: 'purple' },
-    { key: 'primefactor', name: 'Prime Factors', subtitle: 'Break a number into primes', color: 'green' },
-    { key: 'prob', name: 'Probability', subtitle: 'Single & combined events', color: 'blue' },
-    { key: 'profitloss', name: 'Profit & Loss', subtitle: 'Cost price, discounts, markup', color: 'purple' },
-    { key: 'pythag', name: "Pythagoras' Theorem", subtitle: 'Hypotenuse, legs, 3D', color: 'green' },
-    { key: 'quadratic', name: 'Quadratic', subtitle: 'Find y for y = ax² + bx + c', color: 'blue' },
-    { key: 'qformula', name: 'Quadratics (Formula)', subtitle: 'Find roots of ax² + bx + c = 0', color: 'purple' },
-    { key: 'ratio', name: 'Ratio', subtitle: 'Ratio & proportion', color: 'green' },
-    { key: 'remfactor', name: 'Remainder Theorem', subtitle: 'Remainder & factor theorem', color: 'blue' },
-    { key: 'rounding', name: 'Rounding', subtitle: 'D.P., sig. figs, estimation', color: 'blue' },
-    { key: 'section', name: 'Section Formula', subtitle: 'Midpoint, section, centroid', color: 'green' },
-    { key: 'sequences', name: 'Sequences', subtitle: 'Arithmetic & geometric sequences', color: 'purple' },
-    { key: 'shares', name: 'Shares & Dividends', subtitle: 'Shares, dividends, returns', color: 'purple' },
-    { key: 'sets', name: 'Sets', subtitle: 'Union, intersection, Venn diagrams', color: 'blue' },
-    { key: 'similarity', name: 'Similarity', subtitle: 'Scale factor, area & volume ratios', color: 'green' },
-    { key: 'squaring', name: 'Squaring', subtitle: 'Square numbers using (a+b)²', color: 'purple' },
-    { key: 'simul', name: 'Sim. Equations', subtitle: '2×2 (easy) or 3×3 (hard)', color: 'purple' },
-    { key: 'sdt', name: 'Speed, Distance, Time', subtitle: 'Rate problems & conversions', color: 'blue' },
-    { key: 'sqrt', name: 'Square Root', subtitle: 'Nearest-integer square root drill', color: 'green' },
-    { key: 'stdform', name: 'Standard Form', subtitle: 'Scientific notation operations', color: 'purple' },
-    { key: 'stats', name: 'Statistics', subtitle: 'Mean, median, mode, range', color: 'blue' },
-    { key: 'sudoku', name: 'Sudoku', subtitle: '9x9 number puzzle — fill every row, column & box', color: 'teal' },
-    { key: 'surds', name: 'Surds', subtitle: 'Simplify, add, multiply, rationalise', color: 'green' },
-    { key: 'tatsavit', name: 'Tatsavit', subtitle: 'Algebra simplification drill', color: 'blue' },
-    ...(CJ_SHOW_GRID_CARD ? [{ key: 'carjourney', name: 'The Car Journey', subtitle: '16-stop math road trip — counting to calculus', color: 'orange' }] : []),
-    { key: 'transform', name: 'Transformations', subtitle: 'Reflect, rotate, translate, enlarge', color: 'purple' },
-    { key: 'triangles', name: 'Triangles', subtitle: 'Angle sum, isosceles, exterior', color: 'blue' },
-    { key: 'trig', name: 'Trigonometry', subtitle: 'SOH-CAH-TOA, sine/cosine rule', color: 'green' },
-    { key: 'variation', name: 'Variation', subtitle: 'Direct & inverse proportion', color: 'purple' },
-    { key: 'vectors', name: 'Vectors', subtitle: 'Add, scale, magnitude', color: 'blue' },
-    { key: 'vocab', name: 'Vocabulary', subtitle: 'Match words to definitions', color: 'green' },
-    { key: 'spot', name: 'Twin Hunt', subtitle: 'Find the common object', color: 'purple' },
-    { key: 'gymdecimals', name: 'Gym Decimals', subtitle: 'Signed decimal × decimal — 1-digit MCQ', color: 'purple' },
-    { key: 'guess', name: 'Guess the Number', subtitle: 'Binary magic trick — mind-reading game', color: 'blue' },
-    { key: 'funcgym', name: 'Functions Gym', subtitle: 'Evaluate small polynomials (MCQ)', color: 'blue' },
-    { key: 'dotprodgym', name: 'DotProducts Gym', subtitle: '2D/3D dot products (MCQ)', color: 'green' },
-    { key: 'fracaddgym', name: 'Fractions-add-gym', subtitle: 'Add single-digit fractions (MCQ)', color: 'purple' },
-    { key: 'lineqgym', name: 'LinearEquations-Gym', subtitle: 'Solve linear equations (MCQ)', color: 'blue' },
-    { key: 'indicesgym', name: 'Indices-Gym', subtitle: 'Index laws (MCQ)', color: 'green' },
-    { key: 'polygym', name: 'Polynomials Gym', subtitle: 'Arithmetic → monomial algebra (MCQ)', color: 'blue' },
-  ] // end regularApps (MatrixMystics tile removed — uses LinearAlgebraApp via linearalgebra mode)
+    ...TILES,
+  ]
 
   // Combined list for search filtering
   const allApps = [...hamburgerApps, ...regularApps]
@@ -45112,21 +45592,7 @@ function Home({ onSelect, completedTopics = [], goldMastery = [], coins = 0, isG
   const isSearching = search.trim() !== ''
   const matchFilter = (a) => a.name.toLowerCase().includes(search.toLowerCase()) || a.subtitle.toLowerCase().includes(search.toLowerCase())
   
-  // Under Goal Practice mode, we include Random Mix & Custom Lesson at the top of the grid list (omitting Gym since it does not support goals)
-  const goalFeatured = [
-    { key: 'randommix', name: 'Random Mix', subtitle: 'Adaptive cross-topic quiz', color: 'featured' },
-    { key: 'custom', name: 'Custom Lesson', subtitle: 'Build your own mixed quiz', color: 'featured' },
-  ]
-  
-  const filteredGoalFeatured = isSearching ? goalFeatured.filter(matchFilter) : goalFeatured
-  const filteredFeatured = isSearching ? featuredApps.filter(matchFilter) : featuredApps
   const filteredRegular = isSearching ? regularApps.filter(matchFilter) : regularApps
-  
-  // Decide which items to show on the main grid list
-  const featuredKeys = new Set(featuredApps.map(f => f.key))
-  const displayGridApps = isGoalSelection
-    ? filteredRegular
-    : [...filteredFeatured, ...filteredRegular.filter(a => !featuredKeys.has(a.key))]
   const filteredHamburgerApps = isSearching ? hamburgerApps.filter(matchFilter) : hamburgerApps
 
   // Grid layout tracking (for responsive display)
@@ -45148,7 +45614,7 @@ function Home({ onSelect, completedTopics = [], goldMastery = [], coins = 0, isG
   }, [])
 
   // Calculate number of rows for display (for grid dimension label at bottom)
-  const rows = Math.ceil(displayGridApps.length / (cols || 1))
+  const rows = Math.ceil(filteredRegular.length / (cols || 1))
 
   return (
     <>
@@ -45164,12 +45630,23 @@ function Home({ onSelect, completedTopics = [], goldMastery = [], coins = 0, isG
             ← Back to Dashboard
           </button>
         )}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '16px', marginBottom: '4px', paddingTop: isGoalSelection ? '44px' : '0' }}>
+        {!isGoalSelection && onBackToLanding && (
+          <button onClick={onBackToLanding} style={{
+            position: 'absolute', top: '8px', left: '0', display: 'flex', alignItems: 'center', gap: '6px',
+            background: 'var(--clr-card)', border: '1.5px solid var(--clr-border)', color: 'var(--clr-text)',
+            padding: '6px 12px', borderRadius: 'var(--radius-sm)', cursor: 'pointer', fontFamily: 'var(--font-body)',
+            fontSize: '0.85rem', fontWeight: '500', transition: 'all var(--transition)'
+          }} onMouseEnter={e => e.target.style.background = 'var(--clr-hover-strong)'}
+             onMouseLeave={e => e.target.style.background = 'var(--clr-card)'}>
+            ← Overview
+          </button>
+        )}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '16px', marginBottom: '4px', paddingTop: (isGoalSelection || onBackToLanding) ? '44px' : '0' }}>
           <img src="/tenali.png" alt="Tenali Raman" style={{ width: '80px', height: 'auto', flexShrink: 0 }} />
           <div>
-            <h1 style={{ margin: 0 }}>{isGoalSelection ? 'Goal Practice' : 'Tenali'}</h1>
+            <h1 style={{ margin: 0 }}>{isGoalSelection ? 'Goal Practice' : 'Tenali Puzzles & Games'}</h1>
             <p className="subtitle" style={{ margin: 0 }}>
-              {isGoalSelection ? 'Select a topic to practice with custom goals' : 'Choose a learning game to begin'}
+              {isGoalSelection ? 'Select a topic to practice with custom goals' : 'Explore 90+ algorithmically generated math and reasoning games'}
             </p>
           </div>
         </div>
@@ -45198,6 +45675,7 @@ function Home({ onSelect, completedTopics = [], goldMastery = [], coins = 0, isG
               onMouseLeave={e => e.target.style.background = 'none'}>
               <strong style={{ color: 'var(--clr-accent)' }}>ℹ️ About Tenali</strong>
             </button>
+            <PmHamburgerItem onOpen={() => { setMenuOpen(false); setPmOpen(true); }} />
             {/* Visual Learning Universe & GeoCraft pinned at top of hamburger menu */}
             {[mathLabEntry, geocraftEntry].map(app => (
               <button key={app.key} onClick={() => {
@@ -45263,18 +45741,6 @@ function Home({ onSelect, completedTopics = [], goldMastery = [], coins = 0, isG
               </button>
             ))}
 
-            {featuredApps.map(app => (
-              <button key={app.key} onClick={() => { setMenuOpen(false); onSelect(app.key) }} style={{
-                display: 'block', width: '100%', textAlign: 'left', padding: '10px 16px',
-                background: 'none', border: 'none', cursor: 'pointer', color: 'var(--clr-text)',
-                fontFamily: 'var(--font-body)', fontSize: '0.95rem', transition: 'background var(--transition)'
-              }} onMouseEnter={e => e.target.style.background = 'var(--clr-hover-strong)'}
-                onMouseLeave={e => e.target.style.background = 'none'}>
-                <strong style={{ color: 'var(--clr-accent)' }}>{app.name}</strong>
-                <span style={{ display: 'block', fontSize: '0.78rem', color: 'var(--clr-text-soft)', marginTop: '2px' }}>{app.subtitle}</span>
-              </button>
-            ))}
-
             <div style={{ height: '1px', background: 'var(--clr-border)', margin: '4px 0' }} />
 
             <button onClick={() => { setMenuOpen(false); window.location.href = withBase('/playground'); }} style={{
@@ -45287,7 +45753,7 @@ function Home({ onSelect, completedTopics = [], goldMastery = [], coins = 0, isG
               <span style={{ display: 'block', fontSize: '0.78rem', color: 'var(--clr-text-soft)', marginTop: '2px' }}>Run code in 50+ languages</span>
             </button>
 
-            <button onClick={() => { setMenuOpen(false); window.location.href = window.location.pathname.replace(/\/$/, '') + '/language'; }} style={{
+            <button onClick={() => { setMenuOpen(false); onSelect('language'); }} style={{
               display: 'block', width: '100%', textAlign: 'left', padding: '10px 16px',
               background: 'none', border: 'none', cursor: 'pointer', color: 'var(--clr-text)',
               fontFamily: 'var(--font-body)', fontSize: '0.95rem', transition: 'background var(--transition)'
@@ -45295,6 +45761,16 @@ function Home({ onSelect, completedTopics = [], goldMastery = [], coins = 0, isG
                onMouseLeave={e => e.target.style.background = 'none'}>
               <strong style={{ color: 'var(--clr-accent)' }}>Language Puzzles</strong>
               <span style={{ display: 'block', fontSize: '0.78rem', color: 'var(--clr-text-soft)', marginTop: '2px' }}>Fill in the blanks to create new words</span>
+            </button>
+
+            <button onClick={() => { setMenuOpen(false); window.dispatchEvent(new CustomEvent('tenali:openHall')) }} style={{
+              display: 'block', width: '100%', textAlign: 'left', padding: '10px 16px',
+              background: 'none', border: 'none', cursor: 'pointer', color: 'var(--clr-text)',
+              fontFamily: 'var(--font-body)', fontSize: '0.95rem', transition: 'background var(--transition)'
+            }} onMouseEnter={e => e.target.style.background = 'var(--clr-hover-strong)'}
+              onMouseLeave={e => e.target.style.background = 'none'}>
+              <strong style={{ color: 'var(--clr-accent)' }}>{'\uD83D\uDC7E'} Hall of Silly Mistakes</strong>
+              <span style={{ display: 'block', fontSize: '0.78rem', color: 'var(--clr-text-soft)', marginTop: '2px' }}>Review your misconception monsters</span>
             </button>
             </div>}
           </div>
@@ -45333,6 +45809,10 @@ function Home({ onSelect, completedTopics = [], goldMastery = [], coins = 0, isG
           </button>
         </div>
       )}
+      {!search && !isGoalSelection && <PmQuestBanner onSelect={onSelect} />}
+      {!search && !isGoalSelection && (
+        <DailyWarmupCard completedTopics={completedTopics} apiBase={API} onSelectTopic={onSelect} />
+      )}
       <div className="search-bar-row">
         <input
           id="tour-search-bar"
@@ -45343,12 +45823,13 @@ function Home({ onSelect, completedTopics = [], goldMastery = [], coins = 0, isG
           onChange={e => setSearch(e.target.value)}
         />
       </div>
+      {!search && !isGoalSelection && <PmHomeSection onSelect={onSelect} onOpenGoalPicker={() => setPmOpen(true)} />}
       <div id="tour-home-grid" className="menu-grid" ref={gridRef}>
-        {displayGridApps.map((app) => {
+        {filteredRegular.map((app) => {
           const isGold = goldMastery && goldMastery.includes(app.key)
           const isCompleted = isStage3Completed(app.key, completedTopics)
           return (
-            <button key={app.key} className={`menu-card ${isGold ? 'gold-card' : app.color}`} onClick={() => onSelect(app.key)}>
+            <button key={app.key} className={`menu-card ${isGold ? 'gold-card' : app.color}`} onClick={() => { if (app.isRedirect) { window.location.href = app.path; } else { onSelect(app.key); } }}>
               <span className="menu-title">
                 {app.name}
                 {isGold && <span className="badge-indicator">🥇</span>}
@@ -45360,6 +45841,7 @@ function Home({ onSelect, completedTopics = [], goldMastery = [], coins = 0, isG
         })}
       </div>
       <div className="grid-dimension">{rows} × {cols}</div>
+      <PmGoalModal open={pmOpen} onClose={() => setPmOpen(false)} onSelect={onSelect} />
     </>
   )
 }
@@ -47557,7 +48039,7 @@ function GKApp({ onBack, markTopicCompleted, isGoalMode = false }) {
     const res = await fetch(`${API}/gk-api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }, body: JSON.stringify({  id: question.id, answerOption: option, sessionGoal }) })
     const data = await res.json()
     setIsCorrect(data.correct)
-    if (data.correct) setScore((s) => s + 1)
+    if (data.correct) setScore((s) => s + 1);
     // Show feedback with explanation
     (() => {
         const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
@@ -50065,6 +50547,7 @@ function ColumnSubtractionApp({ onBack, initialDifficulty, initialNumQuestions, 
  * @param {Function} props.onBack - Callback to return to home menu
  */
 function AdditionApp({ onBack, completedTopics = [], goldMastery = [], markTopicCompleted, setTransferTopic, setMode, initialMode, initialDifficulty, initialNumQuestions, initialStarted, isGoalMode = false }) {
+  const [showComicAddition, setShowComicAddition] = useState(false)
   // Mode selection: 'standard' (default), 'counting' (Visual Counting), 'scale' (Balance Scale)
   const [additionMode, setAdditionMode] = useState(initialMode || 'standard')
   // Difficulty level: 'easy' (1-digit), 'medium' (2-digit), 'hard' (3-digit), 'extrahard' (4-digit)
@@ -50446,6 +50929,10 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
   const diffLabels = { easy: 'Easy — 1 digit', medium: 'Medium — 2 digits', hard: 'Hard — 3 digits', extrahard: 'Extra Hard — 4 digits' }
   const curAdaptLevel = adaptiveLevel(adaptScore)
 
+  if (showComicAddition) {
+    return <ComicAdditionApp onBack={() => setShowComicAddition(false)} />
+  }
+
   if (!started && !finished) {
     return (
       <div style={{ minHeight: '100vh', background: '#181512', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', fontFamily: 'Inter, sans-serif' }}>
@@ -50514,6 +51001,13 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
             padding: '10px 24px', color: '#FFF', fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: '0.9rem', cursor: 'pointer'
           }}>
             Start Quiz
+          </button>
+
+          <button type="button" onClick={() => setShowComicAddition(true)} style={{
+            marginTop: '16px', background: 'transparent', border: '1px solid #5B5048', borderRadius: '6px',
+            padding: '10px 24px', color: '#C9BFB6', fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: '0.9rem', cursor: 'pointer'
+          }}>
+            Comic Addition — Story Mode
           </button>
         </div>
         {isStage3Completed('addition', completedTopics) && (
@@ -51421,7 +51915,7 @@ function GymQuiz({ title, subtitle, typeKeys, welcomeText, algebraInput, onBack 
     }
     const gen = GYM_TYPES[t]?.generator
     setQuestion(gen ? gen(d) : null)
-    timer.start(sessionGoal, handleTimeout, getSpeedRunLimit(difficulty ?? 'easy', isAdaptive ?? false))
+    timer.start()
   }
 
   // Stop button (adaptive mode only): end the session and show the results screen.
@@ -51671,6 +52165,10 @@ function GymQuiz({ title, subtitle, typeKeys, welcomeText, algebraInput, onBack 
  * @param {Function} props.onBack - Callback to return to home menu
  */
 function BasicArithApp({ onBack, completedTopics = [], goldMastery = [], markTopicCompleted, setTransferTopic, setMode, isGoalMode = false }) {
+  const [showCarJourney, setShowCarJourney] = useState(false)
+  // Origin (the basic-arith-lab templates) is folded in here instead of
+  // having its own home tile (#209); ?mode=basic-arith-lab still opens it.
+  const [showOriginLab, setShowOriginLab] = useState(false)
   // Difficulty level: 'easy', 'medium', 'hard', 'extrahard'
   const [difficulty, setDifficulty] = useState(() => cjTakeReco('basicarith', CJ_RECO_DIFFS) || 'easy')
   // Adaptive mode enabled?
@@ -51844,7 +52342,7 @@ const fetchQuestion = async () => {
       const res = await fetch(`${API}/basicarith-api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }, body: JSON.stringify({  a: question.a, b: question.b, op: question.op, answer: Number(answer), sessionGoal }) })
       const data = await res.json()
       setIsCorrect(data.correct)
-      if (data.correct) setScore(s => s + 1)
+      if (data.correct) setScore(s => s + 1);
       (() => {
         const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
         if (data.correct) {
@@ -51910,6 +52408,14 @@ const fetchQuestion = async () => {
 
   const diffLabels = { easy: 'Easy — 1 digit', medium: 'Medium — 2 digits', hard: 'Hard — 3 digits', extrahard: 'Extra Hard — 4 digits' }
   const curAdaptLevel = adaptiveLevel(adaptScore)
+
+  if (showCarJourney) {
+    return <CarJourneyApp onBack={() => setShowCarJourney(false)} setMode={setMode} />
+  }
+
+  if (showOriginLab) {
+    return <BasicArithmeticLabApp onBack={() => setShowOriginLab(false)} backLabel="Arithmetic" />
+  }
 
   return (
     <QuizLayout title="Origin" subtitle="Add, subtract, multiply & divide positive & negative numbers" onBack={onBack} timer={started && !finished ? timer : null}>
@@ -51977,6 +52483,18 @@ const fetchQuestion = async () => {
           <input className="answer-input question-count-input" type="text" value={numQuestions} onChange={e => { const v = e.target.value; if (v === '' || (/^\d+$/.test(v) && Number(v) <= 100)) setNumQuestions(v) }} />
         </div>
         <div className="button-row"><button onClick={startQuiz}>Start Quiz</button></div>
+        <button type="button" onClick={() => setShowCarJourney(true)} style={{
+          marginTop: '16px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '6px',
+          padding: '10px 24px', color: 'var(--clr-text-soft)', fontWeight: 600, fontSize: '0.9rem', cursor: 'pointer'
+        }}>
+          The Car Journey — 16-stop math road trip
+        </button>
+        <button type="button" onClick={() => setShowOriginLab(true)} style={{
+          marginTop: '10px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '6px',
+          padding: '10px 24px', color: 'var(--clr-text-soft)', fontWeight: 600, fontSize: '0.9rem', cursor: 'pointer'
+        }}>
+          Origin — missing numbers, comparisons and true or false
+        </button>
       </div>}
       {started && !finished && <>
         <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.3rem' }}>
@@ -52161,7 +52679,7 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
       const termA = a * xSq
       const termB = b * x
       const sign = (v) => v >= 0 ? `+ ${v}` : `− ${Math.abs(v)}`
-      const reasoning = `y = ${a}(${x})² ${sign(b)}(${x}) ${sign(c)}\n= ${a}(${xSq}) ${sign(termB)} ${sign(c)}\n= ${termA} ${sign(termB)} ${sign(c)}\n= ${data.correctAnswer}`
+      const reasoning = `y = ${a}(${x})² ${sign(b)}(${x}) ${sign(c)}\n= ${a}(${xSq}) ${sign(termB)} ${sign(c)}\n= ${termA} ${sign(termB)} ${sign(c)}\n= ${data.correctAnswer}`;
       (() => {
         const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
         if (data.correct) {
@@ -53169,6 +53687,9 @@ function MultiplyApp({ onBack, completedTopics = [], goldMastery = [], markTopic
   }, [isGoalMode]);
   const l3TimerRef = useRef(null)
   const l3DeadlineRef = useRef(0)
+  // Always points at the latest handleLevel3Timeout so the countdown interval
+  // never runs a stale closure (e.g. question === null on the first question).
+  const l3TimeoutRef = useRef(null)
   const timer = useTimer()
 
   useEffect(() => {
@@ -53187,15 +53708,19 @@ function MultiplyApp({ onBack, completedTopics = [], goldMastery = [], markTopic
   }, [phase, score, results.length, level, markTopicCompleted])
 
   // ─── Helpers ──────────────────────────────────────────────────────────
-  const nextQuestion = (planArr, index) => {
+  // `lvl` is passed explicitly by the level launchers: they call setLevel() and
+  // nextQuestion() in the same tick, so the `level` state here is still stale.
+  const nextQuestion = (planArr, index, lvl = level) => {
     const q = planArr[index]
     setQuestion({ table: q.table, multiplier: q.multiplier, prompt: `${q.table} × ${q.multiplier}` })
     setAnswer('')
     setFeedback('')
     setRevealed(false)
     setIsCorrect(null)
-    timer.start(sessionGoal, handleTimeout, getSpeedRunLimit(difficulty ?? 'easy', isAdaptive ?? false))
-    if (level === 3) startLevel3Countdown()
+    // Count-up timer only: MultiplyApp has no handleTimeout/difficulty/isAdaptive,
+    // and Level 3 runs its own countdown below.
+    timer.start()
+    if (lvl === 3) startLevel3Countdown()
   }
 
   const startLevel3Countdown = () => {
@@ -53209,7 +53734,7 @@ function MultiplyApp({ onBack, completedTopics = [], goldMastery = [], markTopic
         clearInterval(l3TimerRef.current)
         l3TimerRef.current = null
         // Timeout = wrong answer; record and advance immediately.
-        handleLevel3Timeout()
+        l3TimeoutRef.current?.()
       }
     }, 200)
   }
@@ -53230,7 +53755,7 @@ function MultiplyApp({ onBack, completedTopics = [], goldMastery = [], markTopic
     setRoundTotalTime(0); setRoundQuestionsCount(0)
     setSourceTables(MULT_TABLES.slice())
     setPhase('quiz')
-    nextQuestion(p, 0)
+    nextQuestion(p, 0, 1)
   }
 
   const beginLevel2Setup = () => {
@@ -53255,7 +53780,7 @@ function MultiplyApp({ onBack, completedTopics = [], goldMastery = [], markTopic
     setRoundTotalTime(0); setRoundQuestionsCount(0)
     setSourceTables(tables)
     setPhase('quiz')
-    nextQuestion(initial, 0)
+    nextQuestion(initial, 0, 2)
   }
 
   const startLevel3 = () => {
@@ -53267,7 +53792,7 @@ function MultiplyApp({ onBack, completedTopics = [], goldMastery = [], markTopic
     setPhase('quiz')
     const first = buildExtensionBatch(MULT_TABLES, 1)[0]
     setPlan([first])
-    nextQuestion([first], 0)
+    nextQuestion([first], 0, 3)
   }
 
   // ─── Submission paths ─────────────────────────────────────────────────
@@ -53389,6 +53914,8 @@ function MultiplyApp({ onBack, completedTopics = [], goldMastery = [], markTopic
     setQIndex(qIndex + 1)
     nextQuestion(nextPlan, qIndex + 1)
   }
+
+  useEffect(() => { l3TimeoutRef.current = handleLevel3Timeout })
 
   const exitLevel3 = () => {
     stopLevel3Countdown()
@@ -53726,7 +54253,7 @@ const loadQuestion = async (excludeIds) => {
     const res = await fetch(`${API}/vocab-api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }, body: JSON.stringify({  id: question.id, answerOption: option, sessionGoal }) })
     const data = await res.json()
     setIsCorrect(data.correct)
-    if (data.correct) setScore((s) => s + 1)
+    if (data.correct) setScore((s) => s + 1);
     // Show feedback with correct answer text
     (() => {
         const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
@@ -53946,6 +54473,87 @@ const loadQuestion = async (excludeIds) => {
 }
 
 /* ── Fraction Addition App ────────────────────────────────────── */
+function FractionsPage(props) {
+  const [learningPhase, setLearningPhase] = useState('select'); // 'select', 'learn', 'test'
+  const [showIdliVada, setShowIdliVada] = useState(false);
+
+  const [showQuizBelow, setShowQuizBelow] = useState(false);
+  const quizRef = useRef(null);
+
+  const startQuizBelow = () => {
+    setShowQuizBelow(true);
+    setTimeout(() => {
+      quizRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  };
+
+  if (showIdliVada) {
+    return <IdliVadaSambharApp onBack={() => setShowIdliVada(false)} />
+  }
+
+  if (learningPhase === 'select') {
+    return (
+      <div className="app-shell" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: '40px' }}>
+        <div className="card" style={{ maxWidth: 900, width: '90%', padding: '3rem', color: 'var(--clr-text)', textAlign: 'center', borderRadius: '24px', boxShadow: '0 10px 30px rgba(0,0,0,0.05)', background: 'var(--clr-card)' }}>
+          <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+            <button className="kid-btn-secondary" onClick={props.onBack} style={{ padding: '8px 16px', borderRadius: '20px', fontWeight: 'bold', border: 'none', background: 'rgba(0,0,0,0.05)', cursor: 'pointer', color: 'var(--clr-text)' }}>
+              ← Back to Home
+            </button>
+          </div>
+          <h1 style={{ marginBottom: 12, fontSize: '2.8rem', color: '#3182CE', fontWeight: '800' }}>
+            Fractions
+          </h1>
+          <p style={{ fontSize: '1.25rem', opacity: 0.8, fontWeight: '500', marginBottom: 40 }}>
+            Parts of a whole and more!
+          </p>
+          <div style={{ display: 'flex', gap: '20px', justifyContent: 'center', flexWrap: 'wrap' }}>
+            <button onClick={() => setLearningPhase('learn')} style={{ flex: '1 1 250px', maxWidth: '300px', padding: '30px', borderRadius: '16px', background: 'var(--clr-card)', border: '2px solid #48BB78', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', transition: 'transform 0.2s', boxShadow: '0 4px 10px rgba(0,0,0,0.05)' }}>
+              <span style={{ fontSize: '3rem' }}>📖</span>
+              <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--clr-text)' }}>Learn</span>
+              <span style={{ color: 'var(--clr-text-soft)' }}>Understand fractions through play</span>
+            </button>
+            <button onClick={() => setLearningPhase('test')} style={{ flex: '1 1 250px', maxWidth: '300px', padding: '30px', borderRadius: '16px', background: 'var(--clr-card)', border: '2px solid #0275d8', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', transition: 'transform 0.2s', boxShadow: '0 4px 10px rgba(0,0,0,0.05)' }}>
+              <span style={{ fontSize: '3rem' }}>📝</span>
+              <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--clr-text)' }}>Test</span>
+              <span style={{ color: 'var(--clr-text-soft)' }}>Test what you know</span>
+            </button>
+          </div>
+          <button type="button" onClick={() => setShowIdliVada(true)} style={{
+            marginTop: '28px', background: 'transparent', border: '1px solid #d99b2b', borderRadius: '12px',
+            padding: '12px 24px', color: 'var(--clr-text)', fontWeight: 600, fontSize: '0.95rem', cursor: 'pointer'
+          }}>
+            Idli Vada Sambhar — multiples & LCM game
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (learningPhase === 'learn') {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+        <FractionsLearnPage 
+          onStartTest={startQuizBelow} 
+          onBack={props.onBack} 
+        />
+        {showQuizBelow && (
+          <div ref={quizRef} className="fade-in" style={{ paddingBottom: '40px', marginTop: '20px' }}>
+            <div style={{ textAlign: 'center', margin: '40px 0 20px', padding: '20px', borderTop: '2px dashed rgba(0,0,0,0.1)' }}>
+               <h2 style={{ color: 'var(--clr-text)', fontSize: '2rem' }}>📝 Fractions Quiz</h2>
+               <p style={{ color: 'var(--clr-text-soft)' }}>Your learning is above. Good luck on the test!</p>
+            </div>
+            <FractionAddApp {...props} onBack={props.onBack} />
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (learningPhase === 'test') {
+    return <FractionAddApp {...props} onBack={props.onBack} />;
+  }
+}
+
 /**
  * FractionAddApp Component
  * Fraction addition quiz with three difficulty levels.
@@ -54694,7 +55302,7 @@ function TransferChallengeApp({ topicKey, onBack, completedTopics, goldMastery, 
 }
 
 function makeQuizApp({ title, subtitle, apiPath, diffLabels, placeholders, tip, answerField, topicKey: customTopicKey }) {
-  return function GeneratedQuizApp({ onBack, completedTopics = [], goldMastery = [], markTopicCompleted, markGoldMastery, updateCoins, setMode, setTransferTopic, initialDifficulty, initialNumQuestions, initialStarted, isGoalMode = false }) {
+  return function GeneratedQuizApp({ onBack, completedTopics = [], goldMastery = [], markTopicCompleted, markGoldMastery, updateCoins, setMode, setTransferTopic, initialDifficulty, initialNumQuestions, initialStarted, isGoalMode = false, extraStartButton }) {
     const diffs = Object.keys(diffLabels)
     // Feature CR: a just-earned Road License pre-selects the earned difficulty (one-shot; student can change it)
     const [difficulty, setDifficulty] = useState(() => initialDifficulty || cjTakeReco(customTopicKey || apiPath.replace('-api', ''), diffs) || diffs[0])
@@ -54715,6 +55323,7 @@ function makeQuizApp({ title, subtitle, apiPath, diffLabels, placeholders, tip, 
     const [loading, setLoading] = useState(false)
     const [loadError, setLoadError] = useState('')
     const [revealed, setRevealed] = useState(false)
+    const [revealedCorrectAnswer, setRevealedCorrectAnswer] = useState('')
   const [sessionGoal, setSessionGoal] = useState(isGoalMode ? 'speed' : 'standard')
   useEffect(() => {
     if (!isGoalMode) {
@@ -54730,6 +55339,7 @@ function makeQuizApp({ title, subtitle, apiPath, diffLabels, placeholders, tip, 
     // Guards against double-submit and double-advance race conditions
     const submittedRef = useRef(false)
     const advancedRef = useRef(false)
+    const promotionTriggeredRef = useRef(false)
     // Tracks the in-flight question fetch so a newer loadQuestion() call (or
     // unmount) can cancel a still-pending older one — otherwise an
     // out-of-order response can land after a newer question and silently
@@ -54768,20 +55378,54 @@ function makeQuizApp({ title, subtitle, apiPath, diffLabels, placeholders, tip, 
       setLoadError('')
       try {
         const diff = effectiveDifficulty()
-        const r = await fetch(`${API}/${apiPath}/question?difficulty=${diff}&goal=${sessionGoal}`, { headers: { 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }, signal: controller.signal })
-        if (!r.ok) throw new Error(`Server returned ${r.status}`)
-        const data = await r.json()
-        // Defensive: a question must have a non-empty prompt to be displayable.
-        // If the API returns malformed data (missing prompt), surface a clear
-        // error instead of rendering an empty quiz pane.
-        if (!data || typeof data !== 'object' || !data.prompt) {
-          throw new Error('Question payload is missing a prompt')
+        const isMilestone = (questionNumber > 0 && questionNumber % 5 === 0) || promotionTriggeredRef.current
+        promotionTriggeredRef.current = false
+
+        const headers = { 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }
+
+        let data = null
+        if (isMilestone) {
+          try {
+            const excludeList = results.map(r => r.id || '').filter(Boolean).join(',')
+            const cr = await fetch(`${API}/conceptual-api/question?topic=${apiPath.replace('-api', '')}&difficulty=${diff}&exclude=${excludeList}&goal=${sessionGoal}`, {
+              headers,
+              signal: controller.signal
+            })
+            if (cr.ok) {
+              data = await cr.json()
+            } else {
+              console.warn(`Conceptual question not found or failed for topic: ${apiPath.replace('-api', '')}. Falling back to standard question.`)
+            }
+          } catch (err) {
+            if (err.name !== 'AbortError') console.error('Failed to fetch conceptual question, falling back:', err)
+          }
+        }
+
+        if (!data) {
+          const r = await fetch(`${API}/${apiPath}/question?difficulty=${diff}&goal=${sessionGoal}`, {
+            headers,
+            signal: controller.signal
+          })
+          if (!r.ok) throw new Error(`Server returned ${r.status}`)
+          data = await r.json()
+        }
+
+        // Map conceptual question schema to prompt if conceptual
+        if (data && data.isConceptual && data.question) {
+          data.prompt = data.question
+        }
+        if (!data || typeof data !== 'object') {
+          throw new Error('Question payload is invalid')
+        }
+        if (data.isConceptual && !data.prompt) {
+          throw new Error('Conceptual question payload is missing a prompt')
         }
         setQuestion(data)
         setAnswer('')
         setFeedback('')
         setIsCorrect(null)
         setRevealed(false)
+        setRevealedCorrectAnswer('')
         submittedRef.current = false
         advancedRef.current = false
         timer.start(sessionGoal, handleTimeout, getSpeedRunLimit(effectiveDifficulty ? effectiveDifficulty() : (difficulty || 'easy'), isAdaptive))
@@ -54801,6 +55445,7 @@ function makeQuizApp({ title, subtitle, apiPath, diffLabels, placeholders, tip, 
       setTotalQ(t); setScore(0); setQuestionNumber(1); setResults([]); setStarted(true); setFinished(false)
       setAdaptScore(0); adaptScoreRef.current = 0
       submittedRef.current = false; advancedRef.current = false
+      promotionTriggeredRef.current = false
     }
     useEffect(() => { if (started && !finished && questionNumber > 0) loadQuestion() }, [started, questionNumber])
     const advance = () => {
@@ -54840,34 +55485,50 @@ function makeQuizApp({ title, subtitle, apiPath, diffLabels, placeholders, tip, 
       if (submittedRef.current) return  // prevent double-submit (rapid Enter presses)
       submittedRef.current = true
       const timeTaken = timer.stop()
-      const payload = { ...question, [answerField || 'userAnswer']: answer.trim() }
+      const payload = question.isConceptual
+        ? { id: question.id, answerOption: answer.trim() }
+        : { ...question, [answerField || 'userAnswer']: answer.trim() }
+      const checkPath = question.isConceptual ? 'conceptual-api' : apiPath
       try {
-        const r = await fetch(`${API}/${apiPath}/check`, {
+        const r = await fetch(`${API}/${checkPath}/check`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' },
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : ''
+          },
           body: JSON.stringify({ ...payload, sessionGoal })
         })
         const data = await r.json()
+        const qPrompt = question.prompt || question.question || (question.n1 !== undefined ? `${question.n1} ${question.op || '+'} ${question.n2}` : title)
+        const corrAns = data.display || data.correctAnswerText || (data.correctAnswer !== undefined ? String(data.correctAnswer) : '') || data.answer || ''
         setIsCorrect(data.correct); setRevealed(true)
+        if (data.correctAnswer) setRevealedCorrectAnswer(data.correctAnswer)
         if (data.correct) setScore(s => s + 1)
         const coinMsg = (data.lil?.coinsEarned ?? 0) > 0 ? ` (+${data.lil.coinsEarned}🪙)` : ''
         if (!data.correct && sessionGoal === 'perfect') {
           // Perfect Solve: any wrong answer immediately ends the quiz
-          setFeedback(`❌ Wrong answer — Perfect Solve ended! Correct: ${data.display || ''}`)
+          setFeedback(`❌ Wrong answer — Perfect Solve ended! Correct: ${corrAns}`)
           timer.reset()
           setFinished(true)
-          setResults(prev => [...prev, { prompt: question.prompt, userAnswer: answer.trim(), correctAnswer: data.display, correct: false, time: timeTaken }])
+          setResults(prev => [...prev, { id: question.id, prompt: qPrompt, question: qPrompt, userAnswer: answer.trim(), correctAnswer: corrAns, correct: false, time: timeTaken }])
           return
         }
-        setFeedback(data.correct ? `✅ Correct!${coinMsg} ${data.display || ''}` : `❌ Incorrect. Answer: ${data.display || ''}`)
-        setResults(prev => [...prev, { prompt: question.prompt, userAnswer: answer.trim(), correctAnswer: data.display, correct: data.correct, time: timeTaken }])
+        setFeedback(data.correct ? `✅ Correct!${coinMsg} ${corrAns}` : `❌ Incorrect. Answer: ${corrAns}`)
+        setResults(prev => [...prev, { id: question.id, prompt: qPrompt, question: qPrompt, userAnswer: answer.trim(), correctAnswer: corrAns, correct: data.correct, time: timeTaken }])
         // Smooth adaptive adjustment
         if (isAdaptive) {
+          const oldStage = Math.min(3, Math.max(0, Math.floor(adaptScoreRef.current)))
           setAdaptScore(prev => {
             const next = data.correct
               ? Math.min(3, prev + 0.25)  // gentle climb on correct
               : Math.max(0, prev - 0.35)  // slightly steeper drop on wrong
             adaptScoreRef.current = next
+            
+            // Check for promotion
+            const newStage = Math.min(3, Math.max(0, Math.floor(next)))
+            if (newStage > oldStage) {
+              promotionTriggeredRef.current = true
+            }
             return next
           })
         }
@@ -54878,19 +55539,26 @@ function makeQuizApp({ title, subtitle, apiPath, diffLabels, placeholders, tip, 
       if (!question || revealed) return
       submittedRef.current = true
       timer.stop()
-      const payload = { ...question, [answerField || 'userAnswer']: '', solve: true }
+      const payload = question.isConceptual
+        ? { id: question.id, answerOption: '', solve: true }
+        : { ...question, [answerField || 'userAnswer']: '', solve: true }
+      const checkPath = question.isConceptual ? 'conceptual-api' : apiPath
       try {
-        const r = await fetch(`${API}/${apiPath}/check`, {
+        const r = await fetch(`${API}/${checkPath}/check`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' },
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : ''
+          },
           body: JSON.stringify({ ...payload, sessionGoal })
         })
         const data = await r.json()
         setIsCorrect(false); setRevealed(true)
-        const display = data.display || data.correctAnswer || data.answer || ''
+        const qPrompt = question.prompt || question.question || (question.n1 !== undefined ? `${question.n1} ${question.op || '+'} ${question.n2}` : title)
+        const display = data.display || data.correctAnswerText || (data.correctAnswer !== undefined ? String(data.correctAnswer) : '') || data.answer || ''
         const explanation = data.explanation || ''
         setFeedback(`Solution: ${display}${explanation ? '\n' + explanation : ''}`)
-        setResults(prev => [...prev, { prompt: question.prompt, userAnswer: '(solved)', correctAnswer: display, correct: false, time: 0 }])
+        setResults(prev => [...prev, { id: question.id, prompt: qPrompt, question: qPrompt, userAnswer: '(solved)', correctAnswer: display, correct: false, time: 0 }])
       } catch (e) { submittedRef.current = false; console.error(`Failed to solve ${title}:`, e) }
     }
 
@@ -54905,6 +55573,21 @@ function makeQuizApp({ title, subtitle, apiPath, diffLabels, placeholders, tip, 
         setAdaptScore(prev => { const next = Math.max(0, prev - 0.35); adaptScoreRef.current = next; return next })
       }
     }
+
+    useEffect(() => {
+      if (!question || !question.options || revealed) return
+      const h = (e) => {
+        const key = e.key.toUpperCase()
+        if (['A', 'B', 'C', 'D'].includes(key)) {
+          setAnswer(key)
+        } else if (['1', '2', '3', '4'].includes(key)) {
+          const idx = Number(key) - 1
+          setAnswer(['A', 'B', 'C', 'D'][idx])
+        }
+      }
+      window.addEventListener('keydown', h)
+      return () => window.removeEventListener('keydown', h)
+    }, [question, revealed])
 
     const handleKeyDown = (e) => { if (e.key === 'Enter') { e.preventDefault(); if (!revealed) handleSubmit() } }
     const getPlaceholder = () => {
@@ -54986,6 +55669,7 @@ function makeQuizApp({ title, subtitle, apiPath, diffLabels, placeholders, tip, 
             }}>
               Start Quiz
             </button>
+            {extraStartButton}
           </div>
         {isStage3Completed(topicKey, completedTopics) && (
           <div className="transfer-cta-box" style={{ marginTop: '20px', padding: '16px', background: 'var(--clr-hover, rgba(255,255,255,0.03))', borderRadius: '10px', border: '1px solid var(--clr-border)', textAlign: 'center' }}>
@@ -55030,7 +55714,63 @@ function makeQuizApp({ title, subtitle, apiPath, diffLabels, placeholders, tip, 
             <div className="question-prompt" style={{ fontSize: '1.3rem', margin: '20px 0', lineHeight: '1.6', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
               <GlossaryText text={question.prompt} />
             </div>
-            <input className="answer-input" type="text" value={answer} onChange={e => { if (!revealed) setAnswer(e.target.value) }} disabled={revealed} placeholder={getPlaceholder()} onKeyDown={handleKeyDown} autoFocus />
+            <ConceptualVisualDiagram visualType={question.visualType} visualData={question.visualData} />
+            {question.options ? (
+              <div className="mcq-options-container" style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxWidth: '480px', margin: '20px auto', padding: '0 10px' }}>
+                {question.options.map((opt, idx) => {
+                  const letter = ['A', 'B', 'C', 'D'][idx]
+                  const isSelected = answer === letter
+                  const isCorrectChoice = revealed && (letter === (revealedCorrectAnswer || question.answerOption))
+                  const isWrongChoice = revealed && isSelected && !isCorrect
+                  
+                  let cardClass = "mcq-option-card"
+                  if (isSelected) cardClass += " selected"
+                  if (isCorrectChoice) cardClass += " correct"
+                  if (isWrongChoice) cardClass += " wrong"
+                  
+                  return (
+                    <div
+                      key={letter}
+                      className={cardClass}
+                      onClick={() => { if (!revealed) setAnswer(letter) }}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        padding: '12px 16px',
+                        border: isSelected ? '2px solid var(--clr-accent)' : '1px solid var(--clr-border)',
+                        borderRadius: '8px',
+                        cursor: revealed ? 'not-allowed' : 'pointer',
+                        background: isCorrectChoice ? 'rgba(76, 175, 80, 0.15)' : isWrongChoice ? 'rgba(244, 67, 54, 0.15)' : isSelected ? 'var(--clr-bg-soft)' : 'var(--clr-bg-card)',
+                        borderColor: isCorrectChoice ? 'var(--clr-correct)' : isWrongChoice ? 'var(--clr-wrong)' : isSelected ? 'var(--clr-accent)' : 'var(--clr-border)',
+                        transition: 'all 0.2s ease',
+                        textAlign: 'left'
+                      }}
+                    >
+                      <div style={{
+                        width: '24px',
+                        height: '24px',
+                        borderRadius: '50%',
+                        border: '2px solid',
+                        borderColor: isCorrectChoice ? 'var(--clr-correct)' : isWrongChoice ? 'var(--clr-wrong)' : isSelected ? 'var(--clr-accent)' : 'var(--clr-text-soft)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        marginRight: '12px',
+                        fontSize: '0.85rem',
+                        fontWeight: 'bold',
+                        color: isCorrectChoice ? 'var(--clr-correct)' : isWrongChoice ? 'var(--clr-wrong)' : isSelected ? 'var(--clr-accent)' : 'var(--clr-text-soft)',
+                        background: isSelected ? 'rgba(var(--clr-accent-rgb), 0.1)' : 'transparent'
+                      }}>
+                        {letter}
+                      </div>
+                      <span style={{ fontSize: '1rem', color: 'var(--clr-text)' }}>{opt}</span>
+                    </div>
+                  )
+                })}
+              </div>
+            ) : (
+              <input className="answer-input" type="text" value={answer} onChange={e => { if (!revealed) setAnswer(e.target.value) }} disabled={revealed} placeholder={getPlaceholder()} onKeyDown={handleKeyDown} autoFocus />
+            )}
           </div>}
           {!question && loading && <div style={{ textAlign: 'center', padding: '24px', color: 'var(--clr-text-soft)' }}>Loading question…</div>}
           {!question && !loading && loadError && (
@@ -55286,7 +56026,7 @@ const loadQuestion = async () => {
       const r = await fetch(`${API}/dotprod-api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }, body: JSON.stringify({ ...payload, sessionGoal }) })
       const data = await r.json()
       setIsCorrect(data.correct); setRevealed(true)
-      if (data.correct) setScore(s => s + 1)
+      if (data.correct) setScore(s => s + 1);
       (() => {
         const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
         if (data.correct) {
@@ -55554,14 +56294,40 @@ const DiffApp = makeQuizApp({
   placeholders: 'e.g. 12 or -3/2',
 })
 
-const BasesApp = makeQuizApp({
+const BasesQuizApp = makeQuizApp({
   title: 'Number Bases', subtitle: 'Binary, decimal, hexadecimal', apiPath: 'bases-api', topicKey: 'number-bases',
   diffLabels: { easy: 'Easy — Dec→Bin', medium: 'Medium — Bin→Dec', hard: 'Hard — Dec→Hex', extrahard: 'Extra Hard — Bin add / Hex→Bin' },
   placeholders: (q, d) => d === 'medium' ? 'e.g. 42' : d === 'hard' ? 'e.g. FF' : 'e.g. 101010',
 })
 
+function BasesApp(props) {
+  const [showGuessLab, setShowGuessLab] = useState(false)
+
+  if (showGuessLab) {
+    return <GuessNumberApp onBack={() => setShowGuessLab(false)} backLabel="Number Bases" />
+  }
+
+  return (
+    <BasesQuizApp
+      {...props}
+      extraStartButton={
+        <button
+          type="button"
+          onClick={() => setShowGuessLab(true)}
+          style={{
+            marginTop: '16px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '6px',
+            padding: '10px 24px', color: 'var(--clr-text-soft)', fontWeight: 600, fontSize: '0.9rem', cursor: 'pointer'
+          }}
+        >
+          Guess the Number — Binary magic trick
+        </button>
+      }
+    />
+  )
+}
+
 const CircleThApp = makeQuizApp({
-  title: 'Circle Theorems', subtitle: 'Angles, tangents, cyclic quads', apiPath: 'circle-api', topicKey: 'circle-theorems',
+  title: 'Circle Theorems', subtitle: 'Angles, tangents, cyclic quads', apiPath: 'circleth-api', topicKey: 'circle-theorems',
   diffLabels: { easy: 'Easy — Semicircle', medium: 'Medium — Centre/Circum', hard: 'Hard — Cyclic quad', extrahard: 'Extra Hard — Tangent' },
   placeholders: 'e.g. 45',
 })
@@ -56031,6 +56797,7 @@ function GymApp({ onBack }) {
   const [loading, setLoading] = useState(false)
   const [loadError, setLoadError] = useState('')
   const timer = useTimer()
+  const finished = phase === 'finished'
   const { hintsUsedCount, xpBreakdown, bonusLoading } = useQuizHintsAndXp('gym', finished, score, totalQ, typeof isCorrect !== 'undefined' ? (isCorrect || false) : false, results);
   const sessionGoal = 'standard'
   const isAdaptive = true
@@ -56498,6 +57265,76 @@ const GSTApp = makeQuizApp({
   placeholders: 'e.g. 180',
 })
 
+function GSTPage(props) {
+  const [learningPhase, setLearningPhase] = useState('select'); // 'select', 'learn', 'test'
+  
+  const [showQuizBelow, setShowQuizBelow] = useState(false);
+  const quizRef = useRef(null);
+
+  const startQuizBelow = () => {
+    setShowQuizBelow(true);
+    setTimeout(() => {
+      quizRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  };
+
+  if (learningPhase === 'select') {
+    return (
+      <div className="app-shell" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: '40px' }}>
+        <div className="card" style={{ maxWidth: 900, width: '90%', padding: '3rem', color: 'var(--clr-text)', textAlign: 'center', borderRadius: '24px', boxShadow: '0 10px 30px rgba(0,0,0,0.05)', background: 'var(--clr-card)' }}>
+          <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+            <button className="kid-btn-secondary" onClick={props.onBack} style={{ padding: '8px 16px', borderRadius: '20px', fontWeight: 'bold', border: 'none', background: 'rgba(0,0,0,0.05)', cursor: 'pointer', color: 'var(--clr-text)' }}>
+              ← Back to Home
+            </button>
+          </div>
+          <h1 style={{ marginBottom: 12, fontSize: '2.8rem', color: 'var(--clr-accent, #FF7E67)', fontWeight: '800' }}>
+            GST
+          </h1>
+          <p style={{ fontSize: '1.25rem', opacity: 0.8, fontWeight: '500', marginBottom: 40 }}>
+            Goods & Services Tax
+          </p>
+          <div style={{ display: 'flex', gap: '20px', justifyContent: 'center', flexWrap: 'wrap' }}>
+            <button onClick={() => setLearningPhase('learn')} style={{ flex: '1 1 250px', maxWidth: '300px', padding: '30px', borderRadius: '16px', background: 'var(--clr-card)', border: '2px solid #2ea043', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', transition: 'transform 0.2s', boxShadow: '0 4px 10px rgba(0,0,0,0.05)' }}>
+              <span style={{ fontSize: '3rem' }}>📖</span>
+              <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--clr-text)' }}>Learn</span>
+              <span style={{ color: 'var(--clr-text-soft)' }}>Understand GST concepts step by step</span>
+            </button>
+            <button onClick={() => setLearningPhase('test')} style={{ flex: '1 1 250px', maxWidth: '300px', padding: '30px', borderRadius: '16px', background: 'var(--clr-card)', border: '2px solid #0275d8', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', transition: 'transform 0.2s', boxShadow: '0 4px 10px rgba(0,0,0,0.05)' }}>
+              <span style={{ fontSize: '3rem' }}>📝</span>
+              <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--clr-text)' }}>Test</span>
+              <span style={{ color: 'var(--clr-text-soft)' }}>Jump straight to the GST quiz</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (learningPhase === 'learn') {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+        <GSTLearnPage 
+          onStartTest={startQuizBelow} 
+          onBack={props.onBack} 
+        />
+        {showQuizBelow && (
+          <div ref={quizRef} className="fade-in" style={{ paddingBottom: '40px', marginTop: '20px' }}>
+            <div style={{ textAlign: 'center', margin: '40px 0 20px', padding: '20px', borderTop: '2px dashed rgba(0,0,0,0.1)' }}>
+               <h2 style={{ color: 'var(--clr-text)', fontSize: '2rem' }}>📝 GST Quiz</h2>
+               <p style={{ color: 'var(--clr-text-soft)' }}>Your learning is above. Good luck on the test!</p>
+            </div>
+            <GSTApp {...props} onBack={props.onBack} />
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (learningPhase === 'test') {
+    return <GSTApp {...props} onBack={props.onBack} />;
+  }
+}
+
 const SectionApp = makeQuizApp({
   title: 'Section Formula', subtitle: 'Midpoint, section, centroid', apiPath: 'section-api', topicKey: 'section-formula',
   diffLabels: { easy: 'Easy — Midpoint', medium: 'Medium — Internal division', hard: 'Hard — Find ratio', extrahard: 'Extra Hard — Centroid' },
@@ -56528,19 +57365,7 @@ const DiffEqApp = makeQuizApp({
   placeholders: (q, d) => d === 'hard' ? 'yes or no' : 'e.g. 2',
 })
 
-/* ── Tatsavit App ─────────────────────────────────── */
-// Algebra Simplification Drill — 3 topics, 13 levels
-const ALGEBRA_TOPICS = [
-  { name: 'Exponent Rules', levels: 5, startLevel: 1 },
-  { name: 'Fractions & Negative Exponents', levels: 4, startLevel: 6 },
-  { name: 'Like Terms', levels: 4, startLevel: 10 }
-]
-
-const Sup = ({ base, exp }) => (
-  <span>{base}<sup style={{ fontSize: '0.7em' }}>{exp}</sup></span>
-)
-
-const Frac = ({ n, d, size }) => {
+export const Frac = ({ n, d, size }) => {
   const sz = size || '1em'
   return (
     <span style={{
@@ -56556,605 +57381,6 @@ const Frac = ({ n, d, size }) => {
       <span style={{ padding: '3px 8px 2px', fontSize: '0.85em' }}>{d}</span>
     </span>
   )
-}
-
-// Serialize a React element tree into a stable string so two visually
-// identical choices (e.g. a^4 and a^4 produced by different formulas that
-// happened to collide on the same random inputs) compare equal.
-const jsxKey = (node) => {
-  if (node == null || typeof node === 'boolean') return ''
-  if (typeof node === 'string' || typeof node === 'number') return String(node)
-  if (Array.isArray(node)) return '[' + node.map(jsxKey).join('|') + ']'
-  if (typeof node === 'object' && node.props) {
-    const typeStr = typeof node.type === 'function'
-      ? (node.type.displayName || node.type.name || 'fn')
-      : (node.type || 'frag')
-    const { children, ...rest } = node.props
-    const propsStr = Object.keys(rest).sort()
-      .map(k => `${k}:${jsxKey(rest[k])}`).join(',')
-    return `<${typeStr}|${propsStr}>${jsxKey(children)}`
-  }
-  return ''
-}
-
-const choicesAllUnique = (choices) => {
-  const keys = new Set()
-  for (const c of choices) {
-    const k = jsxKey(c.jsx)
-    if (keys.has(k)) return false
-    keys.add(k)
-  }
-  return true
-}
-
-const generateQuestion = (level) => {
-  const gen =
-    (level >= 1 && level <= 5) ? () => generateExponentQuestion(level)
-      : (level >= 6 && level <= 9) ? () => generateNegativeExponentQuestion(level)
-        : (level >= 10 && level <= 13) ? () => generateLikeTermsQuestion(level)
-          : () => generateExponentQuestion(1)
-
-  // Retry with fresh random parameters until all four choices are distinct.
-  // Collisions are rare for most levels but common for a few specific
-  // parameter combinations (e.g. m=n=2 in Level 1 makes a^(m+n) = a^(m·n)).
-  let q = gen()
-  for (let i = 0; i < 100 && q && !choicesAllUnique(q.choices); i++) {
-    q = gen()
-  }
-  // Last-resort safety net: if we somehow still have duplicates, drop them
-  // so the user never sees two identical options.
-  if (q && !choicesAllUnique(q.choices)) {
-    const seen = new Set()
-    q.choices = q.choices.filter(c => {
-      const k = jsxKey(c.jsx)
-      if (seen.has(k)) return false
-      seen.add(k)
-      return true
-    })
-  }
-  return q
-}
-
-const generateExponentQuestion = (level) => {
-  const topicName = 'Exponent Rules'
-
-  if (level === 1) {
-    // Product rule: a^m · a^n = a^(m+n)
-    const m = 2 + Math.floor(Math.random() * 4)
-    const n = 2 + Math.floor(Math.random() * 4)
-    const correct = m + n
-    const questionJSX = <span><Sup base="a" exp={m} /> · <Sup base="a" exp={n} /> = ?</span>
-    const distractors = [
-      { jsx: <Sup base="a" exp={m * n} />, isCorrect: false }, // multiply instead of add
-      { jsx: <Sup base="a" exp={m - n} />, isCorrect: false }, // subtract
-      { jsx: <Sup base="a" exp={m} />, isCorrect: false } // first only
-    ]
-    const choices = [{ jsx: <Sup base="a" exp={correct} />, isCorrect: true }, ...distractors].sort(() => Math.random() - 0.5)
-    return { questionJSX, choices, levelName: `${topicName} - Level ${level}` }
-  }
-
-  if (level === 2) {
-    // Quotient rule: a^m / a^n = a^(m-n)
-    const m = 5 + Math.floor(Math.random() * 4)
-    const n = 2 + Math.floor(Math.random() * 3)
-    const correct = m - n
-    const questionJSX = <span><Frac n={<Sup base="a" exp={m} />} d={<Sup base="a" exp={n} />} /> = ?</span>
-    const distractors = [
-      { jsx: <Sup base="a" exp={Math.round(m / n)} />, isCorrect: false },
-      { jsx: <Sup base="a" exp={m + n} />, isCorrect: false },
-      { jsx: <Sup base="a" exp={n} />, isCorrect: false }
-    ]
-    const choices = [{ jsx: <Sup base="a" exp={correct} />, isCorrect: true }, ...distractors].sort(() => Math.random() - 0.5)
-    return { questionJSX, choices, levelName: `${topicName} - Level ${level}` }
-  }
-
-  if (level === 3) {
-    // Power rule: (a^m)^n = a^(m·n)
-    const m = 2 + Math.floor(Math.random() * 3)
-    const n = 2 + Math.floor(Math.random() * 3)
-    const correct = m * n
-    const questionJSX = <span>(<Sup base="a" exp={m} /><sup style={{ fontSize: '0.7em' }}>)</sup><sup style={{ fontSize: '0.7em' }}>{n}</sup> = ?</span>
-    const distractors = [
-      { jsx: <Sup base="a" exp={m + n} />, isCorrect: false },
-      { jsx: <Sup base="a" exp={m} />, isCorrect: false },
-      { jsx: <Sup base="a" exp={m - n} />, isCorrect: false }
-    ]
-    const choices = [{ jsx: <Sup base="a" exp={correct} />, isCorrect: true }, ...distractors].sort(() => Math.random() - 0.5)
-    return { questionJSX, choices, levelName: `${topicName} - Level ${level}` }
-  }
-
-  if (level === 4) {
-    // Coefficients: (2a^3)(3a^2) = 6a^5
-    const c1 = 2 + Math.floor(Math.random() * 5)
-    const c2 = 2 + Math.floor(Math.random() * 5)
-    const e1 = 2 + Math.floor(Math.random() * 3)
-    const e2 = 2 + Math.floor(Math.random() * 3)
-    const correctCoeff = c1 * c2
-    const correctExp = e1 + e2
-    const questionJSX = <span>({c1}<Sup base="a" exp={e1} />)({c2}<Sup base="a" exp={e2} />) = ?</span>
-    const distractors = [
-      { jsx: <span>{c1 + c2}<Sup base="a" exp={correctExp} /></span>, isCorrect: false },
-      { jsx: <span>{correctCoeff}<Sup base="a" exp={e1 * e2} /></span>, isCorrect: false },
-      { jsx: <span>{correctCoeff}<Sup base="a" exp={e1 + e2 + 1} /></span>, isCorrect: false }
-    ]
-    const choices = [{ jsx: <span>{correctCoeff}<Sup base="a" exp={correctExp} /></span>, isCorrect: true }, ...distractors].sort(() => Math.random() - 0.5)
-    return { questionJSX, choices, levelName: `${topicName} - Level ${level}` }
-  }
-
-  if (level === 5) {
-    // Combined: (a^4 · a^3) / a^2 = a^5
-    const a = 2 + Math.floor(Math.random() * 3)
-    const b = 2 + Math.floor(Math.random() * 3)
-    const c = 1 + Math.floor(Math.random() * 2)
-    const correct = a + b - c
-    const questionJSX = <span><Frac n={<span><Sup base="a" exp={a} /> · <Sup base="a" exp={b} /></span>} d={<Sup base="a" exp={c} />} /> = ?</span>
-    const distractors = [
-      { jsx: <Sup base="a" exp={a + b} />, isCorrect: false },
-      { jsx: <Sup base="a" exp={a + b + c} />, isCorrect: false },
-      { jsx: <Sup base="a" exp={(a + b) * c} />, isCorrect: false }
-    ]
-    const choices = [{ jsx: <Sup base="a" exp={correct} />, isCorrect: true }, ...distractors].sort(() => Math.random() - 0.5)
-    return { questionJSX, choices, levelName: `${topicName} - Level ${level}` }
-  }
-}
-
-const generateNegativeExponentQuestion = (level) => {
-  const topicName = 'Fractions & Negative Exponents'
-
-  if (level === 6) {
-    // a^-n = 1/a^n
-    const n = 2 + Math.floor(Math.random() * 3)
-    const questionJSX = <span><Sup base="a" exp={-n} /> = ?</span>
-    const distractors = [
-      { jsx: <span>-<Sup base="a" exp={n} /></span>, isCorrect: false },
-      { jsx: <Sup base="a" exp={n} />, isCorrect: false },
-      { jsx: <Frac n={<span>-1</span>} d={<Sup base="a" exp={n} />} />, isCorrect: false }
-    ]
-    const correct = <Frac n={<span>1</span>} d={<Sup base="a" exp={n} />} />
-    const choices = [{ jsx: correct, isCorrect: true }, ...distractors].sort(() => Math.random() - 0.5)
-    return { questionJSX, choices, levelName: `${topicName} - Level ${level}` }
-  }
-
-  if (level === 7) {
-    // (p/q)^-exp = (q/p)^exp = q^exp / p^exp
-    const p = 2 + Math.floor(Math.random() * 4)
-    let q = 2 + Math.floor(Math.random() * 4)
-    if (q === p) q = p + 1 // avoid p/p
-    const exp = 2
-    const numResult = Math.pow(q, exp)
-    const denResult = Math.pow(p, exp)
-    const questionJSX = <span>(<Frac n={p} d={q} />)<sup style={{ fontSize: '0.7em' }}>⁻{exp}</sup> = ?</span>
-    const distractors = [
-      { jsx: <Frac n={Math.pow(p, exp)} d={Math.pow(q, exp)} />, isCorrect: false },
-      { jsx: <Frac n={p * exp} d={q * exp} />, isCorrect: false },
-      { jsx: <span>-<Frac n={numResult} d={denResult} /></span>, isCorrect: false }
-    ]
-    const choices = [{ jsx: <Frac n={numResult} d={denResult} />, isCorrect: true }, ...distractors].sort(() => Math.random() - 0.5)
-    return { questionJSX, choices, levelName: `${topicName} - Level ${level}` }
-  }
-
-  if (level === 8) {
-    // a^-3 · a^5 = a^2
-    const m = 2 + Math.floor(Math.random() * 3)
-    const n = 3 + Math.floor(Math.random() * 4)
-    const correct = n - m
-    const questionJSX = <span><Sup base="a" exp={-m} /> · <Sup base="a" exp={n} /> = ?</span>
-    const distractors = [
-      { jsx: <Sup base="a" exp={n} />, isCorrect: false },
-      { jsx: <Sup base="a" exp={-m} />, isCorrect: false },
-      { jsx: <Sup base="a" exp={m + n} />, isCorrect: false }
-    ]
-    const choices = [{ jsx: <Sup base="a" exp={correct} />, isCorrect: true }, ...distractors].sort(() => Math.random() - 0.5)
-    return { questionJSX, choices, levelName: `${topicName} - Level ${level}` }
-  }
-
-  if (level === 9) {
-    // (x^-2 y^3)^2 = y^6 / x^4  (equivalently x^-4 y^6 — so that form must NOT appear as a distractor)
-    const exp = 2
-    const questionJSX = <span>(<Sup base="x" exp={-2} /><Sup base="y" exp={3} /><sup style={{ fontSize: '0.7em' }}>)</sup><sup style={{ fontSize: '0.7em' }}>{exp}</sup> = ?</span>
-    const distractors = [
-      // Common error: applied outer exponent only to y, left x^-2 alone
-      { jsx: <span><Sup base="x" exp={-2} /><Sup base="y" exp={6} /></span>, isCorrect: false },
-      // Error: forgot to double the x exponent (kept x^2 in the denominator)
-      { jsx: <Frac n={<Sup base="y" exp={6} />} d={<Sup base="x" exp={2} />} />, isCorrect: false },
-      // Error: flipped the fraction the wrong way
-      { jsx: <Frac n={<Sup base="x" exp={4} />} d={<Sup base="y" exp={6} />} />, isCorrect: false }
-    ]
-    const choices = [{ jsx: <Frac n={<Sup base="y" exp={6} />} d={<Sup base="x" exp={4} />} />, isCorrect: true }, ...distractors].sort(() => Math.random() - 0.5)
-    return { questionJSX, choices, levelName: `${topicName} - Level ${level}` }
-  }
-}
-
-const generateLikeTermsQuestion = (level) => {
-  const topicName = 'Like Terms'
-
-  if (level === 10) {
-    // 3x + 5x = 8x
-    const c1 = 2 + Math.floor(Math.random() * 7)
-    const c2 = 2 + Math.floor(Math.random() * 7)
-    const correct = c1 + c2
-    const questionJSX = <span>{c1}x + {c2}x = ?</span>
-    const distractors = [
-      { jsx: <span>{c1 + c2}x<sup style={{ fontSize: '0.7em' }}>2</sup></span>, isCorrect: false },
-      { jsx: <span>{c1 * c2}x</span>, isCorrect: false },
-      { jsx: <span>{c1}x</span>, isCorrect: false }
-    ]
-    const choices = [{ jsx: <span>{correct}x</span>, isCorrect: true }, ...distractors].sort(() => Math.random() - 0.5)
-    return { questionJSX, choices, levelName: `${topicName} - Level ${level}` }
-  }
-
-  if (level === 11) {
-    // 7a^2 - 3a^2 = 4a^2
-    const c1 = 5 + Math.floor(Math.random() * 5)
-    const c2 = 2 + Math.floor(Math.random() * Math.min(4, c1 - 1))
-    const correct = c1 - c2
-    const exp = 2
-    const questionJSX = <span>{c1}<Sup base="a" exp={exp} /> - {c2}<Sup base="a" exp={exp} /> = ?</span>
-    const distractors = [
-      { jsx: <span>{correct}<Sup base="a" exp={exp * 2} /></span>, isCorrect: false },
-      { jsx: <span>{c1 - c2}a</span>, isCorrect: false },
-      { jsx: <span>{c1}a</span>, isCorrect: false }
-    ]
-    const choices = [{ jsx: <span>{correct}<Sup base="a" exp={exp} /></span>, isCorrect: true }, ...distractors].sort(() => Math.random() - 0.5)
-    return { questionJSX, choices, levelName: `${topicName} - Level ${level}` }
-  }
-
-  if (level === 12) {
-    // 2ab + 5ab - ab = 6ab
-    const c1 = 1 + Math.floor(Math.random() * 4)
-    const c2 = 3 + Math.floor(Math.random() * 5)
-    const c3 = 1 + Math.floor(Math.random() * 3)
-    const correct = c1 + c2 - c3
-    const questionJSX = <span>{c1}ab + {c2}ab - {c3}ab = ?</span>
-    const distractors = [
-      { jsx: <span>{c1 + c2 + c3}ab</span>, isCorrect: false },
-      { jsx: <span>{c1 + c2}ab</span>, isCorrect: false },
-      { jsx: <span>{c1 * c2 * c3}ab</span>, isCorrect: false }
-    ]
-    const choices = [{ jsx: <span>{correct}ab</span>, isCorrect: true }, ...distractors].sort(() => Math.random() - 0.5)
-    return { questionJSX, choices, levelName: `${topicName} - Level ${level}` }
-  }
-
-  if (level === 13) {
-    // 3x^2y + 2xy^2 - x^2y = 2x^2y + 2xy^2
-    const c1 = 2 + Math.floor(Math.random() * 3)
-    const c2 = 1 + Math.floor(Math.random() * 3)
-    const c3 = 1 + Math.floor(Math.random() * Math.min(c1, 3))
-    const correctC1 = c1 - c3
-    const questionJSX = <span>{c1}x<sup style={{ fontSize: '0.7em' }}>2</sup>y + {c2}xy<sup style={{ fontSize: '0.7em' }}>2</sup> - {c3}x<sup style={{ fontSize: '0.7em' }}>2</sup>y = ?</span>
-    const distractors = [
-      { jsx: <span>{c1 - c3 + c2}xy</span>, isCorrect: false },
-      { jsx: <span>{c1 + c2 - c3}x<sup style={{ fontSize: '0.7em' }}>2</sup>y<sup style={{ fontSize: '0.7em' }}>2</sup></span>, isCorrect: false },
-      { jsx: <span>{c1}x<sup style={{ fontSize: '0.7em' }}>2</sup>y - {c2}xy<sup style={{ fontSize: '0.7em' }}>2</sup></span>, isCorrect: false }
-    ]
-    const correctJSX = <span>{correctC1}x<sup style={{ fontSize: '0.7em' }}>2</sup>y + {c2}xy<sup style={{ fontSize: '0.7em' }}>2</sup></span>
-    const choices = [{ jsx: correctJSX, isCorrect: true }, ...distractors].sort(() => Math.random() - 0.5)
-    return { questionJSX, choices, levelName: `${topicName} - Level ${level}` }
-  }
-}
-
-function TatsavitApp({ onBack }) {
-  const [homeScreen, setHomeScreen] = useState(true)
-  const [drillingScreen, setDrillingScreen] = useState(false)
-  const [summaryScreen, setSummaryScreen] = useState(false)
-
-  const [level, setLevel] = useState(1)
-  const [streak, setStreak] = useState(0)
-  const [score, setScore] = useState(0)
-  const [currentQuestion, setCurrentQuestion] = useState(null)
-  const [revealed, setRevealed] = useState(false)
-  const [selectedChoice, setSelectedChoice] = useState(null)
-  const [questionsAnswered, setQuestionsAnswered] = useState([])
-  const [feedback, setFeedback] = useState('')
-
-  const loadQuestion = () => {
-    const q = generateQuestion(level)
-    setCurrentQuestion(q)
-    setRevealed(false)
-    setSelectedChoice(null)
-    setFeedback('')
-  }
-
-  const startDrill = () => {
-    setHomeScreen(false)
-    setDrillingScreen(true)
-    setSummaryScreen(false)
-    setLevel(1); levelRef.current = 1
-    setStreak(0); streakRef.current = 0
-    setScore(0)
-    setQuestionsAnswered([])
-    // Generate L1 question directly (level state not yet updated)
-    const q = generateQuestion(1)
-    setCurrentQuestion(q)
-    setRevealed(false)
-    setSelectedChoice(null)
-    setFeedback('')
-  }
-
-  const levelRef = useRef(1)
-  const streakRef = useRef(0)
-
-  const handleChoiceClick = (choiceIdx) => {
-    if (revealed) return
-    const choice = currentQuestion.choices[choiceIdx]
-    setSelectedChoice(choiceIdx)
-    setRevealed(true)
-    if (choice.isCorrect) {
-      setScore(s => s + 1)
-      streakRef.current += 1
-      setStreak(streakRef.current)
-      setFeedback('Correct!')
-      setQuestionsAnswered(prev => [...prev, { levelName: currentQuestion.levelName, userChoice: choiceIdx, correct: true }])
-      if (streakRef.current >= 3 && levelRef.current < 13) {
-        setTimeout(() => {
-          streakRef.current = 0
-          setStreak(0)
-          levelRef.current = levelRef.current + 1
-          setLevel(levelRef.current)
-          const q = generateQuestion(levelRef.current)
-          setCurrentQuestion(q); setRevealed(false); setSelectedChoice(null); setFeedback('')
-        }, 1200)
-      } else {
-        setTimeout(() => {
-          const q = generateQuestion(levelRef.current)
-          setCurrentQuestion(q); setRevealed(false); setSelectedChoice(null); setFeedback('')
-        }, 1200)
-      }
-    } else {
-      setFeedback('Incorrect')
-      streakRef.current = 0
-      setStreak(0)
-      setTimeout(() => {
-        if (levelRef.current > 1) {
-          levelRef.current = levelRef.current - 1
-          setLevel(levelRef.current)
-        }
-        const q = generateQuestion(levelRef.current)
-        setCurrentQuestion(q); setRevealed(false); setSelectedChoice(null); setFeedback('')
-      }, 1200)
-    }
-  }
-
-  const goToSummary = () => {
-    setDrillingScreen(false)
-    setSummaryScreen(true)
-    setHomeScreen(false)
-  }
-
-  const goHome = () => {
-    setHomeScreen(true)
-    setDrillingScreen(false)
-    setSummaryScreen(false)
-  }
-
-  const maxLevelReached = levelRef.current
-
-  const baseStyles = {
-    container: {
-      maxWidth: '620px',
-      margin: '0 auto',
-      padding: '20px',
-      background: 'var(--clr-bg)',
-      color: 'var(--clr-text)',
-      fontFamily: 'var(--font-body)',
-      minHeight: '100vh',
-      display: 'flex',
-      flexDirection: 'column'
-    },
-    card: {
-      background: 'var(--clr-card)',
-      border: '1px solid var(--clr-border)',
-      borderRadius: 'var(--radius)',
-      padding: '24px',
-      marginBottom: '16px',
-      boxShadow: 'var(--shadow-card)',
-      textAlign: 'center'
-    },
-    title: {
-      fontSize: '2rem',
-      fontWeight: 600,
-      fontFamily: 'var(--font-display)',
-      marginBottom: '8px',
-      color: 'var(--clr-accent)'
-    },
-    subtitle: {
-      fontSize: '0.95rem',
-      color: 'var(--clr-text-soft)',
-      marginBottom: '16px',
-      lineHeight: 1.5
-    },
-    button: {
-      padding: '12px 24px',
-      borderRadius: 'var(--radius-sm)',
-      border: 'none',
-      background: 'var(--clr-accent)',
-      color: '#fff',
-      fontSize: '1rem',
-      fontWeight: 500,
-      cursor: 'pointer',
-      transition: 'var(--transition)',
-      marginBottom: '8px'
-    },
-    buttonSecondary: {
-      padding: '12px 24px',
-      borderRadius: 'var(--radius-sm)',
-      border: '1px solid var(--clr-accent)',
-      background: 'transparent',
-      color: 'var(--clr-accent)',
-      fontSize: '1rem',
-      fontWeight: 500,
-      cursor: 'pointer',
-      transition: 'var(--transition)',
-      marginRight: '8px'
-    },
-    buttonRow: {
-      display: 'flex',
-      gap: '8px',
-      justifyContent: 'center',
-      marginTop: '20px',
-      flexWrap: 'wrap'
-    },
-    questionBox: {
-      background: 'var(--clr-surface)',
-      border: '1px solid var(--clr-border)',
-      borderRadius: 'var(--radius)',
-      padding: '24px',
-      marginBottom: '20px',
-      fontSize: '1.6rem',
-      fontWeight: 600,
-      lineHeight: 1.8,
-      color: 'var(--clr-text)'
-    },
-    choiceButton: {
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: '16px',
-      margin: '8px 0',
-      borderRadius: 'var(--radius-sm)',
-      border: '2px solid var(--clr-border)',
-      background: 'var(--clr-input)',
-      fontSize: '1.1rem',
-      fontWeight: 500,
-      cursor: 'pointer',
-      transition: 'var(--transition)',
-      minHeight: '56px'
-    },
-    progressPill: {
-      display: 'inline-block',
-      padding: '8px 16px',
-      borderRadius: '20px',
-      background: 'var(--clr-surface)',
-      color: 'var(--clr-text)',
-      fontSize: '0.9rem',
-      fontWeight: 500,
-      marginRight: '8px',
-      marginBottom: '8px',
-      border: '1px solid var(--clr-border)'
-    }
-  }
-
-  // ─── Home Screen ───
-  if (homeScreen && !drillingScreen && !summaryScreen) {
-    return (
-      <div style={baseStyles.container}>
-        <button onClick={onBack} style={{ ...baseStyles.buttonSecondary, alignSelf: 'flex-start', marginBottom: '16px' }}>← Home</button>
-        <div style={baseStyles.card}>
-          <h1 style={baseStyles.title}>Tatsavit</h1>
-          <p style={baseStyles.subtitle}>Algebra Simplification Drill</p>
-          <p style={{ fontSize: '0.95rem', color: 'var(--clr-text-soft)', marginBottom: '16px', lineHeight: 1.6 }}>
-            Master algebra step by step. Starting with exponent rules, moving to fractions and negative exponents, and ending with combining like terms.
-          </p>
-          <div style={{ textAlign: 'left', marginBottom: '16px', fontSize: '0.9rem', color: 'var(--clr-text-soft)' }}>
-            <strong style={{ color: 'var(--clr-accent)' }}>How it works:</strong>
-            <ul style={{ marginTop: '8px', paddingLeft: '20px' }}>
-              <li>Start at Level 1</li>
-              <li>3 correct answers in a row → advance to next level</li>
-              <li>Wrong answer → drop back one level (minimum Level 1)</li>
-              <li>13 levels total across 3 topics</li>
-            </ul>
-          </div>
-          <div style={baseStyles.buttonRow}>
-            <button onClick={startDrill} style={baseStyles.button}>Start Drill</button>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  // ─── Drilling Screen ───
-  if (drillingScreen && !homeScreen && !summaryScreen) {
-    const levelInfo = (() => {
-      if (level >= 1 && level <= 5) return 'Exponent Rules'
-      if (level >= 6 && level <= 9) return 'Fractions & Negative Exponents'
-      if (level >= 10 && level <= 13) return 'Like Terms'
-      return 'Algebra'
-    })()
-
-    const choiceLetters = ['A', 'B', 'C', 'D']
-
-    return (
-      <div style={baseStyles.container}>
-        <button onClick={onBack} style={{ ...baseStyles.buttonSecondary, alignSelf: 'flex-start', marginBottom: '16px' }}>← Home</button>
-        <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '16px' }}>
-          <div style={baseStyles.progressPill}>Level {level}</div>
-          <div style={baseStyles.progressPill}>{levelInfo}</div>
-          <div style={{ ...baseStyles.progressPill, background: 'var(--clr-accent)', color: '#fff', border: 'none' }}>Streak: {streak}</div>
-        </div>
-
-        {currentQuestion && (
-          <>
-            <div style={baseStyles.questionBox}>
-              {currentQuestion.questionJSX}
-            </div>
-
-            <div>
-              {currentQuestion.choices.map((choice, idx) => {
-                let choiceStyle = { ...baseStyles.choiceButton }
-                if (selectedChoice === idx && revealed) {
-                  if (choice.isCorrect) {
-                    choiceStyle.background = 'var(--clr-correct-bg)'
-                    choiceStyle.borderColor = 'var(--clr-correct)'
-                    choiceStyle.color = 'var(--clr-correct)'
-                  } else {
-                    choiceStyle.background = 'var(--clr-wrong-bg)'
-                    choiceStyle.borderColor = 'var(--clr-wrong)'
-                    choiceStyle.color = 'var(--clr-wrong)'
-                  }
-                }
-                return (
-                  <button
-                    key={idx}
-                    style={choiceStyle}
-                    onClick={() => handleChoiceClick(idx)}
-                    disabled={revealed}
-                  >
-                    <span style={{ marginRight: '12px', fontWeight: 700, fontSize: '1.2rem' }}>{choiceLetters[idx]}:</span>
-                    <span>{choice.jsx}</span>
-                  </button>
-                )
-              })}
-            </div>
-
-            {revealed && feedback && (
-              <div style={{ textAlign: 'center', marginTop: '16px', padding: '12px', borderRadius: 'var(--radius-sm)', background: selectedChoice >= 0 && currentQuestion.choices[selectedChoice].isCorrect ? 'var(--clr-correct-bg)' : 'var(--clr-wrong-bg)', color: selectedChoice >= 0 && currentQuestion.choices[selectedChoice].isCorrect ? 'var(--clr-correct)' : 'var(--clr-wrong)', fontSize: '1rem', fontWeight: 500 }}>
-                {feedback}
-              </div>
-            )}
-          </>
-        )}
-
-        <div style={baseStyles.buttonRow}>
-          <button onClick={goToSummary} style={{ ...baseStyles.buttonSecondary, marginRight: 0 }}>Finish Drill</button>
-        </div>
-      </div>
-    )
-  }
-
-  // ─── Summary Screen ───
-  if (summaryScreen && !homeScreen && !drillingScreen) {
-    return (
-      <div style={baseStyles.container}>
-        <button onClick={onBack} style={{ ...baseStyles.buttonSecondary, alignSelf: 'flex-start', marginBottom: '16px' }}>← Home</button>
-        <div style={baseStyles.card}>
-          <h2 style={{ fontSize: '1.8rem', marginBottom: '16px' }}>Drill Complete!</h2>
-          <p style={{ fontSize: '2rem', fontWeight: 600, color: 'var(--clr-accent)', marginBottom: '8px' }}>Score: {score}</p>
-          <p style={{ fontSize: '1rem', color: 'var(--clr-text-soft)', marginBottom: '16px' }}>
-            Highest level reached: <strong style={{ color: 'var(--clr-accent)' }}>Level {maxLevelReached}</strong>
-          </p>
-          <p style={{ fontSize: '0.9rem', color: 'var(--clr-text-soft)', marginBottom: '20px', lineHeight: 1.6 }}>
-            You answered {questionsAnswered.length} question{questionsAnswered.length !== 1 ? 's' : ''}. Keep practicing to master all topics!
-          </p>
-          <div style={baseStyles.buttonRow}>
-            <button onClick={startDrill} style={baseStyles.button}>Try Again</button>
-            <button onClick={goHome} style={{ ...baseStyles.button, background: 'var(--clr-text-soft)' }}>Back to Home</button>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  return null
 }
 
 /* ── Squaring App ──────────────────────────────────── */
@@ -57271,7 +57497,7 @@ const loadQuestion = async () => {
       const r = await fetch(`${API}/squaring-api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }, body: JSON.stringify({  ...question, userAnswer, sessionGoal }) })
       const data = await r.json()
       setIsCorrect(data.correct); setRevealed(true)
-      if (data.correct) setScore(s => s + 1)
+      if (data.correct) setScore(s => s + 1);
       (() => {
         const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
         if (data.correct) {
@@ -57455,7 +57681,7 @@ const loadQuestion = async () => {
 //   Card 3 → bit 2 (4, 5, 6, 7, 12, 13, 14, 15, …)
 //   Card 4 → bit 3 (8–15, 24–31)
 //   Card 5 → bit 4 (16–31)
-function GuessNumberApp({ onBack }) {
+function GuessNumberApp({ onBack, backLabel }) {
   const [phase, setPhase] = useState('intro') // intro | playing | done
   const [cardIndex, setCardIndex] = useState(0) // 0–4
   const [guessedTotal, setGuessedTotal] = useState(0)
@@ -57500,7 +57726,7 @@ function GuessNumberApp({ onBack }) {
   return (
     <>
       <div className="header-row">
-        <button className="back-button" onClick={onBack}>← Home</button>
+        <button className="back-button" onClick={onBack}>{backLabel ? (backLabel.startsWith('←') ? backLabel : `← ${backLabel}`) : '← Home'}</button>
       </div>
       <h1>Guess the Number</h1>
       <p className="subtitle">Think of a number from 0 to 31 — I'll find it!</p>
@@ -57660,7 +57886,7 @@ const RANDOM_MIX_TOPICS = [
   { key: 'log', name: 'Logarithms', api: 'log-api' },
   { key: 'diff', name: 'Differentiation', api: 'diff-api' },
   { key: 'bases', name: 'Number Bases', api: 'bases-api' },
-  { key: 'circleth', name: 'Circle Theorems', api: 'circle-api' },
+  { key: 'circleth', name: 'Circle Theorems', api: 'circleth-api' },
   { key: 'integ', name: 'Integration', api: 'integ-api' },
   { key: 'stdform', name: 'Standard Form', api: 'stdform-api' },
   { key: 'bounds', name: 'Bounds', api: 'bounds-api' },
@@ -57707,7 +57933,8 @@ function RandomMixApp({ onBack, isGoalMode = false }) {
     }
   }, [isGoalMode]);
   const timer = useTimer()
-  const { hintsUsedCount, xpBreakdown, bonusLoading } = useQuizHintsAndXp('mix', finished, score, totalQ, typeof isCorrect !== 'undefined' ? (isCorrect || false) : false, results);
+  const finished = phase === 'finished'
+  const { hintsUsedCount, xpBreakdown, bonusLoading } = useQuizHintsAndXp('mix', finished, score, totalQuestions, typeof isCorrect !== 'undefined' ? (isCorrect || false) : false, results);
   const advanceFnRef = useRef(null)
   const submittedRef = useRef(false)
   const advancedRef = useRef(false)
@@ -58283,7 +58510,7 @@ const loadQuestion = async () => {
       const r = await fetch(`${API}/sets-api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }, body: JSON.stringify({ ...payload, sessionGoal }) })
       const data = await r.json()
       setIsCorrect(data.correct); setRevealed(true)
-      if (data.correct) setScore(s => s + 1)
+      if (data.correct) setScore(s => s + 1);
       (() => {
         const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
         if (data.correct) {
@@ -58513,7 +58740,7 @@ const loadQuestion = async () => {
       const r = await fetch(`${API}/sequences-api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }, body: JSON.stringify({ ...payload, sessionGoal }) })
       const data = await r.json()
       setIsCorrect(data.correct); setRevealed(true)
-      if (data.correct) setScore(s => s + 1)
+      if (data.correct) setScore(s => s + 1);
       (() => {
         const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
         if (data.correct) {
@@ -58766,7 +58993,7 @@ const loadQuestion = async () => {
       const data = await r.json()
       setIsCorrect(data.correct)
       setRevealed(true)
-      if (data.correct) setScore(s => s + 1)
+      if (data.correct) setScore(s => s + 1);
       (() => {
         const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
         if (data.correct) {
@@ -60050,9 +60277,9 @@ const loadQuestion = async () => {
       const data = await r.json()
       setIsCorrect(data.correct)
       setRevealed(true)
-      if (data.correct) setScore(s => s + 1)
+      if (data.correct) setScore(s => s + 1);
 
-      const prompt = question.prompt
+      const prompt = question.prompt;
       (() => {
         const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
         if (data.correct) {
@@ -60375,9 +60602,9 @@ const loadQuestion = async () => {
       const data = await r.json()
       setIsCorrect(data.correct)
       setRevealed(true)
-      if (data.correct) setScore(s => s + 1)
+      if (data.correct) setScore(s => s + 1);
 
-      const prompt = getPrompt(question)
+      const prompt = getPrompt(question);
       (() => {
         const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
         if (data.correct) {
@@ -60587,6 +60814,7 @@ function FractionAddApp({ onBack, completedTopics = [], goldMastery = [], markTo
   const [loading, setLoading] = useState(false)
   // Whether answer has been revealed (submitted)
   const [revealed, setRevealed] = useState(false)
+  const [revealedCorrectAnswer, setRevealedCorrectAnswer] = useState('')
   // Results log for ResultsTable
   const [results, setResults] = useState([])
   const [sessionGoal, setSessionGoal] = useState(isGoalMode ? 'speed' : 'standard')
@@ -60602,7 +60830,9 @@ function FractionAddApp({ onBack, completedTopics = [], goldMastery = [], markTo
   // ── Refs for auto-advance ────────────────────────────────────────────
   const advanceFnRef = useRef(null)
 
-  const effectiveDiff = () => (isAdaptive) ? adaptiveLevel(adaptScoreRef.current) : difficulty
+  const promotionTriggeredRef = useRef(false)
+
+  const effectiveDiff = () => isAdaptive ? adaptiveLevel(adaptScoreRef.current) : difficulty
 
   /**
    * loadQuestion(): Fetch a new fraction-add question from the API.
@@ -60631,13 +60861,45 @@ function FractionAddApp({ onBack, completedTopics = [], goldMastery = [], markTo
 const loadQuestion = async () => {
     setLoading(true)
     try {
-      const r = await fetch(`${API}/fractionadd-api/question?difficulty=${effectiveDiff()}&goal=${sessionGoal}`, { headers: { 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' } })
-      const data = await r.json()
+      const diff = effectiveDiff()
+      const isMilestone = (questionNumber > 0 && questionNumber % 5 === 0) || promotionTriggeredRef.current
+      promotionTriggeredRef.current = false
+
+      const headers = { 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }
+
+      let data = null
+      if (isMilestone) {
+        try {
+          const excludeList = results.map(r => r.id || '').filter(Boolean).join(',')
+          const cr = await fetch(`${API}/conceptual-api/question?topic=fractionadd&difficulty=${diff}&exclude=${excludeList}&goal=${sessionGoal}`, { headers })
+          if (cr.ok) {
+            data = await cr.json()
+          } else {
+            console.warn('Conceptual question not found or failed for topic: fractionadd. Falling back to standard question.')
+          }
+        } catch (err) {
+          console.error('Failed to fetch conceptual question, falling back:', err)
+        }
+      }
+
+      if (!data) {
+        const r = await fetch(`${API}/fractionadd-api/question?difficulty=${diff}&goal=${sessionGoal}`, {
+          headers: { 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }
+        })
+        if (!r.ok) throw new Error(`Server returned ${r.status}`)
+        data = await r.json()
+      }
+
+      // Map conceptual question schema to prompt if conceptual
+      if (data && data.isConceptual && data.question) {
+        data.prompt = data.question
+      }
       setQuestion(data)
       setAnswer('')
       setFeedback('')
       setIsCorrect(null)
       setRevealed(false)
+      setRevealedCorrectAnswer('')
       timer.start(sessionGoal, handleTimeout, getSpeedRunLimit(difficulty ?? 'easy', isAdaptive ?? false))
     } catch (e) {
       console.error('Failed to load fraction question:', e)
@@ -60657,6 +60919,7 @@ const loadQuestion = async () => {
     setResults([])
     setAdaptScore(0)
     adaptScoreRef.current = 0
+    promotionTriggeredRef.current = false
     setStarted(true)
     setFinished(false)
   }
@@ -60694,6 +60957,20 @@ const loadQuestion = async () => {
     return () => window.removeEventListener('keydown', handleKey)
   }, [revealed, isCorrect, questionNumber])
 
+  // Keyboard listener for option selection (A, B, C, D) in conceptual mode
+  useEffect(() => {
+    if (!started || finished || !question || !question.isConceptual || revealed) return
+    const handleKey = (e) => {
+      const key = e.key.toUpperCase()
+      if (['A', 'B', 'C', 'D'].includes(key)) {
+        e.preventDefault()
+        setAnswer(key)
+      }
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [started, finished, question, revealed])
+
   /**
    * parseAnswer(str): Parse user's answer string into {whole, num, den}
    * Accepts formats: "3/4", "2 3/4", "5", "2 5"
@@ -60720,6 +60997,50 @@ const loadQuestion = async () => {
    */
   const handleSubmit = async () => {
     if (!question || revealed) return
+
+    if (question.isConceptual) {
+      if (!answer) return
+      const timeTaken = timer.stop()
+      try {
+        const r = await fetch(`${API}/conceptual-api/check`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: question.id, answerOption: answer.trim() })
+        })
+        const data = await r.json()
+        setIsCorrect(data.correct)
+        setRevealed(true)
+        if (data.correctAnswer) setRevealedCorrectAnswer(data.correctAnswer)
+        if (data.correct) setScore(s => s + 1)
+
+        setFeedback(data.correct ? 'Correct!' : `Incorrect. Correct answer is option ${data.correctAnswer}. ${data.explanation || ''}`)
+        setResults(prev => [...prev, {
+          question: question.prompt,
+          userAnswer: answer.trim(),
+          correctAnswer: data.correctAnswer,
+          correct: data.correct,
+          time: timeTaken,
+          id: question.id
+        }])
+
+        if (isAdaptive) {
+          const oldStage = Math.min(3, Math.max(0, Math.floor(adaptScoreRef.current)))
+          setAdaptScore(prev => {
+            const next = data.correct ? Math.min(3, prev + 0.25) : Math.max(0, prev - 0.35)
+            adaptScoreRef.current = next
+            const newStage = Math.min(3, Math.max(0, Math.floor(next)))
+            if (newStage > oldStage) {
+              promotionTriggeredRef.current = true
+            }
+            return next
+          })
+        }
+      } catch (e) {
+        console.error('Failed to check conceptual fraction answer:', e)
+      }
+      return
+    }
+
     const parsed = parseAnswer(answer)
     if (!parsed || parsed.den === 0) return
 
@@ -60746,11 +61067,11 @@ const loadQuestion = async () => {
 
       setIsCorrect(data.correct)
       setRevealed(true)
-      if (data.correct) setScore(s => s + 1)
+      if (data.correct) setScore(s => s + 1);
 
       const prompt = question.mixed
         ? `${question.w1} ${question.n1}/${question.d1} ${op} ${question.w2} ${question.n2}/${question.d2}`
-        : `${question.n1}/${question.d1} ${op} ${question.n2}/${question.d2}`
+        : `${question.n1}/${question.d1} ${op} ${question.n2}/${question.d2}`;
 
       (() => {
         const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
@@ -60766,13 +61087,23 @@ const loadQuestion = async () => {
 
       setResults(prev => [...prev, {
         prompt,
+        question: prompt,
         userAnswer: answer.trim(),
         correctAnswer: data.display,
         correct: data.correct,
         time: timeTaken
       }])
       if (isAdaptive) {
-        setAdaptScore(prev => { const next = data.correct ? Math.min(3, prev + 0.25) : Math.max(0, prev - 0.35); adaptScoreRef.current = next; return next })
+        const oldStage = Math.min(3, Math.max(0, Math.floor(adaptScoreRef.current)))
+        setAdaptScore(prev => {
+          const next = data.correct ? Math.min(3, prev + 0.25) : Math.max(0, prev - 0.35)
+          adaptScoreRef.current = next
+          const newStage = Math.min(3, Math.max(0, Math.floor(next)))
+          if (newStage > oldStage) {
+            promotionTriggeredRef.current = true
+          }
+          return next
+        })
       }
     } catch (e) {
       console.error('Failed to check fraction answer:', e)
@@ -60782,6 +61113,40 @@ const loadQuestion = async () => {
   const handleSolve = async () => {
     if (!question || revealed) return
     timer.stop()
+
+    if (question.isConceptual) {
+      try {
+        const r = await fetch(`${API}/conceptual-api/check`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: question.id, answerOption: '' })
+        })
+        const data = await r.json()
+        setIsCorrect(false)
+        setRevealed(true)
+        if (data.correctAnswer) setRevealedCorrectAnswer(data.correctAnswer)
+        setFeedback(`Solution: Correct option is ${data.correctAnswer}. ${data.explanation || ''}`)
+        setResults(prev => [...prev, {
+          question: question.prompt,
+          userAnswer: '(solved)',
+          correctAnswer: data.correctAnswer,
+          correct: false,
+          time: 0,
+          id: question.id
+        }])
+        if (isAdaptive) {
+          setAdaptScore(prev => {
+            const next = Math.max(0, prev - 0.35)
+            adaptScoreRef.current = next
+            return next
+          })
+        }
+      } catch (e) {
+        console.error('Failed to solve conceptual question:', e)
+      }
+      return
+    }
+
     const op = question.op || '+'
     const prompt = question.mixed
       ? `${question.w1} ${question.n1}/${question.d1} ${op} ${question.w2} ${question.n2}/${question.d2}`
@@ -60793,9 +61158,13 @@ const loadQuestion = async () => {
       const display = data.display || data.correctAnswer || data.answer || ''
       const explanation = data.explanation || ''
       setFeedback(`Solution: ${display}${explanation ? '\n' + explanation : ''}`)
-      setResults(prev => [...prev, { prompt, userAnswer: '(solved)', correctAnswer: display, correct: false, time: 0 }])
+      setResults(prev => [...prev, { prompt, question: prompt, userAnswer: '(solved)', correctAnswer: display, correct: false, time: 0 }])
       if (isAdaptive) {
-        setAdaptScore(prev => Math.max(0, prev - 0.35))
+        setAdaptScore(prev => {
+          const next = Math.max(0, prev - 0.35)
+          adaptScoreRef.current = next
+          return next
+        })
       }
     } catch (e) { console.error('Failed to solve fraction:', e) }
   }
@@ -60934,37 +61303,98 @@ const loadQuestion = async () => {
         </div>
         {isAdaptive && <DifficultySlider pct={adaptivePct(adaptScore)} onChange={(p) => { const v = (p / 100) * 3; setAdaptScore(v); adaptScoreRef.current = v }} />}
         {question && (
-          <div className="fraction-problem">
-            {/* Render the problem: n1/d1 (op) n2/d2 or mixed numbers (op) mixed numbers.
-                The operator comes from the server (default '+' for back-compat). */}
-            {question.mixed ? (
-              <div className="fraction-expression">
-                {formatMixed(question.w1, question.n1, question.d1)}
-                <span className="frac-operator">{question.op || '+'}</span>
-                {formatMixed(question.w2, question.n2, question.d2)}
-                <span className="frac-operator">=</span>
-              </div>
-            ) : (
-              <div className="fraction-expression">
-                {formatFraction(question.n1, question.d1)}
-                <span className="frac-operator">{question.op || '+'}</span>
-                {formatFraction(question.n2, question.d2)}
-                <span className="frac-operator">=</span>
-              </div>
-            )}
+          question.isConceptual ? (
+            <div style={{ textAlign: 'center', width: '100%' }}>
+              <div className="question-prompt" style={{ fontSize: '1.3rem', margin: '20px 0', lineHeight: '1.6' }}>{question.prompt}</div>
+              <ConceptualVisualDiagram visualType={question.visualType} visualData={question.visualData} />
+              {question.options && (
+                <div className="mcq-options-container" style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxWidth: '480px', margin: '20px auto', padding: '0 10px' }}>
+                  {question.options.map((opt, idx) => {
+                    const letter = ['A', 'B', 'C', 'D'][idx]
+                    const isSelected = answer === letter
+                    const isCorrectChoice = revealed && (letter === (revealedCorrectAnswer || question.answerOption))
+                    const isWrongChoice = revealed && isSelected && !isCorrect
 
-            {/* Single text input — type answer as "3/4" or "2 3/4" */}
-            <input
-              className="answer-input"
-              type="text"
-              value={answer}
-              onChange={e => { if (!revealed) setAnswer(e.target.value) }}
-              disabled={revealed}
-              placeholder={question.mixed ? 'e.g. 2 3/4' : 'e.g. 3/4'}
-              onKeyDown={handleKeyDown}
-              autoFocus
-            />
-          </div>
+                    let cardClass = "mcq-option-card"
+                    if (isSelected) cardClass += " selected"
+                    if (isCorrectChoice) cardClass += " correct"
+                    if (isWrongChoice) cardClass += " wrong"
+
+                    return (
+                      <div
+                        key={letter}
+                        className={cardClass}
+                        onClick={() => { if (!revealed) setAnswer(letter) }}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          padding: '12px 16px',
+                          border: isSelected ? '2px solid var(--clr-accent)' : '1px solid var(--clr-border)',
+                          borderRadius: '8px',
+                          cursor: revealed ? 'not-allowed' : 'pointer',
+                          background: isCorrectChoice ? 'rgba(76, 175, 80, 0.15)' : isWrongChoice ? 'rgba(244, 67, 54, 0.15)' : isSelected ? 'var(--clr-bg-soft)' : 'var(--clr-bg-card)',
+                          borderColor: isCorrectChoice ? 'var(--clr-correct)' : isWrongChoice ? 'var(--clr-wrong)' : isSelected ? 'var(--clr-accent)' : 'var(--clr-border)',
+                          transition: 'all 0.2s ease',
+                          textAlign: 'left'
+                        }}
+                      >
+                        <span className="option-badge" style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          width: '28px',
+                          height: '28px',
+                          borderRadius: '50%',
+                          marginRight: '12px',
+                          fontWeight: 'bold',
+                          fontSize: '0.9rem',
+                          background: isCorrectChoice ? 'var(--clr-correct)' : isWrongChoice ? 'var(--clr-wrong)' : isSelected ? 'var(--clr-accent)' : 'var(--clr-bg-soft)',
+                          color: (isCorrectChoice || isWrongChoice || isSelected) ? '#fff' : 'var(--clr-fg)',
+                        }}>
+                          {letter}
+                        </span>
+                        <span className="option-text" style={{ flex: 1, fontSize: '0.95rem', fontWeight: isSelected ? '600' : 'normal', color: 'var(--clr-fg)' }}>
+                          {opt}
+                        </span>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="fraction-problem">
+              {/* Render the problem: n1/d1 (op) n2/d2 or mixed numbers (op) mixed numbers.
+                  The operator comes from the server (default '+' for back-compat). */}
+              {question.mixed ? (
+                <div className="fraction-expression">
+                  {formatMixed(question.w1, question.n1, question.d1)}
+                  <span className="frac-operator">{question.op || '+'}</span>
+                  {formatMixed(question.w2, question.n2, question.d2)}
+                  <span className="frac-operator">=</span>
+                </div>
+              ) : (
+                <div className="fraction-expression">
+                  {formatFraction(question.n1, question.d1)}
+                  <span className="frac-operator">{question.op || '+'}</span>
+                  {formatFraction(question.n2, question.d2)}
+                  <span className="frac-operator">=</span>
+                </div>
+              )}
+
+              {/* Single text input — type answer as "3/4" or "2 3/4" */}
+              <input
+                className="answer-input"
+                type="text"
+                value={answer}
+                onChange={e => { if (!revealed) setAnswer(e.target.value) }}
+                disabled={revealed}
+                placeholder={question.mixed ? 'e.g. 2 3/4' : 'e.g. 3/4'}
+                onKeyDown={handleKeyDown}
+                autoFocus
+              />
+            </div>
+          )
         )}
 
         {renderFeedback(feedback, isCorrect)}
@@ -61050,6 +61480,8 @@ function TwinHuntApp({ onBack, isGoalMode = false }) {
   const [results, setResults] = useState([])
   // Timer instance for tracking time per round
   const timer = useTimer()
+  const roundRef = useRef(0)
+  const commonSymbolRef = useRef('')
 
   /**
    * scatterPositions(n): Generate random scattered positions for n symbols in circular area
@@ -61112,26 +61544,21 @@ function TwinHuntApp({ onBack, isGoalMode = false }) {
    * Resets feedback/reveal and starts timer for the round
    */
   
-  const handleTimeout = async () => {
-    if (typeof revealed !== 'undefined' && revealed) return
-    if (typeof finished !== 'undefined' && finished) return
-    try { if (typeof setIsCorrect !== 'undefined') setIsCorrect(false) } catch(_) {}
-    try { if (typeof setRevealed !== 'undefined') setRevealed(true) } catch(_) {}
-    try { if (typeof setFeedback !== 'undefined') setFeedback('⏰ Time\'s up! Speed run requires a quick answer.') } catch(_) {}
-    try {
-      const r = await fetch(`${API}/twinhunt-api/check`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' },
-        body: JSON.stringify({ ...(typeof question !== 'undefined' ? question : {}), userAnswer: '', answer: '', sessionGoal })
-      })
-      const d = await r.json()
-      if (sessionGoal === 'perfect') {
-        try { setFinished(true); timer.reset() } catch(_) {}
-      }
-    } catch(e) { console.error('handleTimeout error:', e) }
+  const handleTimeout = (targetRound, targetSymbol) => {
+    if (revealed || finished) return
+    setIsCorrect(false)
+    setRevealed(true)
+    setFeedback(`⏰ Time's up! The match was ${targetSymbol}.`)
+    const timeTaken = timer.stop ? timer.stop() : 0
+    const qPrompt = `Round ${targetRound}`
+    setResults(prev => [...prev, { prompt: qPrompt, question: qPrompt, userAnswer: '(timeout)', correctAnswer: targetSymbol, correct: false, time: timeTaken }])
+    if (sessionGoal === 'perfect') {
+      setFinished(true)
+      timer.reset()
+    }
   }
 
-const generateRound = (n) => {
+  const generateRound = (n, currentRoundNum) => {
     // Shuffle symbol pool and select 2n-1 unique symbols
     const pool = [...TWIN_SYMBOLS].sort(() => Math.random() - 0.5)
     const common = pool[0]  // Symbol that will appear in both panels
@@ -61156,10 +61583,21 @@ const generateRound = (n) => {
     setLeftPositions(scatterPositions(left.length))
     setRightPositions(scatterPositions(right.length))
     setCommonSymbol(common)
+    commonSymbolRef.current = common
+    roundRef.current = currentRoundNum
     setFeedback('')
     setIsCorrect(null)
     setRevealed(false)
-    timer.start(sessionGoal, handleTimeout, getSpeedRunLimit(difficulty ?? 'easy', isAdaptive ?? false))
+
+    // Capture round and symbol as local values for this round's timeout callback
+    const roundForTimeout = currentRoundNum
+    const symbolForTimeout = common
+    const onTimeout = () => {
+      handleTimeout(roundForTimeout, symbolForTimeout)
+    }
+
+    // TwinHuntApp has no difficulty/isAdaptive state, so use the 'easy', non-adaptive limit.
+    timer.start(sessionGoal, onTimeout, getSpeedRunLimit('easy', false))
   }
 
   /**
@@ -61181,8 +61619,9 @@ const generateRound = (n) => {
     setFinished(false)
     setScore(0)
     setRound(1)
+    roundRef.current = 1
     setResults([])
-    generateRound(n)
+    generateRound(n, 1)
   }
 
   /**
@@ -61197,16 +61636,18 @@ const generateRound = (n) => {
   const handlePick = (symbol) => {
     if (revealed) return  // Ignore picks after round already answered
     const timeTaken = timer.stop()
-    const correct = symbol === commonSymbol
+    const activeSymbol = commonSymbolRef.current || commonSymbol
+    const activeRound = roundRef.current || round
+    const correct = symbol === activeSymbol
     if (correct) setScore((s) => s + 1)
     setIsCorrect(correct)
     setFeedback(correct
-      ? `Correct! ${commonSymbol} was the match.`
-      : `Wrong — you picked ${symbol}. The match was ${commonSymbol}.`)
+      ? `Correct! ${activeSymbol} was the match.`
+      : `Wrong — you picked ${symbol}. The match was ${activeSymbol}.`)
     setResults((prev) => [...prev, {
-      question: `Round ${round}`,
+      question: `Round ${activeRound}`,
       userAnswer: symbol,
-      correctAnswer: commonSymbol,
+      correctAnswer: activeSymbol,
       correct,
       time: timeTaken,
     }])
@@ -61227,8 +61668,10 @@ const generateRound = (n) => {
       timer.reset()
       return
     }
-    setRound((r) => r + 1)
-    generateRound(Number(count))
+    const nextRound = round + 1
+    setRound(nextRound)
+    roundRef.current = nextRound
+    generateRound(Number(count), nextRound)
   }
   useAutoAdvance(revealed, advanceRef, isCorrect)
 
@@ -61344,6 +61787,11 @@ const generateRound = (n) => {
           </div>
         </div>
         {renderFeedback(feedback, isCorrect)}
+        {revealed && (
+          <button onClick={() => advanceRef.current()}>
+            {round >= totalRounds ? 'Finish' : 'Next Round'}
+          </button>
+        )}
       </>}
       {finished && <div className="welcome-box">
         <p className="welcome-text">Game complete!</p>
@@ -61428,7 +61876,9 @@ function SqrtApp({ onBack, isGoalMode = false }) {
     if (typeof finished !== 'undefined' && finished) return
     try { if (typeof setIsCorrect !== 'undefined') setIsCorrect(false) } catch(_) {}
     try { if (typeof setRevealed !== 'undefined') setRevealed(true) } catch(_) {}
-    try { if (typeof setFeedback !== 'undefined') setFeedback('⏰ Time\'s up! Speed run requires a quick answer.') } catch(_) {}
+    try { if (typeof setFeedback !== 'undefined') setFeedback("⏰ Time's up!") } catch(_) {}
+    const timeTaken = timer.stop ? timer.stop() : 0
+    const qPrompt = question ? (question.prompt || question.question || (question.n1 !== undefined ? `${question.n1} ${question.op || '+'} ${question.n2}` : 'Question')) : 'Question'
     try {
       const r = await fetch(`${API}/sqrt-api/check`, {
         method: 'POST',
@@ -61436,10 +61886,19 @@ function SqrtApp({ onBack, isGoalMode = false }) {
         body: JSON.stringify({ ...(typeof question !== 'undefined' ? question : {}), userAnswer: '', answer: '', sessionGoal })
       })
       const d = await r.json()
-      if (sessionGoal === 'perfect') {
-        try { setFinished(true); timer.reset() } catch(_) {}
+      const corrAns = d.display || d.correctAnswer || d.answer || '—'
+      if (typeof setResults === 'function') {
+        setResults(prev => [...prev, { prompt: qPrompt, question: qPrompt, userAnswer: '(timeout)', correctAnswer: corrAns, correct: false, time: timeTaken }])
       }
-    } catch(e) { console.error('handleTimeout error:', e) }
+      if (sessionGoal === 'perfect') {
+        try { if (typeof setFinished === 'function') setFinished(true); timer.reset() } catch(_) {}
+      }
+    } catch(e) {
+      console.error('handleTimeout error:', e)
+      if (typeof setResults === 'function') {
+        setResults(prev => [...prev, { prompt: qPrompt, question: qPrompt, userAnswer: '(timeout)', correctAnswer: '—', correct: false, time: timeTaken }])
+      }
+    }
   }
 
 const fetchQuestion = async (step) => {
@@ -61660,6 +62119,25 @@ const fetchQuestion = async (step) => {
   )
 }
 
+function coeffsToPolyStr(coeffs) {
+  const parts = [];
+  const numCoeffs = coeffs.map(Number);
+  for (let i = numCoeffs.length - 1; i >= 0; i--) {
+    const c = numCoeffs[i];
+    if (c === 0 && numCoeffs.length > 1) continue;
+    const sup = (n) => String(n).split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('');
+    const varPart = i === 0 ? '' : i === 1 ? 'x' : `x${sup(i)}`;
+    if (parts.length === 0) {
+      parts.push(c === 1 && i > 0 ? varPart : c === -1 && i > 0 ? `-${varPart}` : `${c}${varPart}`);
+    } else {
+      const sign = c > 0 ? '+' : '-';
+      const abs = Math.abs(c);
+      parts.push(`${sign} ${abs === 1 && i > 0 ? varPart : `${abs}${varPart}`}`);
+    }
+  }
+  return parts.join(' ') || '0';
+}
+
 /* ── Polynomial Multiplication App ──────────────────── */
 /**
  * PolyMulApp Component
@@ -61731,7 +62209,9 @@ function PolyMulApp({ onBack, isGoalMode = false }) {
     if (typeof finished !== 'undefined' && finished) return
     try { if (typeof setIsCorrect !== 'undefined') setIsCorrect(false) } catch(_) {}
     try { if (typeof setRevealed !== 'undefined') setRevealed(true) } catch(_) {}
-    try { if (typeof setFeedback !== 'undefined') setFeedback('⏰ Time\'s up! Speed run requires a quick answer.') } catch(_) {}
+    try { if (typeof setFeedback !== 'undefined') setFeedback("⏰ Time's up!") } catch(_) {}
+    const timeTaken = timer.stop ? timer.stop() : 0
+    const qPrompt = question ? (question.prompt || question.question || (question.n1 !== undefined ? `${question.n1} ${question.op || '+'} ${question.n2}` : 'Question')) : 'Question'
     try {
       const r = await fetch(`${API}/polymul-api/check`, {
         method: 'POST',
@@ -61739,10 +62219,19 @@ function PolyMulApp({ onBack, isGoalMode = false }) {
         body: JSON.stringify({ ...(typeof question !== 'undefined' ? question : {}), userAnswer: '', answer: '', sessionGoal })
       })
       const d = await r.json()
-      if (sessionGoal === 'perfect') {
-        try { setFinished(true); timer.reset() } catch(_) {}
+      const corrAns = d.display || d.correctAnswer || d.answer || '—'
+      if (typeof setResults === 'function') {
+        setResults(prev => [...prev, { prompt: qPrompt, question: qPrompt, userAnswer: '(timeout)', correctAnswer: corrAns, correct: false, time: timeTaken }])
       }
-    } catch(e) { console.error('handleTimeout error:', e) }
+      if (sessionGoal === 'perfect') {
+        try { if (typeof setFinished === 'function') setFinished(true); timer.reset() } catch(_) {}
+      }
+    } catch(e) {
+      console.error('handleTimeout error:', e)
+      if (typeof setResults === 'function') {
+        setResults(prev => [...prev, { prompt: qPrompt, question: qPrompt, userAnswer: '(timeout)', correctAnswer: '—', correct: false, time: timeTaken }])
+      }
+    }
   }
 
 const loadQuestion = async () => {
@@ -61785,11 +62274,14 @@ const loadQuestion = async () => {
     // Require all coefficient fields to be filled
     if (userCoeffs.some(c => c === '')) return
     const timeTaken = timer.stop()
+    // Build polynomial string from user's coefficients for the monster interceptor
+    // e.g. userCoeffs=['2','3'] => '3x + 2' (sent as userAnswer, read by Bracketeer classifier)
+    const userAnswerStr = coeffsToPolyStr(userCoeffs)
     // POST to backend to validate polynomial multiplication result
-    const res = await fetch(`${API}/polymul-api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }, body: JSON.stringify({  p1: question.p1, p2: question.p2, userCoeffs: userCoeffs.map(Number), sessionGoal }) })
+    const res = await fetch(`${API}/polymul-api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }, body: JSON.stringify({  p1: question.p1, p2: question.p2, userCoeffs: userCoeffs.map(Number), userAnswer: userAnswerStr, sessionGoal }) })
     const data = await res.json()
     setIsCorrect(data.correct)
-    if (data.correct) setScore(s => s + 1)
+    if (data.correct) setScore(s => s + 1);
     (() => {
         const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
         if (data.correct) {
@@ -62049,7 +62541,9 @@ function PolyFactorApp({ onBack, isGoalMode = false }) {
     if (typeof finished !== 'undefined' && finished) return
     try { if (typeof setIsCorrect !== 'undefined') setIsCorrect(false) } catch(_) {}
     try { if (typeof setRevealed !== 'undefined') setRevealed(true) } catch(_) {}
-    try { if (typeof setFeedback !== 'undefined') setFeedback('⏰ Time\'s up! Speed run requires a quick answer.') } catch(_) {}
+    try { if (typeof setFeedback !== 'undefined') setFeedback("⏰ Time's up!") } catch(_) {}
+    const timeTaken = timer.stop ? timer.stop() : 0
+    const qPrompt = question ? (question.prompt || question.question || (question.n1 !== undefined ? `${question.n1} ${question.op || '+'} ${question.n2}` : 'Question')) : 'Question'
     try {
       const r = await fetch(`${API}/polyfactor-api/check`, {
         method: 'POST',
@@ -62057,10 +62551,19 @@ function PolyFactorApp({ onBack, isGoalMode = false }) {
         body: JSON.stringify({ ...(typeof question !== 'undefined' ? question : {}), userAnswer: '', answer: '', sessionGoal })
       })
       const d = await r.json()
-      if (sessionGoal === 'perfect') {
-        try { setFinished(true); timer.reset() } catch(_) {}
+      const corrAns = d.display || d.correctAnswer || d.answer || '—'
+      if (typeof setResults === 'function') {
+        setResults(prev => [...prev, { prompt: qPrompt, question: qPrompt, userAnswer: '(timeout)', correctAnswer: corrAns, correct: false, time: timeTaken }])
       }
-    } catch(e) { console.error('handleTimeout error:', e) }
+      if (sessionGoal === 'perfect') {
+        try { if (typeof setFinished === 'function') setFinished(true); timer.reset() } catch(_) {}
+      }
+    } catch(e) {
+      console.error('handleTimeout error:', e)
+      if (typeof setResults === 'function') {
+        setResults(prev => [...prev, { prompt: qPrompt, question: qPrompt, userAnswer: '(timeout)', correctAnswer: '—', correct: false, time: timeTaken }])
+      }
+    }
   }
 
 const loadQuestion = async () => {
@@ -62352,7 +62855,9 @@ function PrimeFactorApp({ onBack, isGoalMode = false }) {
     if (typeof finished !== 'undefined' && finished) return
     try { if (typeof setIsCorrect !== 'undefined') setIsCorrect(false) } catch(_) {}
     try { if (typeof setRevealed !== 'undefined') setRevealed(true) } catch(_) {}
-    try { if (typeof setFeedback !== 'undefined') setFeedback('⏰ Time\'s up! Speed run requires a quick answer.') } catch(_) {}
+    try { if (typeof setFeedback !== 'undefined') setFeedback("⏰ Time's up!") } catch(_) {}
+    const timeTaken = timer.stop ? timer.stop() : 0
+    const qPrompt = question ? (question.prompt || question.question || (question.n1 !== undefined ? `${question.n1} ${question.op || '+'} ${question.n2}` : 'Question')) : 'Question'
     try {
       const r = await fetch(`${API}/primefactor-api/check`, {
         method: 'POST',
@@ -62360,10 +62865,19 @@ function PrimeFactorApp({ onBack, isGoalMode = false }) {
         body: JSON.stringify({ ...(typeof question !== 'undefined' ? question : {}), userAnswer: '', answer: '', sessionGoal })
       })
       const d = await r.json()
-      if (sessionGoal === 'perfect') {
-        try { setFinished(true); timer.reset() } catch(_) {}
+      const corrAns = d.display || d.correctAnswer || d.answer || '—'
+      if (typeof setResults === 'function') {
+        setResults(prev => [...prev, { prompt: qPrompt, question: qPrompt, userAnswer: '(timeout)', correctAnswer: corrAns, correct: false, time: timeTaken }])
       }
-    } catch(e) { console.error('handleTimeout error:', e) }
+      if (sessionGoal === 'perfect') {
+        try { if (typeof setFinished === 'function') setFinished(true); timer.reset() } catch(_) {}
+      }
+    } catch(e) {
+      console.error('handleTimeout error:', e)
+      if (typeof setResults === 'function') {
+        setResults(prev => [...prev, { prompt: qPrompt, question: qPrompt, userAnswer: '(timeout)', correctAnswer: '—', correct: false, time: timeTaken }])
+      }
+    }
   }
 
 const loadQuestion = async () => {
@@ -62699,7 +63213,9 @@ function QFormulaApp({ onBack, isGoalMode = false }) {
     if (typeof finished !== 'undefined' && finished) return
     try { if (typeof setIsCorrect !== 'undefined') setIsCorrect(false) } catch(_) {}
     try { if (typeof setRevealed !== 'undefined') setRevealed(true) } catch(_) {}
-    try { if (typeof setFeedback !== 'undefined') setFeedback('⏰ Time\'s up! Speed run requires a quick answer.') } catch(_) {}
+    try { if (typeof setFeedback !== 'undefined') setFeedback("⏰ Time's up!") } catch(_) {}
+    const timeTaken = timer.stop ? timer.stop() : 0
+    const qPrompt = question ? (question.prompt || question.question || (question.n1 !== undefined ? `${question.n1} ${question.op || '+'} ${question.n2}` : 'Question')) : 'Question'
     try {
       const r = await fetch(`${API}/qformula-api/check`, {
         method: 'POST',
@@ -62707,10 +63223,19 @@ function QFormulaApp({ onBack, isGoalMode = false }) {
         body: JSON.stringify({ ...(typeof question !== 'undefined' ? question : {}), userAnswer: '', answer: '', sessionGoal })
       })
       const d = await r.json()
-      if (sessionGoal === 'perfect') {
-        try { setFinished(true); timer.reset() } catch(_) {}
+      const corrAns = d.display || d.correctAnswer || d.answer || '—'
+      if (typeof setResults === 'function') {
+        setResults(prev => [...prev, { prompt: qPrompt, question: qPrompt, userAnswer: '(timeout)', correctAnswer: corrAns, correct: false, time: timeTaken }])
       }
-    } catch(e) { console.error('handleTimeout error:', e) }
+      if (sessionGoal === 'perfect') {
+        try { if (typeof setFinished === 'function') setFinished(true); timer.reset() } catch(_) {}
+      }
+    } catch(e) {
+      console.error('handleTimeout error:', e)
+      if (typeof setResults === 'function') {
+        setResults(prev => [...prev, { prompt: qPrompt, question: qPrompt, userAnswer: '(timeout)', correctAnswer: '—', correct: false, time: timeTaken }])
+      }
+    }
   }
 
 const loadQuestion = async () => {
@@ -63023,7 +63548,9 @@ function SimulApp({ onBack, isGoalMode = false }) {
     if (typeof finished !== 'undefined' && finished) return
     try { if (typeof setIsCorrect !== 'undefined') setIsCorrect(false) } catch(_) {}
     try { if (typeof setRevealed !== 'undefined') setRevealed(true) } catch(_) {}
-    try { if (typeof setFeedback !== 'undefined') setFeedback('⏰ Time\'s up! Speed run requires a quick answer.') } catch(_) {}
+    try { if (typeof setFeedback !== 'undefined') setFeedback("⏰ Time's up!") } catch(_) {}
+    const timeTaken = timer.stop ? timer.stop() : 0
+    const qPrompt = question ? (question.prompt || question.question || (question.n1 !== undefined ? `${question.n1} ${question.op || '+'} ${question.n2}` : 'Question')) : 'Question'
     try {
       const r = await fetch(`${API}/simul-api/check`, {
         method: 'POST',
@@ -63031,10 +63558,19 @@ function SimulApp({ onBack, isGoalMode = false }) {
         body: JSON.stringify({ ...(typeof question !== 'undefined' ? question : {}), userAnswer: '', answer: '', sessionGoal })
       })
       const d = await r.json()
-      if (sessionGoal === 'perfect') {
-        try { setFinished(true); timer.reset() } catch(_) {}
+      const corrAns = d.display || d.correctAnswer || d.answer || '—'
+      if (typeof setResults === 'function') {
+        setResults(prev => [...prev, { prompt: qPrompt, question: qPrompt, userAnswer: '(timeout)', correctAnswer: corrAns, correct: false, time: timeTaken }])
       }
-    } catch(e) { console.error('handleTimeout error:', e) }
+      if (sessionGoal === 'perfect') {
+        try { if (typeof setFinished === 'function') setFinished(true); timer.reset() } catch(_) {}
+      }
+    } catch(e) {
+      console.error('handleTimeout error:', e)
+      if (typeof setResults === 'function') {
+        setResults(prev => [...prev, { prompt: qPrompt, question: qPrompt, userAnswer: '(timeout)', correctAnswer: '—', correct: false, time: timeTaken }])
+      }
+    }
   }
 
 const loadQuestion = async () => {
@@ -63346,7 +63882,9 @@ function FuncEvalApp({ onBack, isGoalMode = false }) {
     if (typeof finished !== 'undefined' && finished) return
     try { if (typeof setIsCorrect !== 'undefined') setIsCorrect(false) } catch(_) {}
     try { if (typeof setRevealed !== 'undefined') setRevealed(true) } catch(_) {}
-    try { if (typeof setFeedback !== 'undefined') setFeedback('⏰ Time\'s up! Speed run requires a quick answer.') } catch(_) {}
+    try { if (typeof setFeedback !== 'undefined') setFeedback("⏰ Time's up!") } catch(_) {}
+    const timeTaken = timer.stop ? timer.stop() : 0
+    const qPrompt = question ? (question.prompt || question.question || (question.n1 !== undefined ? `${question.n1} ${question.op || '+'} ${question.n2}` : 'Question')) : 'Question'
     try {
       const r = await fetch(`${API}/funceval-api/check`, {
         method: 'POST',
@@ -63354,10 +63892,19 @@ function FuncEvalApp({ onBack, isGoalMode = false }) {
         body: JSON.stringify({ ...(typeof question !== 'undefined' ? question : {}), userAnswer: '', answer: '', sessionGoal })
       })
       const d = await r.json()
-      if (sessionGoal === 'perfect') {
-        try { setFinished(true); timer.reset() } catch(_) {}
+      const corrAns = d.display || d.correctAnswer || d.answer || '—'
+      if (typeof setResults === 'function') {
+        setResults(prev => [...prev, { prompt: qPrompt, question: qPrompt, userAnswer: '(timeout)', correctAnswer: corrAns, correct: false, time: timeTaken }])
       }
-    } catch(e) { console.error('handleTimeout error:', e) }
+      if (sessionGoal === 'perfect') {
+        try { if (typeof setFinished === 'function') setFinished(true); timer.reset() } catch(_) {}
+      }
+    } catch(e) {
+      console.error('handleTimeout error:', e)
+      if (typeof setResults === 'function') {
+        setResults(prev => [...prev, { prompt: qPrompt, question: qPrompt, userAnswer: '(timeout)', correctAnswer: '—', correct: false, time: timeTaken }])
+      }
+    }
   }
 
 const loadQuestion = async () => {
@@ -63636,7 +64183,9 @@ function LineEqApp({ onBack, isGoalMode = false }) {
     if (typeof finished !== 'undefined' && finished) return
     try { if (typeof setIsCorrect !== 'undefined') setIsCorrect(false) } catch(_) {}
     try { if (typeof setRevealed !== 'undefined') setRevealed(true) } catch(_) {}
-    try { if (typeof setFeedback !== 'undefined') setFeedback('⏰ Time\'s up! Speed run requires a quick answer.') } catch(_) {}
+    try { if (typeof setFeedback !== 'undefined') setFeedback("⏰ Time's up!") } catch(_) {}
+    const timeTaken = timer.stop ? timer.stop() : 0
+    const qPrompt = question ? (question.prompt || question.question || (question.n1 !== undefined ? `${question.n1} ${question.op || '+'} ${question.n2}` : 'Question')) : 'Question'
     try {
       const r = await fetch(`${API}/lineq-api/check`, {
         method: 'POST',
@@ -63644,10 +64193,19 @@ function LineEqApp({ onBack, isGoalMode = false }) {
         body: JSON.stringify({ ...(typeof question !== 'undefined' ? question : {}), userAnswer: '', answer: '', sessionGoal })
       })
       const d = await r.json()
-      if (sessionGoal === 'perfect') {
-        try { setFinished(true); timer.reset() } catch(_) {}
+      const corrAns = d.display || d.correctAnswer || d.answer || '—'
+      if (typeof setResults === 'function') {
+        setResults(prev => [...prev, { prompt: qPrompt, question: qPrompt, userAnswer: '(timeout)', correctAnswer: corrAns, correct: false, time: timeTaken }])
       }
-    } catch(e) { console.error('handleTimeout error:', e) }
+      if (sessionGoal === 'perfect') {
+        try { if (typeof setFinished === 'function') setFinished(true); timer.reset() } catch(_) {}
+      }
+    } catch(e) {
+      console.error('handleTimeout error:', e)
+      if (typeof setResults === 'function') {
+        setResults(prev => [...prev, { prompt: qPrompt, question: qPrompt, userAnswer: '(timeout)', correctAnswer: '—', correct: false, time: timeTaken }])
+      }
+    }
   }
 
 const loadQuestion = async () => {
@@ -63865,7 +64423,7 @@ const loadQuestion = async () => {
  * Used for puzzle selection UI in setup phase and results tracking
  * Keys must match API endpoint names and case types in CustomApp
  */
-const CUSTOM_PUZZLES = [
+export const CUSTOM_PUZZLES = [
   { key: 'basicarith', name: 'Origin' },
   { key: 'addition', name: 'Addition' },
   { key: 'quadratic', name: 'Quadratic' },
@@ -63943,7 +64501,7 @@ const CUSTOM_PUZZLES = [
  * Different puzzle types use different API endpoints with varying parameter styles
  * Returns: Promise<question object from backend>
  */
-function fetchQuestionForType(type, difficulty, qIndex = 0, sessionGoal = 'standard') {
+export function fetchQuestionForType(type, difficulty, qIndex = 0, sessionGoal = 'standard') {
   // Map difficulty levels to numeric step values for some puzzle types
   const diffMap = { easy: 1, medium: 2, hard: 3 }
   const urls = {
@@ -63993,7 +64551,7 @@ function fetchQuestionForType(type, difficulty, qIndex = 0, sessionGoal = 'stand
     log: `${API}/log-api/question?difficulty=${difficulty}`,
     diff: `${API}/diff-api/question?difficulty=${difficulty}`,
     bases: `${API}/bases-api/question?difficulty=${difficulty}`,
-    circleth: `${API}/circle-api/question?difficulty=${difficulty}`,
+    circleth: `${API}/circleth-api/question?difficulty=${difficulty}`,
     integ: `${API}/integ-api/question?difficulty=${difficulty}`,
     stdform: `${API}/stdform-api/question?difficulty=${difficulty}`,
     bounds: `${API}/bounds-api/question?difficulty=${difficulty}`,
@@ -64034,8 +64592,7 @@ function fetchQuestionForType(type, difficulty, qIndex = 0, sessionGoal = 'stand
   return fetch(finalUrl, { headers: { 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' } }).then(r => r.json())
 }
 
-function getApiPathForType(type) {
-  if (type === 'circleth') return 'circle-api'
+export function getApiPathForType(type) {
   return `${type}-api`
 }
 
@@ -64044,7 +64601,7 @@ function getApiPathForType(type) {
  * Some puzzle types (polymul, polyfactor, simul) require special rendering (return null)
  * Returns: String prompt or null if special render needed
  */
-function getPromptForType(type, q) {
+export function getPromptForType(type, q) {
   if (!q) return 'Loading…'
   const sup = (n) => String(n).split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('')
   switch (type) {
@@ -64101,1064 +64658,6 @@ function getPromptForType(type, q) {
   }
 }
 
-/**
- * CustomApp Component
- * Custom lesson builder: Combine any puzzle types into a custom quiz
- * Features:
- *   - Setup phase: select puzzles, difficulty, question order, count
- *   - Quiz phase: answer mixed questions from selected puzzle types
- *   - Finished phase: view results and replay option
- *   - Keyboard shortcuts: 1-4 or a-d to select multiple choice answers
- *
- * @param {Object} props
- * @param {Function} props.onBack - Callback to return to home menu
- */
-function CustomApp({ onBack, isGoalMode = false }) {
-  // ─────── Setup Phase State ──────────────────────────────────
-  // Current phase: 'setup' | 'quiz' | 'finished'
-  const [phase, setPhase] = useState('setup')
-  // Array of selected puzzle keys (e.g., ['basicarith', 'multiply'])
-  const [selected, setSelected] = useState([])
-  // Question ordering: 'random' | 'sequential' (affects question plan generation)
-  const [ordering, setOrdering] = useState('random')
-  // Difficulty level applied to all selected puzzle types: 'easy' | 'medium' | 'hard'
-  const [difficulty, setDifficulty] = useState('easy')
-  // Total number of questions to answer (as string for input field)
-  const [numQuestions, setNumQuestions] = useState('20')
-
-  // ─────── Quiz Phase State ──────────────────────────────────
-  // Array of puzzle type keys ordered for this quiz (e.g., ['multiply', 'basicarith', 'multiply'])
-  const [plan, setPlan] = useState([])
-  // Current question index in plan (0-indexed)
-  const [qIndex, setQIndex] = useState(0)
-  // Current question object returned from API
-  const [question, setQuestion] = useState(null)
-  // Current puzzle type (key from CUSTOM_PUZZLES)
-  const [curType, setCurType] = useState(null)
-  // Number of correct answers so far
-  const [score, setScore] = useState(0)
-  // Array of {question, userAnswer, correctAnswer, correct, time} result objects
-  const [results, setResults] = useState([])
-  // Feedback message shown after submission
-  const [feedback, setFeedback] = useState('')
-  // Is the last answer correct? (null before submission, true/false after)
-  const [isCorrect, setIsCorrect] = useState(null)
-  // Answer revealed flag (prevents further input after submission)
-  const [revealed, setRevealed] = useState(false)
-  // API call in progress flag
-  const [loading, setLoading] = useState(false)
-  // Timer instance for tracking elapsed time per question
-  const timer = useTimer()
-
-  // ─────── Input State (for different puzzle types) ──────────────────────────────────
-  // Single answer for most puzzle types (basicarith, addition, multiply, sqrt, funceval)
-  const [answer, setAnswer] = useState('')
-  // Selected option letter (A, B, C, D) for multiple choice questions (gk, vocab)
-  const [selectedOption, setSelectedOption] = useState('')
-  // Array of coefficient inputs for polymul puzzle
-  const [userCoeffs, setUserCoeffs] = useState([])
-  // Object for storing various inputs: {p, q, r, s} for polyfactor, {factors} for primefactor, {x, y, z} for simul, {m, c} for lineq, etc.
-  const [inputs, setInputs] = useState({})
-  const [sessionGoal, setSessionGoal] = useState(isGoalMode ? 'speed' : 'standard')
-  useEffect(() => {
-    if (!isGoalMode) {
-      setSessionGoal('standard');
-    }
-  }, [isGoalMode]);
-
-  // ─────── Derived State ──────────────────────────────────
-  // Total number of questions in this quiz (length of plan)
-  const totalQ = plan.length
-
-  /**
-   * togglePuzzle(key): Toggle selection of a puzzle type
-   * Adds puzzle if not selected, removes if already selected
-   * Updates selected array for UI rendering
-   */
-  const togglePuzzle = (key) => {
-    setSelected(prev => prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key])
-  }
-
-  /**
-   * movePuzzle(idx, dir): Move a puzzle up/down in the sequential order list
-   * dir: -1 for up, +1 for down
-   * Bounds check: don't move if already at top (dir=-1) or bottom (dir=+1)
-   * Used only when ordering === 'sequential'
-   */
-  const movePuzzle = (idx, dir) => {
-    const arr = [...selected]
-    const swap = idx + dir
-    if (swap < 0 || swap >= arr.length) return
-      // Swap array elements using destructuring
-      ;[arr[idx], arr[swap]] = [arr[swap], arr[idx]]
-    setSelected(arr)
-  }
-
-  /**
-   * startQuiz(): Build question plan and start quiz
-   * Parse numQuestions input
-   * Generate question plan based on ordering:
-   *   - 'sequential': distribute count evenly across selected puzzles, questions appear in order
-   *   - 'random': pick random puzzles from selected, questions appear in random order
-   * Transition to 'quiz' phase and load first question
-   */
-  
-  const handleTimeout = async () => {
-    if (typeof revealed !== 'undefined' && revealed) return
-    if (phase === 'finished') return
-    try { if (typeof setIsCorrect !== 'undefined') setIsCorrect(false) } catch(_) {}
-    try { if (typeof setRevealed !== 'undefined') setRevealed(true) } catch(_) {}
-    try { if (typeof setFeedback !== 'undefined') setFeedback('⏰ Time\'s up! Speed run requires a quick answer.') } catch(_) {}
-    try {
-      const apiPath = getApiPathForType(curType || 'basicarith')
-      const r = await fetch(`${API}/${apiPath}/check`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' },
-        body: JSON.stringify({ ...(typeof question !== 'undefined' ? question : {}), userAnswer: '', answer: '', sessionGoal })
-      })
-      const d = await r.json()
-      if (sessionGoal === 'perfect') {
-        try { setPhase('finished'); timer.reset() } catch(_) {}
-      }
-    } catch(e) { console.error('handleTimeout error:', e) }
-  }
-
-const startQuiz = async () => {
-    const count = numQuestions !== '' && Number(numQuestions) > 0 ? Number(numQuestions) : 20
-    let questionPlan = []
-    if (ordering === 'sequential') {
-      // Distribute count evenly: if count=10, selected=['a','b','c'], then 4,3,3
-      const perType = Math.floor(count / selected.length)
-      const remainder = count % selected.length
-      selected.forEach((key, i) => {
-        // First 'remainder' types get one extra question
-        const n = perType + (i < remainder ? 1 : 0)
-        for (let j = 0; j < n; j++) questionPlan.push(key)
-      })
-    } else {
-      const perType = Math.floor(count / selected.length)
-      const remainder = count % selected.length
-      selected.forEach((key, i) => {
-        const n = perType + (i < remainder ? 1 : 0)
-        for (let j = 0; j < n; j++) questionPlan.push(key)
-      })
-      // Fisher-Yates shuffle
-      for (let i = questionPlan.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [questionPlan[i], questionPlan[j]] = [questionPlan[j], questionPlan[i]];
-      }
-    }
-    setPlan(questionPlan)
-    setPhase('quiz')
-    setScore(0)
-    setResults([])
-    setQIndex(0)
-    // Load first question asynchronously
-    await loadQuestion(questionPlan[0])
-  }
-
-  /**
-   * resetInputs(): Clear all input state and feedback
-   * Called before loading each new question
-   */
-  const resetInputs = () => {
-    setAnswer(''); setSelectedOption(''); setUserCoeffs([]); setInputs({})
-    setFeedback(''); setIsCorrect(null); setRevealed(false)
-  }
-
-  /**
-   * loadQuestion(type): Fetch and set up question for given puzzle type
-   * Fetches from appropriate API endpoint based on puzzle type and difficulty
-   * Initializes type-specific input state (e.g., polymul initializes userCoeffs array)
-   * Clears stale question object first to prevent render issues during type change
-   * Starts timer for this question
-   */
-  const loadQuestion = async (type) => {
-    setLoading(true)
-    resetInputs()
-    // Clear stale question before changing type to prevent render errors
-    setQuestion(null)
-    setCurType(type)
-    try {
-      // Fetch question from type-specific API endpoint
-      const data = await fetchQuestionForType(type, difficulty, qIndex)
-      if (data && !data.error) {
-        setQuestion(data)
-        // Initialize type-specific input: polymul needs coefficient array
-        if (type === 'polymul') setUserCoeffs(new Array(data.resultDegree + 1).fill(''))
-      } else {
-        // API returned error object; leave question null
-        setQuestion(null)
-      }
-    } catch (err) {
-      console.error('Failed to load question:', err)
-      setQuestion(null)
-    }
-    setLoading(false)
-    timer.start(sessionGoal, handleTimeout, getSpeedRunLimit(difficulty ?? 'easy', false))
-  }
-
-  /**
-   * handleSubmit(overrideOption): Validate and submit answer for current puzzle type
-   * Dispatches to type-specific validation logic based on curType
-   * All branches: validate user input, POST to type-specific API check endpoint,
-   *   update score/feedback/results, set revealed=true
-   * overrideOption: allows keyboard shortcut handlers to pass selected option letter
-   */
-  const handleSubmit = async (overrideOption) => {
-    if (!question || revealed) return
-    const timeTaken = timer.stop()
-    let res, data, correct, correctDisplay, userDisplay
-    const optionToUse = overrideOption || selectedOption
-
-    // Dispatch to type-specific submission logic
-    switch (curType) {
-      // ─────── Basic Arithmetic Puzzle ──────────────────────────────────
-      case 'basicarith': {
-        if (answer === '') return
-        // POST to /basicarith-api/check: validate arithmetic answer
-        res = await fetch(`${API}/basicarith-api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }, body: JSON.stringify({  a: question.a, b: question.b, op: question.op, answer: Number(answer), sessionGoal }) })
-        data = await res.json()
-        correct = data.correct; correctDisplay = String(data.correctAnswer); userDisplay = answer;
-        (() => {
-        const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
-        if (data.correct) {
-          setFeedback(`Correct! ${question.prompt} = ${data.correctAnswer}`.slice(0,-1) + _ci + `Correct! ${question.prompt} = ${data.correctAnswer}`.slice(-1))
-        } else if (sessionGoal === 'perfect') {
-          setFeedback(`Incorrect. ${question.prompt} = ${data.correctAnswer}` + ' ❌ Perfect Solve ended.')
-          setPhase('finished'); timer.reset()
-        } else {
-          setFeedback(`Incorrect. ${question.prompt} = ${data.correctAnswer}`)
-        }
-      })()
-        break
-      }
-      // ─────── Addition Puzzle ──────────────────────────────────
-      case 'addition': {
-        if (answer === '') return
-        // POST to /addition-api/check: validate addition answer
-        res = await fetch(`${API}/addition-api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }, body: JSON.stringify({  a: question.a, b: question.b, answer: Number(answer), sessionGoal }) })
-        data = await res.json()
-        correct = data.correct; correctDisplay = String(data.correctAnswer); userDisplay = answer;
-        (() => {
-        const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
-        if (data.correct) {
-          setFeedback(`Correct! ${question.a} + ${question.b} = ${data.correctAnswer}`.slice(0,-1) + _ci + `Correct! ${question.a} + ${question.b} = ${data.correctAnswer}`.slice(-1))
-        } else if (sessionGoal === 'perfect') {
-          setFeedback(`Incorrect. ${question.a} + ${question.b} = ${data.correctAnswer}` + ' ❌ Perfect Solve ended.')
-          setPhase('finished'); timer.reset()
-        } else {
-          setFeedback(`Incorrect. ${question.a} + ${question.b} = ${data.correctAnswer}`)
-        }
-      })()
-        break
-      }
-      // ─────── Quadratic Evaluation Puzzle ──────────────────────────────────
-      case 'quadratic': {
-        if (answer === '') return
-        // POST to /quadratic-api/check: evaluate quadratic ax²+bx+c at given x
-        res = await fetch(`${API}/quadratic-api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }, body: JSON.stringify({  a: question.a, b: question.b, c: question.c, x: question.x, answer: Number(answer), sessionGoal }) })
-        data = await res.json()
-        correct = data.correct; correctDisplay = String(data.correctAnswer); userDisplay = answer;
-        (() => {
-        const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
-        if (data.correct) {
-          setFeedback(`Correct! y = ${data.correctAnswer}`.slice(0,-1) + _ci + `Correct! y = ${data.correctAnswer}`.slice(-1))
-        } else if (sessionGoal === 'perfect') {
-          setFeedback(`Incorrect. y = ${data.correctAnswer}` + ' ❌ Perfect Solve ended.')
-          setPhase('finished'); timer.reset()
-        } else {
-          setFeedback(`Incorrect. y = ${data.correctAnswer}`)
-        }
-      })()
-        break
-      }
-      // ─────── Multiplication Table Puzzle ──────────────────────────────────
-      case 'multiply': {
-        if (answer === '') return
-        // POST to /multiply-api/check: validate multiplication table answer
-        res = await fetch(`${API}/multiply-api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }, body: JSON.stringify({  table: question.table, multiplier: question.multiplier, answer: Number(answer), sessionGoal }) })
-        data = await res.json()
-        correct = data.correct; correctDisplay = String(data.correctAnswer); userDisplay = answer;
-        (() => {
-        const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
-        if (data.correct) {
-          setFeedback(`Correct! ${question.prompt} = ${data.correctAnswer}`.slice(0,-1) + _ci + `Correct! ${question.prompt} = ${data.correctAnswer}`.slice(-1))
-        } else if (sessionGoal === 'perfect') {
-          setFeedback(`Incorrect. ${question.prompt} = ${data.correctAnswer}` + ' ❌ Perfect Solve ended.')
-          setPhase('finished'); timer.reset()
-        } else {
-          setFeedback(`Incorrect. ${question.prompt} = ${data.correctAnswer}`)
-        }
-      })()
-        break
-      }
-      // ─────── Square Root Puzzle ──────────────────────────────────
-      case 'sqrt': {
-        if (answer === '') return
-        // POST to /sqrt-api/check: validate square root floor/ceiling answer
-        res = await fetch(`${API}/sqrt-api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }, body: JSON.stringify({  q: question.q, answer: Number(answer), sessionGoal }) })
-        data = await res.json()
-        correct = data.correct; correctDisplay = `⌊${data.sqrtRounded}⌋=${data.floorAnswer} or ⌈${data.sqrtRounded}⌉=${data.ceilAnswer}`; userDisplay = answer;
-        (() => {
-        const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
-        if (data.correct) {
-          setFeedback(`Correct! √${question.q} ≈ ${data.sqrtRounded}`.slice(0,-1) + _ci + `Correct! √${question.q} ≈ ${data.sqrtRounded}`.slice(-1))
-        } else if (sessionGoal === 'perfect') {
-          setFeedback(`Incorrect. √${question.q} ≈ ${data.sqrtRounded} → ${data.floorAnswer} or ${data.ceilAnswer}` + ' ❌ Perfect Solve ended.')
-          setPhase('finished'); timer.reset()
-        } else {
-          setFeedback(`Incorrect. √${question.q} ≈ ${data.sqrtRounded} → ${data.floorAnswer} or ${data.ceilAnswer}`)
-        }
-      })()
-        break
-      }
-      // ─────── Function Evaluation Puzzle ──────────────────────────────────
-      case 'funceval': {
-        if (answer === '') return
-        // POST to /funceval-api/check: evaluate f(x,y,z,...) at given values
-        res = await fetch(`${API}/funceval-api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }, body: JSON.stringify({  answer: question.answer, userAnswer: Number(answer), sessionGoal }) })
-        data = await res.json()
-        correct = data.correct; correctDisplay = String(data.correctAnswer); userDisplay = answer;
-        (() => {
-        const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
-        if (data.correct) {
-          setFeedback(`Correct! = ${data.correctAnswer}`.slice(0,-1) + _ci + `Correct! = ${data.correctAnswer}`.slice(-1))
-        } else if (sessionGoal === 'perfect') {
-          setFeedback(`Incorrect. = ${data.correctAnswer}` + ' ❌ Perfect Solve ended.')
-          setPhase('finished'); timer.reset()
-        } else {
-          setFeedback(`Incorrect. = ${data.correctAnswer}`)
-        }
-      })()
-        break
-      }
-      // ─────── Polynomial Multiply Puzzle ──────────────────────────────────
-      case 'polymul': {
-        if (userCoeffs.some(c => c === '')) return
-        // POST to /polymul-api/check: validate polynomial multiplication result coefficients
-        res = await fetch(`${API}/polymul-api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }, body: JSON.stringify({  p1: question.p1, p2: question.p2, userCoeffs: userCoeffs.map(Number), sessionGoal }) })
-        data = await res.json()
-        correct = data.correct; correctDisplay = data.correctDisplay; userDisplay = userCoeffs.join(', ');
-        (() => {
-        const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
-        if (data.correct) {
-          setFeedback(`Correct! ${question.productDisplay}`.slice(0,-1) + _ci + `Correct! ${question.productDisplay}`.slice(-1))
-        } else if (sessionGoal === 'perfect') {
-          setFeedback(`Incorrect. Answer: ${data.correctDisplay}` + ' ❌ Perfect Solve ended.')
-          setPhase('finished'); timer.reset()
-        } else {
-          setFeedback(`Incorrect. Answer: ${data.correctDisplay}`)
-        }
-      })()
-        break
-      }
-      // ─────── Polynomial Factorization Puzzle ──────────────────────────────────
-      case 'polyfactor': {
-        const { p: up, q: uq, r: ur, s: us } = inputs
-        if (!up || !uq || !ur || !us) return
-        // POST to /polyfactor-api/check: validate polynomial factorization (px+q)(rx+s)
-        res = await fetch(`${API}/polyfactor-api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }, body: JSON.stringify({  a: question.a, b: question.b, c: question.c, userP: Number(up), userQ: Number(uq), userR: Number(ur), userS: Number(us), sessionGoal }) })
-        data = await res.json()
-        const f = question.factors
-        correct = data.correct; correctDisplay = `(${f.p}x${f.q >= 0 ? '+' : ''}${f.q})(${f.r}x${f.s >= 0 ? '+' : ''}${f.s})`; userDisplay = `(${up}x${Number(uq) >= 0 ? '+' : ''}${uq})(${ur}x${Number(us) >= 0 ? '+' : ''}${us})`
-        setFeedback(data.correct ? `Correct! ${correctDisplay}` : `Incorrect. ${correctDisplay}`)
-        break
-      }
-      // ─────── Prime Factorization Puzzle ──────────────────────────────────
-      case 'primefactor': {
-        const pf = (inputs.factors || '').split(/[,\s]+/).filter(Boolean).map(Number).sort((a, b) => a - b)
-        if (pf.length === 0) return
-        // POST to /primefactor-api/check: validate prime factorization (sorted list)
-        res = await fetch(`${API}/primefactor-api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }, body: JSON.stringify({  number: question.number, userFactors: pf, sessionGoal }) })
-        data = await res.json()
-        correct = data.correct; correctDisplay = data.correctFactors.join(' × '); userDisplay = pf.join(' × ');
-        (() => {
-        const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
-        if (data.correct) {
-          setFeedback(`Correct! ${question.number} = ${correctDisplay}`.slice(0,-1) + _ci + `Correct! ${question.number} = ${correctDisplay}`.slice(-1))
-        } else if (sessionGoal === 'perfect') {
-          setFeedback(`Incorrect. ${question.number} = ${correctDisplay}` + ' ❌ Perfect Solve ended.')
-          setPhase('finished'); timer.reset()
-        } else {
-          setFeedback(`Incorrect. ${question.number} = ${correctDisplay}`)
-        }
-      })()
-        break
-      }
-      // ─────── Quadratic Formula Puzzle ──────────────────────────────────
-      case 'qformula': {
-        const { r1, r2 } = inputs
-        if (question.roots.type === 'real_equal' && !r1) return
-        if (question.roots.type !== 'real_equal' && (!r1 || !r2)) return
-        // POST to /qformula-api/check: validate quadratic formula roots (type-dependent)
-        res = await fetch(`${API}/qformula-api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }, body: JSON.stringify({  a: question.a, b: question.b, c: question.c, userR1: Number(r1), userR2: Number(r2 || 0), userType: question.roots.type, sessionGoal }) })
-        data = await res.json()
-        correct = data.correct
-        const rt = data.roots
-        // Format display based on root type (real_distinct, real_equal, or complex)
-        correctDisplay = rt.type === 'real_distinct' ? `r₁ = ${rt.r1}, r₂ = ${rt.r2}` : rt.type === 'real_equal' ? `r = ${rt.r1}` : `${rt.realPart} ± ${rt.imagPart}i`
-        userDisplay = question.roots.type === 'real_equal' ? r1 : `${r1}, ${r2}`;
-        (() => {
-        const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
-        if (data.correct) {
-          setFeedback(`Correct! ${correctDisplay}`.slice(0,-1) + _ci + `Correct! ${correctDisplay}`.slice(-1))
-        } else if (sessionGoal === 'perfect') {
-          setFeedback(`Incorrect. ${correctDisplay}` + ' ❌ Perfect Solve ended.')
-          setPhase('finished'); timer.reset()
-        } else {
-          setFeedback(`Incorrect. ${correctDisplay}`)
-        }
-      })()
-        break
-      }
-      // ─────── Simultaneous Equations Puzzle ──────────────────────────────────
-      case 'simul': {
-        const { x: ux, y: uy, z: uz } = inputs
-        if (!ux || !uy) return
-        if (question.size === 3 && !uz) return
-        const body = { eqs: question.eqs, size: question.size, solution: question.solution, userX: Number(ux), userY: Number(uy) }
-        if (question.size === 3) body.userZ = Number(uz)
-        // POST to /simul-api/check: validate simultaneous equation solution (2×2 or 3×3)
-        res = await fetch(`${API}/simul-api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }, body: JSON.stringify({ ...body, sessionGoal }) })
-        data = await res.json()
-        correct = data.correct
-        const s = question.solution
-        correctDisplay = question.size === 3 ? `(${s.x}, ${s.y}, ${s.z})` : `(${s.x}, ${s.y})`
-        userDisplay = question.size === 3 ? `(${ux}, ${uy}, ${uz})` : `(${ux}, ${uy})`;
-        (() => {
-        const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
-        if (data.correct) {
-          setFeedback(`Correct! ${correctDisplay}`.slice(0,-1) + _ci + `Correct! ${correctDisplay}`.slice(-1))
-        } else if (sessionGoal === 'perfect') {
-          setFeedback(`Incorrect. ${correctDisplay}` + ' ❌ Perfect Solve ended.')
-          setPhase('finished'); timer.reset()
-        } else {
-          setFeedback(`Incorrect. ${correctDisplay}`)
-        }
-      })()
-        break
-      }
-      // ─────── Line Equation Puzzle ──────────────────────────────────
-      case 'lineq': {
-        const { m, c } = inputs
-        if (!m || !c) return
-        // POST to /lineq-api/check: validate line equation y=mx+c from two points
-        res = await fetch(`${API}/lineq-api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }, body: JSON.stringify({  x1: question.x1, y1: question.y1, x2: question.x2, y2: question.y2, userM: Number(m), userC: Number(c), sessionGoal }) })
-        data = await res.json()
-        correct = data.correct; correctDisplay = `m = ${data.m}, c = ${data.c}`; userDisplay = `m = ${m}, c = ${c}`;
-        (() => {
-        const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
-        if (data.correct) {
-          setFeedback(`Correct! ${correctDisplay}`.slice(0,-1) + _ci + `Correct! ${correctDisplay}`.slice(-1))
-        } else if (sessionGoal === 'perfect') {
-          setFeedback(`Incorrect. ${correctDisplay}` + ' ❌ Perfect Solve ended.')
-          setPhase('finished'); timer.reset()
-        } else {
-          setFeedback(`Incorrect. ${correctDisplay}`)
-        }
-      })()
-        break
-      }
-      // ─────── Fraction Addition Puzzle ──────────────────────────────────
-      case 'fractionadd': {
-        if (answer === '') return
-        // For fraction add in custom mode, accept answer as a single number (simplified result)
-        // Build payload matching the standalone component format
-        const fracPayload = {
-          n1: question.n1, d1: question.d1,
-          n2: question.n2, d2: question.d2,
-          mixed: question.mixed || false,
-        }
-        if (question.mixed) {
-          fracPayload.w1 = question.w1; fracPayload.w2 = question.w2
-          // In custom mode, parse "W N/D" or "N/D" from answer string
-          fracPayload.ansWhole = 0; fracPayload.ansNum = Number(answer); fracPayload.ansDen = 1
-        } else {
-          fracPayload.ansNum = Number(answer); fracPayload.ansDen = 1
-        }
-        res = await fetch(`${API}/fractionadd-api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }, body: JSON.stringify({ ...fracPayload, sessionGoal }) })
-        data = await res.json()
-        correct = data.correct; correctDisplay = data.display; userDisplay = answer;
-        (() => {
-        const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
-        if (data.correct) {
-          setFeedback(`Correct! = ${data.display}`.slice(0,-1) + _ci + `Correct! = ${data.display}`.slice(-1))
-        } else if (sessionGoal === 'perfect') {
-          setFeedback(`Incorrect. = ${data.display}` + ' ❌ Perfect Solve ended.')
-          setPhase('finished'); timer.reset()
-        } else {
-          setFeedback(`Incorrect. = ${data.display}`)
-        }
-      })()
-        break
-      }
-      // ─────── Surds Puzzle ──────────────────────────────────
-      case 'surds': {
-        if (answer === '') return
-        const surdAnswer = answer.replace(/sqrt/gi, '√').trim()
-        const surdPayload = { ...question, answer: surdAnswer }
-        res = await fetch(`${API}/surds-api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }, body: JSON.stringify({ ...surdPayload, sessionGoal }) })
-        data = await res.json()
-        correct = data.correct; correctDisplay = data.display; userDisplay = surdAnswer;
-        (() => {
-        const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
-        if (data.correct) {
-          setFeedback(`Correct! = ${data.display}`.slice(0,-1) + _ci + `Correct! = ${data.display}`.slice(-1))
-        } else if (sessionGoal === 'perfect') {
-          setFeedback(`Incorrect. = ${data.display}` + ' ❌ Perfect Solve ended.')
-          setPhase('finished'); timer.reset()
-        } else {
-          setFeedback(`Incorrect. = ${data.display}`)
-        }
-      })()
-        break
-      }
-      // ─────── Indices Puzzle ──────────────────────────────────
-      case 'indices': {
-        if (answer === '') return
-        const idxPayload = { ...question, answer: answer.trim() }
-        res = await fetch(`${API}/indices-api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }, body: JSON.stringify({ ...idxPayload, sessionGoal }) })
-        data = await res.json()
-        correct = data.correct; correctDisplay = data.display; userDisplay = answer.trim();
-        (() => {
-        const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
-        if (data.correct) {
-          setFeedback(`Correct! = ${data.display}`.slice(0,-1) + _ci + `Correct! = ${data.display}`.slice(-1))
-        } else if (sessionGoal === 'perfect') {
-          setFeedback(`Incorrect. = ${data.display}` + ' ❌ Perfect Solve ended.')
-          setPhase('finished'); timer.reset()
-        } else {
-          setFeedback(`Incorrect. = ${data.display}`)
-        }
-      })()
-        break
-      }
-      // ─────── Sequences & Series ──────────────────────────────────
-      case 'sequences': {
-        if (answer === '') return
-        const seqPayload = { ...question, answer: answer.trim() }
-        res = await fetch(`${API}/sequences-api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }, body: JSON.stringify({ ...seqPayload, sessionGoal }) })
-        data = await res.json()
-        correct = data.correct; correctDisplay = data.display; userDisplay = answer.trim();
-        (() => {
-        const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
-        if (data.correct) {
-          setFeedback(`Correct! ${data.display}`.slice(0,-1) + _ci + `Correct! ${data.display}`.slice(-1))
-        } else if (sessionGoal === 'perfect') {
-          setFeedback(`Incorrect. Answer: ${data.display}` + ' ❌ Perfect Solve ended.')
-          setPhase('finished'); timer.reset()
-        } else {
-          setFeedback(`Incorrect. Answer: ${data.display}`)
-        }
-      })()
-        break
-      }
-      // ─────── Ratio & Proportion ──────────────────────────────────
-      case 'ratio': {
-        if (answer === '') return
-        const ratPayload = { ...question, answer: answer.trim() }
-        res = await fetch(`${API}/ratio-api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }, body: JSON.stringify({ ...ratPayload, sessionGoal }) })
-        data = await res.json()
-        correct = data.correct; correctDisplay = data.display; userDisplay = answer.trim();
-        (() => {
-        const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
-        if (data.correct) {
-          setFeedback(`Correct! ${data.display}`.slice(0,-1) + _ci + `Correct! ${data.display}`.slice(-1))
-        } else if (sessionGoal === 'perfect') {
-          setFeedback(`Incorrect. Answer: ${data.display}` + ' ❌ Perfect Solve ended.')
-          setPhase('finished'); timer.reset()
-        } else {
-          setFeedback(`Incorrect. Answer: ${data.display}`)
-        }
-      })()
-        break
-      }
-      // ─────── Percentages ──────────────────────────────────
-      case 'percent': {
-        if (answer === '') return
-        const pctPayload = { ...question, userAnswer: answer.trim().replace(/[$,]/g, '') }
-        res = await fetch(`${API}/percent-api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }, body: JSON.stringify({ ...pctPayload, sessionGoal }) })
-        data = await res.json()
-        correct = data.correct; correctDisplay = data.display; userDisplay = answer.trim();
-        (() => {
-        const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
-        if (data.correct) {
-          setFeedback(`Correct! ${data.display}`.slice(0,-1) + _ci + `Correct! ${data.display}`.slice(-1))
-        } else if (sessionGoal === 'perfect') {
-          setFeedback(`Incorrect. Answer: ${data.display}` + ' ❌ Perfect Solve ended.')
-          setPhase('finished'); timer.reset()
-        } else {
-          setFeedback(`Incorrect. Answer: ${data.display}`)
-        }
-      })()
-        break
-      }
-      // ─────── Sets ──────────────────────────────────
-      case 'sets': {
-        if (answer === '') return
-        const setsPayload = { ...question, userAnswer: answer.trim() }
-        res = await fetch(`${API}/sets-api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' }, body: JSON.stringify({ ...setsPayload, sessionGoal }) })
-        data = await res.json()
-        correct = data.correct; correctDisplay = data.display; userDisplay = answer.trim();
-        (() => {
-        const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
-        if (data.correct) {
-          setFeedback(`Correct! ${data.display}`.slice(0,-1) + _ci + `Correct! ${data.display}`.slice(-1))
-        } else if (sessionGoal === 'perfect') {
-          setFeedback(`Incorrect. Answer: ${data.display}` + ' ❌ Perfect Solve ended.')
-          setPhase('finished'); timer.reset()
-        } else {
-          setFeedback(`Incorrect. Answer: ${data.display}`)
-        }
-      })()
-        break
-      }
-      // ─────── Generic API puzzles ──────────────────────────────────
-      case 'trig': case 'ineq': case 'coordgeom': case 'prob': case 'stats':
-      case 'matrix': case 'vectors': case 'dotprod': case 'transform': case 'mensur':
-      case 'bearings': case 'log': case 'diff': case 'bases': case 'circleth':
-      case 'integ': case 'stdform': case 'bounds': case 'sdt': case 'variation':
-      case 'hcflcm': case 'profitloss': case 'rounding': case 'binomial': case 'complex':
-      case 'angles': case 'triangles': case 'congruence': case 'pythag': case 'polygons': case 'similarity': case 'squaring': case 'tatsavit':
-      case 'lineareq': case 'decimals': case 'permcomb': case 'limits': case 'invtrig':
-      case 'remfactor': case 'heron': case 'shares': case 'banking': case 'gst':
-      case 'section': case 'linprog': case 'circmeasure': case 'conics': case 'diffeq': {
-        if (answer === '') return
-        const apiMap = { trig: 'trig-api', ineq: 'ineq-api', coordgeom: 'coordgeom-api', prob: 'prob-api', stats: 'stats-api', matrix: 'matrix-api', vectors: 'vectors-api', dotprod: 'dotprod-api', transform: 'transform-api', mensur: 'mensur-api', bearings: 'bearings-api', log: 'log-api', diff: 'diff-api', bases: 'bases-api', circleth: 'circle-api', integ: 'integ-api', stdform: 'stdform-api', bounds: 'bounds-api', sdt: 'sdt-api', variation: 'variation-api', hcflcm: 'hcflcm-api', profitloss: 'profitloss-api', rounding: 'rounding-api', binomial: 'binomial-api', complex: 'complex-api', angles: 'angles-api', triangles: 'triangles-api', congruence: 'congruence-api', pythag: 'pythag-api', polygons: 'polygons-api', similarity: 'similarity-api', squaring: 'squaring-api', tatsavit: 'tatsavit-api', lineareq: 'lineareq-api', decimals: 'decimals-api', permcomb: 'permcomb-api', limits: 'limits-api', invtrig: 'invtrig-api', remfactor: 'remfactor-api', heron: 'heron-api', shares: 'shares-api', banking: 'banking-api', gst: 'gst-api', section: 'section-api', linprog: 'linprog-api', circmeasure: 'circmeasure-api', conics: 'conics-api', diffeq: 'diffeq-api' }
-        const genPayload = { ...question, userAnswer: answer.trim() }
-        res = await fetch(`${API}/${apiMap[curType]}/check`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(genPayload) })
-        data = await res.json()
-        correct = data.correct; correctDisplay = data.display; userDisplay = answer.trim();
-        (() => {
-        const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
-        if (data.correct) {
-          setFeedback(`Correct! ${data.display}`.slice(0,-1) + _ci + `Correct! ${data.display}`.slice(-1))
-        } else if (sessionGoal === 'perfect') {
-          setFeedback(`Incorrect. Answer: ${data.display}` + ' ❌ Perfect Solve ended.')
-          setPhase('finished'); timer.reset()
-        } else {
-          setFeedback(`Incorrect. Answer: ${data.display}`)
-        }
-      })()
-        break
-      }
-      // ─────── Multiple Choice Puzzles (GK, Vocab) ──────────────────────────────────
-      case 'gk': case 'vocab': {
-        if (!optionToUse) return
-        setSelectedOption(optionToUse)
-        const url = curType === 'gk' ? `${API}/gk-api/check` : `${API}/vocab-api/check`
-        // POST to type-specific check endpoint: validate multiple choice answer
-        res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: question.id, answerOption: optionToUse }) })
-        data = await res.json()
-        correct = data.correct; correctDisplay = `${data.correctAnswer}: ${data.correctAnswerText}`; userDisplay = optionToUse;
-        (() => {
-        const _ci = data.lil?.coinsEarned > 0 ? ` (+${data.lil.coinsEarned} coins!)` : ''
-        if (data.correct) {
-          setFeedback(`Correct! ${data.correctAnswerText}`.slice(0,-1) + _ci + `Correct! ${data.correctAnswerText}`.slice(-1))
-        } else if (sessionGoal === 'perfect') {
-          setFeedback(`Incorrect. ${data.correctAnswerText}` + ' ❌ Perfect Solve ended.')
-          setPhase('finished'); timer.reset()
-        } else {
-          setFeedback(`Incorrect. ${data.correctAnswerText}`)
-        }
-      })()
-        break
-      }
-      default: return
-    }
-
-    // Update score, feedback, and results (common for all puzzle types)
-    setIsCorrect(correct)
-    if (correct) setScore(s => s + 1)
-    // Get puzzle type name for results display
-    const typeName = CUSTOM_PUZZLES.find(p => p.key === curType)?.name || curType
-    // Add result entry with truncated question display (max 80 chars)
-    setResults(prev => [...prev, {
-      question: `[${typeName}] ${getPromptForType(curType, question) || '…'}`.slice(0, 80),
-      userAnswer: userDisplay,
-      correctAnswer: correctDisplay,
-      correct,
-      time: timeTaken,
-    }])
-    if (sessionGoal === 'perfect' && !correct) {
-      setPhase('finished')
-      timer.reset()
-      return
-    }
-    setRevealed(true)
-  }
-
-  const handleSolve = async () => {
-    if (!question || revealed) return
-    setIsCorrect(false)
-    setRevealed(true)
-    // For most puzzle types, display is available from question object
-    const display = question.display || question.answer || '(solution unavailable)'
-    setFeedback(`Solution: ${display}`)
-  }
-
-  /**
-   * advanceRef: Mutable ref to advance function for useAutoAdvance hook
-   * Advances to next question or transitions to 'finished' phase if all questions completed
-   * Loaded asynchronously before auto-advance triggers
-   */
-  const advanceRef = useRef(() => { })
-  advanceRef.current = async () => {
-    if (qIndex + 1 >= totalQ) { setPhase('finished'); timer.reset(); return }
-    const next = qIndex + 1
-    setQIndex(next)
-    await loadQuestion(plan[next])
-  }
-  // Auto-advance to next question when answer is correct and revealed (uses useAutoAdvance hook)
-  useAutoAdvance(revealed, advanceRef, isCorrect)
-
-  /**
-   * Keyboard shortcut handler: 1-4 or a-d to select+submit for GK/Vocab questions
-   * Only active during quiz phase on multiple choice questions
-   * Prevents default behavior and triggers handleSubmit with selected letter option
-   * Cleanup: removes event listener on unmount or dependency change
-   */
-  const handleSubmitRefC = useRef(handleSubmit)
-  handleSubmitRefC.current = handleSubmit
-  useEffect(() => {
-    if (phase !== 'quiz') return
-    const onKeyDown = (event) => {
-      if (revealed || loading) return
-      if (curType !== 'gk' && curType !== 'vocab') return
-      // Map number keys 1-4 and letter keys a-d to option letters A-D
-      const keyMap = { '1': 'A', '2': 'B', '3': 'C', '4': 'D', 'a': 'A', 'b': 'B', 'c': 'C', 'd': 'D' }
-      const letter = keyMap[event.key.toLowerCase()]
-      if (letter && question && question.options) {
-        event.preventDefault()
-        handleSubmitRefC.current(letter)
-      }
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [phase, curType, question, loading, revealed])
-
-  /**
-   * valInput(key): Create input change handler for multi-field inputs object
-   * Validates input: empty string, minus sign, decimal point, or decimal number format (-?\d*\.?\d*)
-   * Returns onChange handler that updates inputs[key]
-   * Usage: onChange={valInput('m')} -> setInputs({...inputs, m: newValue})
-   */
-  const valInput = (key) => (e) => {
-    const v = e.target.value
-    if (v === '' || v === '-' || v === '.' || /^-?\d*\.?\d*$/.test(v)) setInputs(prev => ({ ...prev, [key]: v }))
-  }
-
-  /**
-   * sup(n): Convert digit to superscript character
-   * Maps: 0→⁰, 1→¹, ..., 9→⁹
-   */
-  const sup = (n) => String(n).split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('')
-  /**
-   * formatCoeffLabel(i): Format label for coefficient at degree i
-   * Returns: "constant" for i=0, "x" for i=1, "x²" for i=2, etc.
-   */
-  const formatCoeffLabel = (i) => i === 0 ? 'constant' : i === 1 ? 'x' : `x${sup(i)}`
-  /**
-   * fmtEq2(eq): Format 2×2 equation for display
-   * Input: {a, b, d} (coefficients from ax + by = d)
-   * Output: "2x + 3y = 5" or "2x − 3y = 5" (uses minus sign character)
-   */
-  const fmtEq2 = (eq) => `${eq.a}x ${eq.b >= 0 ? '+' : '−'} ${Math.abs(eq.b)}y = ${eq.d}`
-  /**
-   * fmtEq3(eq): Format 3×3 equation for display
-   * Input: {a, b, c, d} (coefficients from ax + by + cz = d)
-   * Output: "2x + 3y − 4z = 5" (uses minus sign character for negatives)
-   */
-  const fmtEq3 = (eq) => `${eq.a}x ${eq.b >= 0 ? '+' : '−'} ${Math.abs(eq.b)}y ${eq.c >= 0 ? '+' : '−'} ${Math.abs(eq.c)}z = ${eq.d}`
-
-  /**
-   * renderInputs(): Return appropriate input UI for current puzzle type
-   * Different puzzle types require different input components (text, coefficients, options, etc.)
-   * Returns: JSX component or null if type not recognized
-   */
-  const renderInputs = () => {
-    if (!question || !curType) return null
-    // Dispatch to type-specific input rendering
-    switch (curType) {
-      case 'basicarith': case 'addition': case 'quadratic': case 'multiply': case 'sqrt': case 'funceval': case 'fractionadd':
-        return <>
-          <input className="answer-input" type="text" value={answer} onChange={e => { if (!revealed) { const v = e.target.value; if (v === '' || v === '-' || /^-?\d*\.?\d*$/.test(v)) setAnswer(v) } }} disabled={revealed} placeholder="Type your answer" onKeyDown={e => { if (e.key === 'Enter') revealed ? advanceRef.current() : handleSubmit() }} />
-          <NumPad value={answer} onChange={v => !revealed && setAnswer(v)} disabled={revealed} />
-        </>
-      case 'surds':
-        return <input className="answer-input" type="text" value={answer} onChange={e => { if (!revealed) setAnswer(e.target.value) }} disabled={revealed} placeholder="e.g. 6√2 (type sqrt for √)" onKeyDown={e => { if (e.key === 'Enter') revealed ? advanceRef.current() : handleSubmit() }} />
-      case 'indices':
-        return <input className="answer-input" type="text" value={answer} onChange={e => { if (!revealed) setAnswer(e.target.value) }} disabled={revealed} placeholder={question?.type === 'simplify' ? 'Enter the exponent, e.g. 7' : 'e.g. 8 or 1/4'} onKeyDown={e => { if (e.key === 'Enter') revealed ? advanceRef.current() : handleSubmit() }} />
-      case 'sequences':
-        return <input className="answer-input" type="text" value={answer} onChange={e => { if (!revealed) setAnswer(e.target.value) }} disabled={revealed} placeholder="e.g. 42 or 3/4" onKeyDown={e => { if (e.key === 'Enter') revealed ? advanceRef.current() : handleSubmit() }} />
-      case 'ratio':
-        return <input className="answer-input" type="text" value={answer} onChange={e => { if (!revealed) setAnswer(e.target.value) }} disabled={revealed} placeholder={question?.type === 'simplify' ? 'e.g. 3:2' : question?.type?.startsWith('divide') ? 'e.g. 72, 48' : 'Type your answer'} onKeyDown={e => { if (e.key === 'Enter') revealed ? advanceRef.current() : handleSubmit() }} />
-      case 'percent':
-        return <input className="answer-input" type="text" value={answer} onChange={e => { if (!revealed) setAnswer(e.target.value) }} disabled={revealed} placeholder="Type your answer" onKeyDown={e => { if (e.key === 'Enter') revealed ? advanceRef.current() : handleSubmit() }} />
-      case 'sets':
-        return <input className="answer-input" type="text" value={answer} onChange={e => { if (!revealed) setAnswer(e.target.value) }} disabled={revealed} placeholder={question?.type === 'list' ? 'e.g. {1, 3, 5}' : 'e.g. 12'} onKeyDown={e => { if (e.key === 'Enter') revealed ? advanceRef.current() : handleSubmit() }} />
-      case 'trig': case 'ineq': case 'coordgeom': case 'prob': case 'stats':
-      case 'matrix': case 'vectors': case 'dotprod': case 'transform': case 'mensur':
-      case 'bearings': case 'log': case 'diff': case 'bases': case 'circleth':
-      case 'integ': case 'stdform': case 'bounds': case 'sdt': case 'variation':
-      case 'hcflcm': case 'profitloss': case 'rounding': case 'binomial': case 'complex':
-      case 'angles': case 'triangles': case 'congruence': case 'pythag': case 'polygons': case 'similarity': case 'squaring': case 'tatsavit':
-      case 'lineareq': case 'decimals': case 'permcomb': case 'limits': case 'invtrig':
-      case 'remfactor': case 'heron': case 'shares': case 'banking': case 'gst':
-      case 'section': case 'linprog': case 'circmeasure': case 'conics': case 'diffeq':
-        return <input className="answer-input" type="text" value={answer} onChange={e => { if (!revealed) setAnswer(e.target.value) }} disabled={revealed} placeholder="Type your answer" onKeyDown={e => { if (e.key === 'Enter') revealed ? advanceRef.current() : handleSubmit() }} />
-      case 'gk': case 'vocab':
-        if (!question.options) return null
-        return <div className="options-grid">
-          {question.options.map((opt) => (
-            <button key={opt.option} className={`option-card ${selectedOption === opt.option ? 'selected' : ''} ${revealed && opt.option === (question.answerOption || question.correctAnswer) ? 'correct-option' : ''} ${revealed && selectedOption === opt.option && !isCorrect ? 'wrong-option' : ''}`} onClick={() => !revealed && setSelectedOption(opt.option)} disabled={revealed}>
-              <strong>{opt.option}.</strong> {opt.text}
-            </button>
-          ))}
-        </div>
-      case 'polymul':
-        return <div className="coeff-inputs">
-          {userCoeffs.map((c, i) => (
-            <div key={i} className="coeff-field">
-              <label className="coeff-label">{formatCoeffLabel(i)}</label>
-              <input className="answer-input coeff-input" type="text" value={c} disabled={revealed}
-                onChange={e => { const v = e.target.value; if (v === '' || v === '-' || /^-?\d+$/.test(v)) { const nc = [...userCoeffs]; nc[i] = v; setUserCoeffs(nc) } }}
-                onKeyDown={e => { if (e.key === 'Enter') handleSubmit() }} />
-            </div>
-          ))}
-        </div>
-      case 'polyfactor':
-        return <div className="factor-inputs">
-          {[['p', 'p'], ['q', 'q'], ['r', 'r'], ['s', 's']].map(([key, label]) => (
-            <div key={key} className="coeff-field">
-              <label className="coeff-label">{label}</label>
-              <input className="answer-input coeff-input" type="text" value={inputs[key] || ''} disabled={revealed} onChange={valInput(key)} onKeyDown={e => { if (e.key === 'Enter') handleSubmit() }} />
-            </div>
-          ))}
-          <div style={{ fontSize: '0.82rem', color: 'var(--clr-text-soft)', marginTop: 4 }}>Factor as (px + q)(rx + s)</div>
-        </div>
-      case 'primefactor':
-        return <div className="single-input-row">
-          <input className="answer-input" type="text" value={inputs.factors || ''} disabled={revealed} placeholder="e.g. 2, 3, 5" onChange={e => setInputs(prev => ({ ...prev, factors: e.target.value }))} onKeyDown={e => { if (e.key === 'Enter') handleSubmit() }} />
-          <div style={{ fontSize: '0.82rem', color: 'var(--clr-text-soft)', marginTop: 4 }}>Enter all prime factors separated by commas</div>
-        </div>
-      case 'qformula':
-        return <div className="roots-inputs">
-          {question.roots.type === 'complex' ? <>
-            <div className="coeff-field"><label className="coeff-label">Real part</label>
-              <input className="answer-input coeff-input" type="text" value={inputs.r1 || ''} disabled={revealed} onChange={valInput('r1')} onKeyDown={e => { if (e.key === 'Enter') handleSubmit() }} /></div>
-            <div className="coeff-field"><label className="coeff-label">Imag part</label>
-              <input className="answer-input coeff-input" type="text" value={inputs.r2 || ''} disabled={revealed} onChange={valInput('r2')} onKeyDown={e => { if (e.key === 'Enter') handleSubmit() }} /></div>
-          </> : question.roots.type === 'real_equal' ? <>
-            <div className="coeff-field"><label className="coeff-label">Root</label>
-              <input className="answer-input coeff-input" type="text" value={inputs.r1 || ''} disabled={revealed} onChange={valInput('r1')} onKeyDown={e => { if (e.key === 'Enter') handleSubmit() }} /></div>
-          </> : <>
-            <div className="coeff-field"><label className="coeff-label">r₁</label>
-              <input className="answer-input coeff-input" type="text" value={inputs.r1 || ''} disabled={revealed} onChange={valInput('r1')} onKeyDown={e => { if (e.key === 'Enter') handleSubmit() }} /></div>
-            <div className="coeff-field"><label className="coeff-label">r₂</label>
-              <input className="answer-input coeff-input" type="text" value={inputs.r2 || ''} disabled={revealed} onChange={valInput('r2')} onKeyDown={e => { if (e.key === 'Enter') handleSubmit() }} /></div>
-          </>}
-        </div>
-      case 'simul':
-        return <div className="roots-inputs">
-          <div className="coeff-field"><label className="coeff-label">x =</label>
-            <input className="answer-input coeff-input" type="text" value={inputs.x || ''} disabled={revealed} onChange={valInput('x')} onKeyDown={e => { if (e.key === 'Enter') handleSubmit() }} /></div>
-          <div className="coeff-field"><label className="coeff-label">y =</label>
-            <input className="answer-input coeff-input" type="text" value={inputs.y || ''} disabled={revealed} onChange={valInput('y')} onKeyDown={e => { if (e.key === 'Enter') handleSubmit() }} /></div>
-          {question.size === 3 && <div className="coeff-field"><label className="coeff-label">z =</label>
-            <input className="answer-input coeff-input" type="text" value={inputs.z || ''} disabled={revealed} onChange={valInput('z')} onKeyDown={e => { if (e.key === 'Enter') handleSubmit() }} /></div>}
-        </div>
-      case 'lineq':
-        return <div className="roots-inputs">
-          <div className="coeff-field"><label className="coeff-label">m =</label>
-            <input className="answer-input coeff-input" type="text" value={inputs.m || ''} disabled={revealed} onChange={valInput('m')} onKeyDown={e => { if (e.key === 'Enter') handleSubmit() }} /></div>
-          <div className="coeff-field"><label className="coeff-label">c =</label>
-            <input className="answer-input coeff-input" type="text" value={inputs.c || ''} disabled={revealed} onChange={valInput('c')} onKeyDown={e => { if (e.key === 'Enter') handleSubmit() }} /></div>
-        </div>
-      default: return null
-    }
-  }
-
-  /**
-   * renderQuestion(): Return appropriate question display for current puzzle type
-   * Some puzzle types require custom rendering (polymul, polyfactor, simul)
-   * Others use generic prompt display via getPromptForType()
-   * Always shows puzzle type badge above question
-   * Returns: JSX component with question display
-   */
-  const renderQuestion = () => {
-    if (!question || !curType) return <div className="question-box">Loading…</div>
-    const typeName = CUSTOM_PUZZLES.find(p => p.key === curType)?.name || curType
-
-    // Polynomial multiplication: show (p1) × (p2)
-    if (curType === 'polymul') {
-      return <>
-        <div className="custom-type-badge">{typeName}</div>
-        <div className="question-box">
-          <span className="poly-expr">({question.p1Display})</span> × <span className="poly-expr">({question.p2Display})</span>
-        </div>
-      </>
-    }
-    // Polynomial factorization: show "Factor: expression"
-    if (curType === 'polyfactor') {
-      return <>
-        <div className="custom-type-badge">{typeName}</div>
-        <div className="question-box">Factor: {question.display}</div>
-      </>
-    }
-    // Simultaneous equations: show system of equations formatted
-    if (curType === 'simul') {
-      const is3 = question.size === 3
-      return <>
-        <div className="custom-type-badge">{typeName}</div>
-        <div className="question-box equation-system">
-          {question.eqs.map((eq, i) => <div key={i}>{is3 ? fmtEq3(eq) : fmtEq2(eq)}</div>)}
-        </div>
-      </>
-    }
-    // Default: use generic prompt from getPromptForType()
-    return <>
-      <div className="custom-type-badge">{typeName}</div>
-      <div className="question-box"><GlossaryText text={getPromptForType(curType, question) || ''} /></div>
-    </>
-  }
-
-  // ─── Setup Phase ─────────────────────────────────────
-  if (phase === 'setup') {
-    return (
-      <QuizLayout title="Custom Lesson" subtitle="Build your own quiz from any combination of puzzles" onBack={onBack}>
-        <div className="radio-group">
-          {['easy', 'medium', 'hard'].map(d => (
-            <label key={d} className={`radio-pill ${difficulty === d ? 'active' : ''}`}>
-              <input type="radio" checked={difficulty === d} onChange={() => setDifficulty(d)} />
-              {d.charAt(0).toUpperCase() + d.slice(1)}
-            </label>
-          ))}
-        </div>
-
-        <div className="custom-section-label">Select puzzles:</div>
-        <div className="custom-puzzle-grid">
-          {CUSTOM_PUZZLES.map(p => (
-            <label key={p.key} className={`custom-puzzle-check ${selected.includes(p.key) ? 'checked' : ''}`}>
-              <input type="checkbox" checked={selected.includes(p.key)} onChange={() => togglePuzzle(p.key)} />
-              {p.name}
-            </label>
-          ))}
-        </div>
-
-        <div className="custom-section-label">Question order:</div>
-        <div className="radio-group">
-          <label className={`radio-pill ${ordering === 'random' ? 'active' : ''}`}>
-            <input type="radio" checked={ordering === 'random'} onChange={() => setOrdering('random')} /> Random
-          </label>
-          <label className={`radio-pill ${ordering === 'sequential' ? 'active' : ''}`}>
-            <input type="radio" checked={ordering === 'sequential'} onChange={() => setOrdering('sequential')} /> Sequential
-          </label>
-        </div>
-
-        {ordering === 'sequential' && selected.length > 1 && <>
-          <div className="custom-section-label">Drag order (first → last):</div>
-          <div className="custom-order-list">
-            {selected.map((key, i) => {
-              const p = CUSTOM_PUZZLES.find(x => x.key === key)
-              return (
-                <div key={key} className="custom-order-item">
-                  <span className="custom-order-num">{i + 1}.</span>
-                  <span className="custom-order-name">{p?.name}</span>
-                  <button className="custom-order-btn" onClick={() => movePuzzle(i, -1)} disabled={i === 0}>↑</button>
-                  <button className="custom-order-btn" onClick={() => movePuzzle(i, 1)} disabled={i === selected.length - 1}>↓</button>
-                </div>
-              )
-            })}
-          </div>
-        </>}
-
-        {isGoalMode && (
-        <>
-          <p className="welcome-text" style={{ marginTop: '14px', fontSize: '0.92rem', fontWeight: 700, marginBottom: '6px' }}>Practice Goal:</p>
-                  <div className="checkbox-group" style={{ marginBottom: '8px' }}>
-                    {[
-                                            { key: 'speed',    label: '⚡ Speed Run' },
-                      { key: 'perfect',  label: '🎯 Perfect Solve' },
-                      { key: 'revision', label: '🔄 Revision' },
-                    ].map(g => (
-                      <label key={g.key} className={`checkbox-pill${sessionGoal === g.key ? ' active' : ''}`}
-                        style={sessionGoal === g.key ? (
-                          g.key === 'speed'    ? { background: 'rgba(255,179,0,0.18)',  borderColor: '#ffb300', color: '#ffb300' } :
-                          g.key === 'perfect'  ? { background: 'rgba(244,67,54,0.18)',  borderColor: '#f44336', color: '#f44336' } :
-                          g.key === 'revision' ? { background: 'rgba(33,150,243,0.18)', borderColor: '#2196f3', color: '#2196f3' } : {}
-                        ) : {}}>
-                        <input type="radio" name="customapp-goal" checked={sessionGoal === g.key}
-                          onChange={() => setSessionGoal(g.key)} />
-                        {g.label}
-                      </label>
-                    ))}
-                  </div>
-                  {sessionGoal === 'speed' && (
-                    <p style={{ fontSize: '0.82rem', color: '#ffb300', marginBottom: '8px' }}>
-                      ⚡ Easy 5s · Medium 10s · Hard 15s · Extra Hard 20s · Adaptive 10s. Double coins for correct!
-                    </p>
-                  )}
-                  {sessionGoal === 'perfect' && (
-                    <p style={{ fontSize: '0.82rem', color: '#f44336', marginBottom: '8px' }}>
-                      🎯 One wrong answer ends the quiz. No timer shown. Can you go flawless?
-                    </p>
-                  )}
-                  {sessionGoal === 'revision' && (
-                    <p style={{ fontSize: '0.82rem', color: '#2196f3', marginBottom: '8px' }}>
-                      🔄 Focuses on topics you previously answered incorrectly.
-                    </p>
-                  )}
-        </>
-      )}
-
-        <div className="question-count-row">
-          <label className="question-count-label">How many questions? (max 100)</label>
-          <input className="answer-input question-count-input" type="text" value={numQuestions} onChange={e => { const v = e.target.value; if (v === '' || (/^\d+$/.test(v) && Number(v) <= 100)) setNumQuestions(v) }} />
-        </div>
-        <div className="button-row">
-          <button onClick={startQuiz} disabled={selected.length === 0}>Start Custom Quiz</button>
-        </div>
-      </QuizLayout>
-    )
-  }
-
-  // ─── Quiz Phase ──────────────────────────────────────
-  if (phase === 'quiz') {
-    return (
-      <QuizLayout title="Custom Lesson" subtitle={`${selected.length} puzzle types · ${difficulty}`} onBack={onBack} timer={sessionGoal !== 'perfect' ? timer : null} sessionGoal={sessionGoal}>
-        <div className="top-mini-row">
-          {!revealed && sessionGoal !== 'perfect' && <div className="timer-pill">{timer.elapsed}s</div>}
-          <div className="score-pill">Score: {score}</div>
-        </div>
-        <div className="progress-pill center">Question {qIndex + 1}/{totalQ}</div>
-        {renderQuestion()}
-        {renderInputs()}
-        {renderFeedback(feedback, isCorrect)}
-        <div className="button-row">
-          {!revealed && <button onClick={handleSolve} disabled={loading} style={{ background: 'transparent', border: '1px solid var(--clr-accent)', color: 'var(--clr-accent)' }}>Solve</button>}
-          <button onClick={revealed ? () => advanceRef.current() : handleSubmit} disabled={loading}>
-            {revealed ? (qIndex + 1 >= totalQ ? 'Finish' : 'Next') : 'Submit'}
-          </button>
-        </div>
-        {results.length > 0 && <ResultsTable results={results} />}
-      </QuizLayout>
-    )
-  }
-
-  // ─── Finished Phase ──────────────────────────────────
-  return (
-    <QuizLayout title="Custom Lesson" subtitle="Quiz complete!" onBack={onBack} sessionGoal={sessionGoal}>
-      <div className="welcome-box">
-        <p className="final-score">Final score: {score}/{totalQ}</p>
-        <ResultsTable results={results} />
-        <button onClick={() => setPhase('setup')}>Play Again</button>
-      </div>
-    </QuizLayout>
-  )
-}
-
 /* ── Interval Scheduling App ────────────────────────── */
 /**
  * IntervalSchedulingApp Component
@@ -65176,431 +64675,7 @@ const startQuiz = async () => {
  *   4. Otherwise, skip it (greedy choice)
  *   Result: Always gives optimal solution
  */
-function IntervalSchedulingApp() {
-  // ─────── Interval State ──────────────────────────────────
-  // Array of {id, start, end} intervals created by user
-  const [intervals, setIntervals] = useState([])
-  // Next ID to assign to new intervals (auto-increment)
-  const [nextId, setNextId] = useState(1)
-  // Algorithm result (used to lock UI during stepping)
-  const [result, setResult] = useState(null)
-  // Current step in algorithm: -1=not started, 0..n=stepping through, n=finished
-  const [step, setStep] = useState(-1)
-  // Intervals sorted by finish time (computed when algorithm runs)
-  const [sorted, setSorted] = useState([])
-  // Theme preference: 'dark' or 'light'
-  const [theme, setTheme] = useState(() => {
-    try { return localStorage.getItem('tenali-theme') || 'dark' } catch { return 'dark' }
-  })
 
-  // ─────── Theme Persistence ──────────────────────────────────
-  // Sync theme to DOM and localStorage when changed
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme)
-    try { localStorage.setItem('tenali-theme', theme) } catch { }
-  }, [theme])
-
-  // Toggle between dark and light mode
-  const toggleTheme = () => setTheme(t => t === 'dark' ? 'light' : 'dark')
-
-  // ─────── Timeline Constants ──────────────────────────────────
-  // Maximum time value on timeline (24 units)
-  const TIMELINE_MAX = 24
-  // Colors for selected intervals (cycles through these)
-  const COLORS = ['#e8864a', '#5cb87a', '#4a90d9', '#d94a8a', '#9b59b6', '#e6c84a', '#2ecc71', '#e74c3c', '#1abc9c', '#f39c12']
-
-  // ─────── Drag State (for timeline interaction) ──────────────────────────────────
-  // Is user currently dragging to create interval?
-  const [dragging, setDragging] = useState(false)
-  // Drag start time (in timeline units)
-  const [dragStart, setDragStart] = useState(null)
-  // Drag end time (in timeline units)
-  const [dragEnd, setDragEnd] = useState(null)
-  // Ref to timeline container DOM element
-  const timelineRef = useRef(null)
-
-  /**
-   * getTimeFromX(clientX): Convert client X coordinate to timeline time unit
-   * Maps pixel position within timeline to 0..TIMELINE_MAX range
-   * Clamps result to valid range
-   */
-  const getTimeFromX = (clientX) => {
-    const rect = timelineRef.current.getBoundingClientRect()
-    const x = clientX - rect.left
-    const t = Math.round((x / rect.width) * TIMELINE_MAX)
-    return Math.max(0, Math.min(TIMELINE_MAX, t))
-  }
-
-  /**
-   * handleMouseDown(e): Start dragging interval on timeline
-   * Disabled if algorithm result is showing (UI locked during visualization)
-   * Sets dragging state and initial drag time
-   */
-  const handleMouseDown = (e) => {
-    if (result) return
-    const t = getTimeFromX(e.clientX)
-    setDragging(true)
-    setDragStart(t)
-    setDragEnd(t)
-  }
-
-  /**
-   * handleMouseMove(e): Update drag end time while dragging
-   * Called continuously during mouse movement
-   */
-  const handleMouseMove = (e) => {
-    if (!dragging) return
-    setDragEnd(getTimeFromX(e.clientX))
-  }
-
-  /**
-   * handleMouseUp(): Complete interval creation
-   * Creates interval if drag distance > 0 (start != end)
-   * Adds to intervals array with next available ID
-   * Resets drag state
-   */
-  const handleMouseUp = () => {
-    if (!dragging) return
-    setDragging(false)
-    const s = Math.min(dragStart, dragEnd)
-    const e = Math.max(dragStart, dragEnd)
-    if (e > s) {
-      setIntervals(prev => [...prev, { id: nextId, start: s, end: e }])
-      setNextId(n => n + 1)
-    }
-    setDragStart(null)
-    setDragEnd(null)
-  }
-
-  // ─────── Touch Support ──────────────────────────────────
-  /**
-   * handleTouchStart(e): Start dragging on touch device
-   */
-  const handleTouchStart = (e) => {
-    if (result) return
-    const touch = e.touches[0]
-    const t = getTimeFromX(touch.clientX)
-    setDragging(true)
-    setDragStart(t)
-    setDragEnd(t)
-  }
-
-  /**
-   * handleTouchMove(e): Update drag during touch movement
-   */
-  const handleTouchMove = (e) => {
-    if (!dragging) return
-    const touch = e.touches[0]
-    setDragEnd(getTimeFromX(touch.clientX))
-  }
-
-  /**
-   * handleTouchEnd(): Complete touch drag (reuses mouse up logic)
-   */
-  const handleTouchEnd = () => {
-    handleMouseUp()
-  }
-
-  /**
-   * removeInterval(id): Delete interval from list
-   * Disabled if algorithm result is showing
-   */
-  const removeInterval = (id) => {
-    if (result) return
-    setIntervals(prev => prev.filter(i => i.id !== id))
-  }
-
-  /**
-   * runGreedy(): Start greedy algorithm visualization
-   * Sorts intervals by finish time (then start time as tiebreaker)
-   * Initializes step=0 (ready to process first interval)
-   */
-  const runGreedy = () => {
-    const sortedByEnd = [...intervals].sort((a, b) => a.end - b.end || a.start - b.start)
-    setSorted(sortedByEnd)
-    setStep(0)
-    setResult(null)
-  }
-
-  /**
-   * stepForward(): Advance to next step in algorithm
-   * No-op if already at end (step >= sorted.length)
-   */
-  const stepForward = () => {
-    if (step >= sorted.length) return
-    setStep(s => s + 1)
-  }
-
-  /**
-   * runFullAlgorithm(): Skip to end (step = sorted.length)
-   * Shows final result immediately without stepping through
-   */
-  const runFullAlgorithm = () => {
-    setStep(sorted.length)
-  }
-
-  /**
-   * getSelectedAtStep(upToStep): Compute selected intervals up to given step
-   * Uses greedy strategy:
-   *   - Iterate through sorted intervals (by finish time)
-   *   - Include interval if start >= lastEnd (no overlap with previous)
-   *   - Skip otherwise
-   * Returns: Array of selected {id, start, end} intervals
-   */
-  const getSelectedAtStep = (upToStep) => {
-    const selected = []
-    let lastEnd = -Infinity
-    for (let i = 0; i < Math.min(upToStep, sorted.length); i++) {
-      if (sorted[i].start >= lastEnd) {
-        selected.push(sorted[i])
-        lastEnd = sorted[i].end
-      }
-    }
-    return selected
-  }
-
-  // ─────── Derived State ──────────────────────────────────
-  // Set of selected interval IDs at current step
-  const selectedIntervals = step >= 0 ? getSelectedAtStep(step) : []
-  // Is algorithm finished? (stepped past all intervals)
-  const isFinished = step >= sorted.length && step >= 0
-  // Current interval being considered (null if finished or not started)
-  const currentConsidering = step >= 0 && step < sorted.length ? sorted[step] : null
-
-  /**
-   * wouldBeRejected: Is current interval rejected by greedy algorithm?
-   * Checks if currentConsidering.start < lastEnd of selected set
-   * If true, interval overlaps with last selected interval
-   */
-  const wouldBeRejected = (() => {
-    if (!currentConsidering) return false
-    const sel = getSelectedAtStep(step)
-    const lastEnd = sel.length > 0 ? sel[sel.length - 1].end : -Infinity
-    return currentConsidering.start < lastEnd
-  })()
-
-  /**
-   * reset(): Reset algorithm state (go back to "before run")
-   * Clears step, sorted intervals, and result
-   */
-  const reset = () => {
-    setResult(null)
-    setStep(-1)
-    setSorted([])
-  }
-
-  /**
-   * clearAll(): Reset everything (intervals, step, sorted)
-   * Prepares for new scenario
-   */
-  const clearAll = () => {
-    setIntervals([])
-    setNextId(1)
-    reset()
-  }
-
-  /**
-   * loadExample(): Load predefined example intervals for demonstration
-   * Useful for testing without manual creation
-   */
-  const loadExample = () => {
-    clearAll()
-    const examples = [
-      { id: 1, start: 0, end: 6 },
-      { id: 2, start: 1, end: 4 },
-      { id: 3, start: 3, end: 5 },
-      { id: 4, start: 5, end: 7 },
-      { id: 5, start: 3, end: 9 },
-      { id: 6, start: 5, end: 9 },
-      { id: 7, start: 6, end: 10 },
-      { id: 8, start: 8, end: 11 },
-      { id: 9, start: 8, end: 12 },
-      { id: 10, start: 2, end: 14 },
-      { id: 11, start: 12, end: 16 },
-    ]
-    setIntervals(examples)
-    setNextId(12)
-  }
-
-  // Set of selected interval IDs for quick lookup in render
-  const selectedSet = new Set(selectedIntervals.map(i => i.id))
-
-  return (
-    <>
-      <button className="theme-toggle" onClick={toggleTheme} title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
-        {theme === 'dark' ? '☀️' : '🌙'}
-      </button>
-      <div className="app-shell">
-        <div className="card is-wide">
-          <h1>Interval Scheduling</h1>
-          <p className="subtitle">
-            Drag on the timeline to create intervals, then step through the greedy algorithm
-          </p>
-
-          {/* Algorithm explanation */}
-          <div className="is-algo-explain">
-            <strong>Greedy strategy:</strong> Sort all intervals by finish time. Then, scan left to right — accept an interval if it doesn't overlap the last accepted one, otherwise skip it. This always gives the maximum number of non-overlapping intervals.
-          </div>
-
-          {/* Timeline */}
-          <div className="is-timeline-container">
-            <div className="is-timeline-labels">
-              {Array.from({ length: TIMELINE_MAX + 1 }, (_, i) => (
-                <span key={i} className="is-timeline-label">{i}</span>
-              ))}
-            </div>
-            <div
-              className="is-timeline"
-              ref={timelineRef}
-              onMouseDown={handleMouseDown}
-              onMouseMove={handleMouseMove}
-              onMouseUp={handleMouseUp}
-              onMouseLeave={handleMouseUp}
-              onTouchStart={handleTouchStart}
-              onTouchMove={handleTouchMove}
-              onTouchEnd={handleTouchEnd}
-            >
-              {/* Grid lines */}
-              {Array.from({ length: TIMELINE_MAX + 1 }, (_, i) => (
-                <div key={i} className="is-grid-line" style={{ left: `${(i / TIMELINE_MAX) * 100}%` }} />
-              ))}
-
-              {/* Existing intervals */}
-              {intervals.map((intv, idx) => {
-                const isSelected = selectedSet.has(intv.id)
-                const isConsidering = currentConsidering && currentConsidering.id === intv.id
-                const isRejected = isConsidering && wouldBeRejected
-                const wasProcessed = step >= 0 && sorted.findIndex(s => s.id === intv.id) < step && !isSelected
-
-                let className = 'is-interval'
-                if (isConsidering && !isRejected) className += ' is-considering'
-                if (isConsidering && isRejected) className += ' is-rejected'
-                if (isSelected) className += ' is-selected'
-                if (wasProcessed && !isSelected) className += ' is-skipped'
-
-                return (
-                  <div
-                    key={intv.id}
-                    className={className}
-                    style={{
-                      left: `${(intv.start / TIMELINE_MAX) * 100}%`,
-                      width: `${((intv.end - intv.start) / TIMELINE_MAX) * 100}%`,
-                      top: `${(idx % 6) * 34 + 4}px`,
-                      backgroundColor: isSelected ? COLORS[idx % COLORS.length] : undefined,
-                    }}
-                    title={`[${intv.start}, ${intv.end})`}
-                  >
-                    <span className="is-interval-label">{intv.start}–{intv.end}</span>
-                    {step < 0 && (
-                      <button className="is-interval-remove" onClick={(e) => { e.stopPropagation(); removeInterval(intv.id) }} aria-label="Remove interval">×</button>
-                    )}
-                  </div>
-                )
-              })}
-
-              {/* Drag preview */}
-              {dragging && dragStart !== null && dragEnd !== null && (
-                <div
-                  className="is-interval is-preview"
-                  style={{
-                    left: `${(Math.min(dragStart, dragEnd) / TIMELINE_MAX) * 100}%`,
-                    width: `${((Math.abs(dragEnd - dragStart)) / TIMELINE_MAX) * 100}%`,
-                    top: `${(intervals.length % 6) * 34 + 4}px`,
-                  }}
-                >
-                  <span className="is-interval-label">{Math.min(dragStart, dragEnd)}–{Math.max(dragStart, dragEnd)}</span>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Controls */}
-          <div className="is-controls">
-            {step < 0 ? (
-              <>
-                <button className="is-btn" onClick={loadExample}>Load Example</button>
-                <button className="is-btn" onClick={clearAll} disabled={intervals.length === 0}>Clear All</button>
-                <button className="is-btn is-btn-primary" onClick={runGreedy} disabled={intervals.length === 0}>
-                  Run Greedy Algorithm
-                </button>
-              </>
-            ) : (
-              <>
-                <button className="is-btn" onClick={reset}>Reset</button>
-                {!isFinished && (
-                  <>
-                    <button className="is-btn is-btn-primary" onClick={stepForward}>
-                      Next Step
-                    </button>
-                    <button className="is-btn" onClick={runFullAlgorithm}>Skip to End</button>
-                  </>
-                )}
-              </>
-            )}
-          </div>
-
-          {/* Step-by-step log */}
-          {step >= 0 && (
-            <div className="is-log">
-              <h3>Algorithm Trace</h3>
-              <div className="is-log-header">
-                Sorted by finish time: [{sorted.map(s => `[${s.start},${s.end})`).join(', ')}]
-              </div>
-              <div className="is-log-entries">
-                {sorted.slice(0, step).map((intv, i) => {
-                  const selUpTo = getSelectedAtStep(i + 1)
-                  const wasSelected = selUpTo.some(s => s.id === intv.id) && !getSelectedAtStep(i).some(s => s.id === intv.id)
-                  const lastAccepted = getSelectedAtStep(i)
-                  const lastEnd = lastAccepted.length > 0 ? lastAccepted[lastAccepted.length - 1].end : 0
-
-                  return (
-                    <div key={i} className={`is-log-entry ${wasSelected ? 'is-log-accept' : 'is-log-reject'}`}>
-                      <span className="is-log-step">Step {i + 1}:</span>
-                      <span>Consider [{intv.start}, {intv.end})</span>
-                      {wasSelected ? (
-                        <span className="is-log-verdict is-accept">
-                          Accept (start {intv.start} {'>'}= last end {lastEnd})
-                        </span>
-                      ) : (
-                        <span className="is-log-verdict is-reject">
-                          Reject (start {intv.start} {'<'} last end {lastEnd})
-                        </span>
-                      )}
-                    </div>
-                  )
-                })}
-                {currentConsidering && (
-                  <div className={`is-log-entry is-log-current ${wouldBeRejected ? 'is-log-reject-pending' : 'is-log-accept-pending'}`}>
-                    <span className="is-log-step">Step {step + 1}:</span>
-                    <span>Considering [{currentConsidering.start}, {currentConsidering.end})…</span>
-                    <span className="is-log-verdict is-pending">press Next Step</span>
-                  </div>
-                )}
-              </div>
-
-              {isFinished && (
-                <div className="is-result">
-                  <strong>Result:</strong> {selectedIntervals.length} interval{selectedIntervals.length !== 1 ? 's' : ''} selected
-                  — [{selectedIntervals.map(s => `[${s.start},${s.end})`).join(', ')}]
-                  <br />
-                  <span className="is-result-note">This is the maximum possible set of non-overlapping intervals.</span>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Legend */}
-          <div className="is-legend">
-            <div className="is-legend-item"><span className="is-legend-swatch is-swatch-default" /> Unprocessed</div>
-            <div className="is-legend-item"><span className="is-legend-swatch is-swatch-considering" /> Considering</div>
-            <div className="is-legend-item"><span className="is-legend-swatch is-swatch-selected" /> Accepted</div>
-            <div className="is-legend-item"><span className="is-legend-swatch is-swatch-rejected" /> Rejected</div>
-          </div>
-        </div>
-      </div>
-    </>
-  )
-}
 
 /* ── Extended Euclidean Algorithm App ──────────────── */
 /**
@@ -67386,27 +66461,8 @@ function RiyaApp({ onBack, isGoalMode = false }) {
   }, [phase, revealed, selected, optionOrder, quizIdx, unitIdx, perQuestion, activeIndices])
 
   // ── Helpers ─────────────────────────────────────────────────────
-  
-  const handleTimeout = async () => {
-    if (typeof revealed !== 'undefined' && revealed) return
-    if (typeof finished !== 'undefined' && finished) return
-    try { if (typeof setIsCorrect !== 'undefined') setIsCorrect(false) } catch(_) {}
-    try { if (typeof setRevealed !== 'undefined') setRevealed(true) } catch(_) {}
-    try { if (typeof setFeedback !== 'undefined') setFeedback('⏰ Time\'s up! Speed run requires a quick answer.') } catch(_) {}
-    try {
-      const r = await fetch(`${API}/riya-api/check`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': authGetToken() ? `Bearer ${authGetToken()}` : '' },
-        body: JSON.stringify({ ...(typeof question !== 'undefined' ? question : {}), userAnswer: '', answer: '', sessionGoal })
-      })
-      const d = await r.json()
-      if (sessionGoal === 'perfect') {
-        try { setFinished(true); timer.reset() } catch(_) {}
-      }
-    } catch(e) { console.error('handleTimeout error:', e) }
-  }
 
-const startQuiz = () => {
+  const startQuiz = () => {
     setPhase('quiz')
     setQuizIdx(0)
     setPerQuestion([])
@@ -67720,7 +66776,7 @@ const startQuiz = () => {
  *     y = mx + C for each. If either y is out of the plot window [-7, 7],
  *     retry. This guarantees a tidy integer answer and visible points.
  */
-function TatsavitLineApp({ onBack }) {
+function TatsavitLineApp({ onBack, isGoalMode = false }) {
   // `round` is just a counter that forces regeneration on Next
   const [round, setRound] = useState(0)
   // Point coordinates are stored as strings so the inputs stay editable
@@ -70600,7 +69656,7 @@ function ProgressTrackerApp({ onBack }) {
 
 // Named export so main.jsx can render the global hamburger menu next to <App />
 
-function GenericLabApp({ title, subtitle, endpoint, onBack, renderQuestionCustom, customGenerate, initialDifficulty, initialNumQuestions, initialStarted }) {
+function GenericLabApp({ title, subtitle, endpoint, onBack, backLabel = 'Home', renderQuestionCustom, customGenerate, initialDifficulty, initialNumQuestions, initialStarted }) {
   const [difficulty, setDifficulty] = useState(initialDifficulty || 'easy');
   const [numQuestions, setNumQuestions] = useState(initialNumQuestions || '5');
   const [started, setStarted] = useState(initialStarted || false);
@@ -70772,7 +69828,7 @@ function GenericLabApp({ title, subtitle, endpoint, onBack, renderQuestionCustom
             position: 'absolute', top: '24px', left: '24px', background: 'transparent',
             border: '1px solid #5B5048', borderRadius: '6px', padding: '6px 14px',
             color: '#A89C93', fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer'
-          }}>← Home</button>
+          }}>← {backLabel}</button>
 
           <h1 style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontWeight: 700, fontSize: '48px', color: '#F4F1ED', margin: '0 0 12px', lineHeight: 1.1 }}>
             {title.replace('🔷 ', '')}
@@ -70887,7 +69943,7 @@ function GenericLabApp({ title, subtitle, endpoint, onBack, renderQuestionCustom
           </div>
           <div className="button-row" style={{ marginTop: '30px' }}>
             <button className="kid-btn-primary" onClick={() => { setStarted(false); setFinished(false); }}>Play Again 🔄</button>
-            <button className="kid-back-btn" onClick={onBack} style={{ marginLeft: '15px' }}>← Back to Home</button>
+            <button className="kid-back-btn" onClick={onBack} style={{ marginLeft: '15px' }}>← Back to {backLabel}</button>
           </div>
         </div>
       )}
@@ -70895,7 +69951,7 @@ function GenericLabApp({ title, subtitle, endpoint, onBack, renderQuestionCustom
   );
 }
 
-function BasicArithmeticLabApp({ onBack }) {
+function BasicArithmeticLabApp({ onBack, backLabel }) {
   const renderCustom = (q, ans, setAns, submitAns, revealed) => {
     if (q.template === 'missing_number' || q.template === 'greater_smaller') {
       const parts = q.prompt.split(' ');
@@ -70946,7 +70002,7 @@ function BasicArithmeticLabApp({ onBack }) {
       </div>
     );
   };
-  return <GenericLabApp title="Origin" subtitle="Mixed multiplication & division templates" endpoint="/api/basic-arithmetic-lab" onBack={onBack} renderQuestionCustom={renderCustom} />;
+  return <GenericLabApp title="Origin" subtitle="Mixed multiplication & division templates" endpoint="/api/basic-arithmetic-lab" onBack={onBack} backLabel={backLabel} renderQuestionCustom={renderCustom} />;
 }
 
 

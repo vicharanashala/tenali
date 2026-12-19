@@ -46,8 +46,46 @@ export default defineConfig({
     proxy: {
       // Primary API endpoint - routes to main quiz service
       '/api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      // Conceptual MCQ quiz API
+      '/conceptual-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
       // Transfer challenge API
       '/transfer-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      // Squaring quiz API (was missing from proxy list — broke Monsters feature on decimals/squaring/lineareq topics)
+      '/squaring-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      // Linear equations quiz API
+      '/lineareq-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      // Decimals quiz API
+      '/decimals-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      // ─── Topics added in audit-pass: 22 server endpoints with no proxy entry. All had the same HTML-instead-of-JSON bug. ───
+      // Banking / finance topics
+      '/banking-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      '/gst-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      '/shares-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      '/section-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      // Geometry topics
+      '/circmeasure-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      '/conics-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      '/heron-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      '/polygym-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      // Algebra topics
+      '/remfactor-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      '/permcomb-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      // Calculus topics
+      '/diffeq-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      '/limits-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      '/invtrig-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      '/linprog-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      // Vector topics
+      '/dotprod-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      '/dotprodgym-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      // Gym variants of existing topics (mirror topic prefix)
+      '/fracaddgym-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      '/funcgym-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      '/gymdecimals-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      '/indicesgym-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      '/lineqgym-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      // Tatsavit module
+      '/tatsavit-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
       // General Knowledge quiz API
       '/gk-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
       // Word Creator quiz API
@@ -114,19 +152,12 @@ export default defineConfig({
       '/matrix-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
       '/vectors-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
       '/transform-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
-      '/gymdecimals-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
-      '/funcgym-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
-      '/dotprodgym-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
-      '/fracaddgym-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
-      '/lineqgym-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
-      '/indicesgym-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
-      '/polygym-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
       '/mensur-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
       '/bearings-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
       '/log-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
       '/diff-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
       '/bases-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
-      '/circle-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      '/circleth-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
       '/integ-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
       '/stdform-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
       '/bounds-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
@@ -147,28 +178,15 @@ export default defineConfig({
       '/similarity-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
       // Treasure Hunt game API
       '/treasurehunt-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
-      '/dotprod-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
-      '/squaring-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
-      '/tatsavit-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
-      '/lineareq-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
-      '/decimals-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
-      '/permcomb-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
-      '/limits-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
-      '/invtrig-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
-      '/remfactor-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
-      '/heron-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
-      '/shares-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
-      '/banking-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
-      '/gst-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
-      '/section-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
-      '/linprog-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
-      '/circmeasure-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
-      '/conics-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
-      '/diffeq-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
       '/matrixmystics-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
       '/linearalgebra-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
       '/la-mission-quiz-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      '/alchemy-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      '/jug-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
       '/darts-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      '/graph': { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      '/path':  { target: 'http://127.0.0.1:4000', changeOrigin: true },
+      '/graph-data.json': { target: 'http://127.0.0.1:4000', changeOrigin: true },
       // Sudoku quiz API
       '/sudoku-api': { target: 'http://127.0.0.1:4000', changeOrigin: true },
       // Math Riddles API
