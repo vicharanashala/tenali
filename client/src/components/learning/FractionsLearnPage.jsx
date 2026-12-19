@@ -6,6 +6,7 @@ import FractionTypesInteractive from './FractionTypesInteractive';
 import FractionChallenge from './FractionChallenge';
 import FractionDetective from './FractionDetective';
 import './fractions-learn.css';
+import './fractions-components.css';
 
 /**
  * FractionsLearnPage — Interactive "Learn by Playing" orchestrator.
