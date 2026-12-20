@@ -1,6 +1,6 @@
 import React from 'react';
 import LearningContainer from './LearningContainer';
-import { KawaiiBee, KawaiiStar } from './TryItAssessment';
+import { KawaiiBee, KawaiiStar } from './TryItCharacters';
 import './ChooseModeScreen.css';
 
 /**

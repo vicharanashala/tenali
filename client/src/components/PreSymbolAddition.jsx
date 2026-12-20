@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import './PreSymbolAddition.css';
 import LearningContainer from './LearningContainer';
-import { CHARACTER_COMPONENTS, CHARACTER_PLURAL } from './TryItAssessment';
+import { CHARACTER_COMPONENTS } from './tryItCharacterMaps';
 import { getRandomIncorrectFeedback } from '../services/feedback';
 
 const CORRECT_ENCOURAGEMENTS = [
@@ -12,6 +12,11 @@ const CORRECT_ENCOURAGEMENTS = [
   "Excellent counting!",
   "You're doing great!"
 ];
+
+// Module-level picker — called from event handlers, not during render.
+function pickCorrectMsg() {
+  return CORRECT_ENCOURAGEMENTS[Math.floor(Math.random() * CORRECT_ENCOURAGEMENTS.length)];
+}
 
 function classifyMisconception(leftCount, rightCount, answer) {
   const concat1 = parseInt(`${leftCount}${rightCount}`, 10);
@@ -61,11 +66,8 @@ export default function PreSymbolAddition({ onFinished, onFailed, initialCharact
   // Card items configurations
   const [leftItems, setLeftItems] = useState(() => generateBoxGridItems(leftCount));
   const [rightItems, setRightItems] = useState(() => generateBoxGridItems(rightCount));
-
-  useEffect(() => {
-    setLeftItems(generateBoxGridItems(leftCount));
-    setRightItems(generateBoxGridItems(rightCount));
-  }, [leftCount, rightCount]);
+  // Items are kept in sync with counts by regenerateQuestion and advanceStage,
+  // which call setLeftCount/setRightCount and setLeftItems/setRightItems together.
 
   // Answer selection and validation
   const [numericAnswer, setNumericAnswer] = useState('');
@@ -159,7 +161,7 @@ export default function PreSymbolAddition({ onFinished, onFailed, initialCharact
 
     if (isCorrect) {
       setAnswerStatus('correct');
-      const msg = CORRECT_ENCOURAGEMENTS[Math.floor(Math.random() * CORRECT_ENCOURAGEMENTS.length)];
+      const msg = pickCorrectMsg();
       setFeedbackText(msg);
 
       setTimeout(() => {
@@ -199,6 +201,8 @@ export default function PreSymbolAddition({ onFinished, onFailed, initialCharact
     const newRight = Math.floor(Math.random() * 3) + 2;
     setLeftCount(newLeft);
     setRightCount(newRight);
+    setLeftItems(generateBoxGridItems(newLeft));
+    setRightItems(generateBoxGridItems(newRight));
     
     setCurrentStage('A');
     setStageBQuestionNum(1);
@@ -229,6 +233,8 @@ export default function PreSymbolAddition({ onFinished, onFailed, initialCharact
         const newRight = Math.floor(Math.random() * 3) + 2;
         setLeftCount(newLeft);
         setRightCount(newRight);
+        setLeftItems(generateBoxGridItems(newLeft));
+        setRightItems(generateBoxGridItems(newRight));
 
         // Pick a different character type for Question 3 (Second "+" Question)
         const availableCharacters = ['apple', 'bee', 'star'].filter(c => c !== characterType);
@@ -242,7 +248,6 @@ export default function PreSymbolAddition({ onFinished, onFailed, initialCharact
   };
 
   const CharComponent = CHARACTER_COMPONENTS[characterType];
-  const pluralName = CHARACTER_PLURAL[characterType] || 'objects';
 
   return (
     <LearningContainer>

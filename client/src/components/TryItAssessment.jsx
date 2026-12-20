@@ -2,215 +2,15 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import './TryItAssessment.css';
 import LearningContainer from './LearningContainer';
 
-// --- Cute SVG Characters ---
-
-export function KawaiiStar({ size = 56 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 50 50" style={{ display: 'block' }}>
-      {/* Star outline and fill */}
-      <path
-        d="M 25,2 L 31.5,15.5 L 46.5,17.5 L 35.5,28 L 38.5,43 L 25,36 L 11.5,43 L 14.5,28 L 3.5,17.5 L 18.5,15.5 Z"
-        fill="#fff8cf"
-        stroke="#4a2c11"
-        strokeWidth="3.5"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
-      {/* Rosy Cheeks */}
-      <circle cx="15" cy="26" r="3.5" fill="#f9abb2" opacity="0.8" />
-      <circle cx="35" cy="26" r="3.5" fill="#f9abb2" opacity="0.8" />
-      {/* Cute eyes */}
-      <ellipse cx="19" cy="23" rx="2" ry="3" fill="#4a2c11" />
-      <ellipse cx="31" cy="23" rx="2" ry="3" fill="#4a2c11" />
-      {/* Cute smiling mouth */}
-      <path
-        d="M 23,25 Q 25,27.5 27,25"
-        stroke="#4a2c11"
-        strokeWidth="2.5"
-        fill="none"
-        strokeLinecap="round"
-      />
-      {/* White shine highlight */}
-      <path
-        d="M 25,6 A 2,2 0 0,0 23.5,8"
-        stroke="#ffffff"
-        strokeWidth="2.5"
-        fill="none"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-export function KawaiiApple({ size = 56 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 50 50" style={{ display: 'block' }}>
-      {/* Stem */}
-      <path
-        d="M 25,12 Q 27,4 32,3"
-        stroke="#5a3d28"
-        strokeWidth="3.5"
-        fill="none"
-        strokeLinecap="round"
-      />
-      {/* Leaf */}
-      <path
-        d="M 26,10 Q 33,5 36,12 Q 29,14 26,10 Z"
-        fill="#7ebd56"
-        stroke="#4a2c11"
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-      />
-      {/* Apple body */}
-      <path
-        d="M 25,13 C 18,13 10,16 10,26 C 10,36 18,44 25,43 C 32,44 40,36 40,26 C 40,16 32,13 25,13 Z"
-        fill="#ff6b6b"
-        stroke="#4a2c11"
-        strokeWidth="3.5"
-        strokeLinejoin="round"
-      />
-      {/* Rosy Cheeks */}
-      <circle cx="16" cy="29" r="3" fill="#ff9b9b" />
-      <circle cx="34" cy="29" r="3" fill="#ff9b9b" />
-      {/* Happy closed eyes ^ ^ */}
-      <path
-        d="M 17,24 Q 20,21 22,24"
-        stroke="#4a2c11"
-        strokeWidth="2.5"
-        fill="none"
-        strokeLinecap="round"
-      />
-      <path
-        d="M 28,24 Q 30,21 33,24"
-        stroke="#4a2c11"
-        strokeWidth="2.5"
-        fill="none"
-        strokeLinecap="round"
-      />
-      {/* Cute smiling mouth */}
-      <path
-        d="M 23,28 Q 25,31 27,28"
-        stroke="#4a2c11"
-        strokeWidth="2.5"
-        fill="none"
-        strokeLinecap="round"
-      />
-      {/* White shine highlight */}
-      <ellipse cx="16" cy="18" rx="3" ry="1.5" transform="rotate(-30 16 18)" fill="#ffffff" />
-    </svg>
-  );
-}
-
-export function KawaiiBee({ size = 56 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 50 50" style={{ display: 'block' }}>
-      <defs>
-        {/* Clip path to restrict stripes to the rounded ellipse body contour */}
-        <clipPath id="tlf-bee-body-clip">
-          <ellipse cx="25" cy="30" rx="16" ry="13.2" />
-        </clipPath>
-      </defs>
-
-      {/* Rear Wing (behind front wing) */}
-      <path
-        d="M 21,18 C 12,13 12,2 20,5 C 26,7 24,18 21,18 Z"
-        fill="#ffffff"
-        stroke="#1c1917"
-        strokeWidth="3.2"
-        strokeLinejoin="round"
-      />
-
-      {/* Front Wing (in front of rear wing) */}
-      <path
-        d="M 25,18 C 19,7 28,1 36,9 C 42,15 36,25 25,18 Z"
-        fill="#ffffff"
-        stroke="#1c1917"
-        strokeWidth="3.2"
-        strokeLinejoin="round"
-      />
-
-      {/* Black Stinger (rear-right) */}
-      <path
-        d="M 39,27 L 46,30 L 39,33 Z"
-        fill="#1c1917"
-        stroke="#1c1917"
-        strokeWidth="3.2"
-        strokeLinejoin="round"
-      />
-
-      {/* Clipped Group for Yellow/Black body stripes */}
-      <g clipPath="url(#tlf-bee-body-clip)">
-        {/* Base yellow color */}
-        <rect x="5" y="10" width="40" height="40" fill="#f0c243" />
-        {/* Stripe 1 (middle-left) */}
-        <path d="M 16,10 C 20,25 20,35 16,50 L 22,50 C 26,35 26,25 22,10 Z" fill="#1c1917" />
-        {/* Stripe 2 (middle-right) */}
-        <path d="M 26,10 C 30,25 30,35 26,50 L 32,50 C 36,35 36,25 32,10 Z" fill="#1c1917" />
-        {/* Rear black end */}
-        <path d="M 35,10 C 39,25 39,35 35,50 L 45,50 L 45,10 Z" fill="#1c1917" />
-      </g>
-
-      {/* Body contour outline */}
-      <ellipse
-        cx="25"
-        cy="30"
-        rx="16"
-        ry="13.2"
-        fill="none"
-        stroke="#1c1917"
-        strokeWidth="3.2"
-      />
-
-      {/* Antennae */}
-      <path
-        d="M 14,22 Q 10,21 9,23"
-        stroke="#1c1917"
-        strokeWidth="2.5"
-        fill="none"
-        strokeLinecap="round"
-      />
-      <circle cx="8" cy="23.5" r="2.2" fill="#1c1917" />
-
-      <path
-        d="M 16,20 Q 14,14 11,15"
-        stroke="#1c1917"
-        strokeWidth="2.5"
-        fill="none"
-        strokeLinecap="round"
-      />
-      <circle cx="10" cy="15.5" r="2.2" fill="#1c1917" />
-
-      {/* Side-facing single Eye */}
-      <ellipse cx="14" cy="30" rx="1.5" ry="2.2" fill="#1c1917" />
-
-      {/* Side-facing small smiling mouth on the contour edge of the face */}
-      <path
-        d="M 9.5,31.5 Q 11,33.5 10,35"
-        stroke="#1c1917"
-        strokeWidth="2.2"
-        fill="none"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-// Map char names to Components
-export const CHARACTER_COMPONENTS = {
-  star: KawaiiStar,
-  apple: KawaiiApple,
-  bee: KawaiiBee
-};
-
-export const CHARACTER_PLURAL = {
-  star: 'stars',
-  apple: 'apples',
-  bee: 'bees'
-};
+// Re-export character components and maps so existing importers keep working.
+export { KawaiiStar, KawaiiApple, KawaiiBee } from './TryItCharacters';
+export { CHARACTER_COMPONENTS, CHARACTER_PLURAL } from './tryItCharacterMaps';
+import { KawaiiStar } from './TryItCharacters';
+import { CHARACTER_COMPONENTS, CHARACTER_PLURAL } from './tryItCharacterMaps';
 
 const CHARACTER_TYPES = ['star', 'apple', 'bee'];
 
-// --- Helper Functions ---
+// --- Helper Functions (module-level so they are not re-created on each render) ---
 
 function getRandomCharacter() {
   return CHARACTER_TYPES[Math.floor(Math.random() * CHARACTER_TYPES.length)];
@@ -223,15 +23,15 @@ function generateGridItems(quantity) {
       cells.push({ col: c, row: r });
     }
   }
-  
+
   const shuffled = cells.sort(() => Math.random() - 0.5);
   const items = [];
-  
+
   for (let i = 0; i < quantity; i++) {
     const cell = shuffled[i];
     const jitterX = Math.floor(Math.random() * 21) - 10; // -10 to 10 px
     const jitterY = Math.floor(Math.random() * 21) - 10; // -10 to 10 px
-    
+
     items.push({
       col: cell.col,
       row: cell.row,
@@ -239,7 +39,7 @@ function generateGridItems(quantity) {
       jitterY
     });
   }
-  
+
   return items;
 }
 
@@ -304,7 +104,6 @@ function generatePracticeQuestion(level, previousPracticeCount) {
     }
   }
 
-  // preferably use a different character
   const characterType = getRandomCharacter();
   const items = generateGridItems(quantity);
 
@@ -321,7 +120,6 @@ function generatePracticeQuestion(level, previousPracticeCount) {
 }
 
 function generateOptions(target) {
-  // Distractors close to target, e.g., correct is 8 -> options 7, 8, 9, 10
   const start = Math.max(1, target - Math.floor(Math.random() * 2.9));
   const opts = [];
   for (let i = 0; i < 4; i++) {
@@ -330,6 +128,7 @@ function generateOptions(target) {
   return opts;
 }
 
+// Module-level random pickers — not called during render, only inside event callbacks.
 const CORRECT_ENCOURAGEMENTS = [
   "🌟 Great counting!",
   "Awesome!",
@@ -357,6 +156,18 @@ const INCORRECT_ENCOURAGEMENTS = [
   "Keep trying—you've got this."
 ];
 
+function pickCorrectMsg() {
+  return CORRECT_ENCOURAGEMENTS[Math.floor(Math.random() * CORRECT_ENCOURAGEMENTS.length)];
+}
+
+function pickIncorrectMsg(last) {
+  let msg;
+  do {
+    msg = INCORRECT_ENCOURAGEMENTS[Math.floor(Math.random() * INCORRECT_ENCOURAGEMENTS.length)];
+  } while (msg === last && INCORRECT_ENCOURAGEMENTS.length > 1);
+  return msg;
+}
+
 // --- Main TryItAssessment Component ---
 
 export default function TryItAssessment({ onFinished, initialCharacter }) {
@@ -379,12 +190,12 @@ export default function TryItAssessment({ onFinished, initialCharacter }) {
   const [selectedOption, setSelectedOption] = useState(null);
   // Numeric Q3 input
   const [numericAnswer, setNumericAnswer] = useState('');
-  
+
   // Feedback states
   const [isAnswered, setIsAnswered] = useState(false);
   const [answerStatus, setAnswerStatus] = useState(null); // 'correct' or 'incorrect'
   const [feedbackText, setFeedbackText] = useState('');
-  
+
   // Active counting state
   const [markedIndices, setMarkedIndices] = useState({});
 
@@ -450,7 +261,7 @@ export default function TryItAssessment({ onFinished, initialCharacter }) {
     }
   }, [animIndex, scaffoldPhase, activeQuestion.quantity]);
 
-  // Compute position coordinates dynamically inside the safe boundaries margin (Top-Left corner)
+  // Compute position coordinates dynamically inside the safe boundaries margin
   const scatterPositions = useMemo(() => {
     if (!activeQuestion || !activeQuestion.items) return [];
 
@@ -464,7 +275,6 @@ export default function TryItAssessment({ onFinished, initialCharacter }) {
     const yMax = canvasSize.height - margin - charHeight;
 
     return activeQuestion.items.map((item) => {
-      // Divide container safe width/height into 3 grid sectors: 0, 0.5, 1
       const fractionX = item.col / 2;
       const fractionY = item.row / 2;
 
@@ -474,7 +284,6 @@ export default function TryItAssessment({ onFinished, initialCharacter }) {
       let x = baseX + item.jitterX;
       let y = baseY + item.jitterY;
 
-      // Apply runtime boundary validation and clamping to keep the entire character sprite inside the safe zone margin
       x = Math.max(xMin, Math.min(xMax, x));
       y = Math.max(yMin, Math.min(yMax, y));
 
@@ -486,7 +295,7 @@ export default function TryItAssessment({ onFinished, initialCharacter }) {
   const options = useMemo(() => {
     if (!activeQuestion || activeQuestion.type !== 'mc') return [];
     return generateOptions(activeQuestion.quantity);
-  }, [activeQuestion?.id]);
+  }, [activeQuestion?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleMCSelect = (val) => {
     if (isAnswered || isInteractionLocked) return;
@@ -518,9 +327,7 @@ export default function TryItAssessment({ onFinished, initialCharacter }) {
 
     if (isCorrect) {
       setAnswerStatus('correct');
-      // Pick random success phrase
-      const msg = CORRECT_ENCOURAGEMENTS[Math.floor(Math.random() * CORRECT_ENCOURAGEMENTS.length)];
-      setFeedbackText(msg);
+      setFeedbackText(pickCorrectMsg());
 
       // Transition automatically after 1.2 seconds
       setTimeout(() => {
@@ -528,10 +335,7 @@ export default function TryItAssessment({ onFinished, initialCharacter }) {
       }, 1200);
     } else {
       setAnswerStatus('incorrect');
-      let msg;
-      do {
-        msg = INCORRECT_ENCOURAGEMENTS[Math.floor(Math.random() * INCORRECT_ENCOURAGEMENTS.length)];
-      } while (msg === lastIncorrectMsgRef.current && INCORRECT_ENCOURAGEMENTS.length > 1);
+      const msg = pickIncorrectMsg(lastIncorrectMsgRef.current);
       lastIncorrectMsgRef.current = msg;
       setFeedbackText(msg);
 
@@ -558,14 +362,12 @@ export default function TryItAssessment({ onFinished, initialCharacter }) {
     let newTotal = totalMistakes;
 
     if (scaffoldMode !== 'none') {
-      // Already inside scaffold
       if (isCorrect) {
         if (scaffoldMode === 'guided') {
           newScaffoldMode = 'none';
           newConsecutive = 0;
           newTotal = 0;
         } else {
-          // Correct in assisted → guided for next question
           newScaffoldMode = 'guided';
           newConsecutive = 0;
         }
@@ -577,7 +379,6 @@ export default function TryItAssessment({ onFinished, initialCharacter }) {
         newTotal += 1;
       }
     } else {
-      // Not in scaffold — check trigger
       if (!isCorrect) {
         newConsecutive += 1;
         newTotal += 1;
@@ -599,7 +400,7 @@ export default function TryItAssessment({ onFinished, initialCharacter }) {
         if (level < 3) {
           const nextLevel = level + 1;
           const newOrig = generateOriginalQuestion(nextLevel);
-          
+
           setLevel(nextLevel);
           setOriginalQuestion(newOrig);
           setCurrentQuestionState(newOrig);
@@ -614,7 +415,7 @@ export default function TryItAssessment({ onFinished, initialCharacter }) {
       }
     } else {
       const newPractice = generatePracticeQuestion(level, previousPracticeCount);
-      
+
       setLoopMode('practice');
       setPreviousPracticeCount(newPractice.quantity);
       setCurrentQuestionState(newPractice);

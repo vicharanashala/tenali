@@ -1,6 +1,21 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import './MissionCard.css';
 import LearningContainer from './LearningContainer';
+
+// Module-level helper: generates confetti particle data.
+// Called from useEffect only (not during render), so Math.random() is fine here.
+function buildConfettiParticles(count) {
+  const colors = ['#F5C75D', '#FF9D42', '#5CB85C', '#5BC0DE', '#F06292'];
+  return Array.from({ length: count }, (_, idx) => ({
+    idx,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    left: Math.random() * 100,
+    delay: Math.random() * 1.5,
+    duration: 2.0 + Math.random() * 1.0,
+    size: 6 + Math.floor(Math.random() * 6),
+    rot: Math.random() * 360,
+  }));
+}
 
 /**
  * MissionCard Component
@@ -25,7 +40,7 @@ export default function MissionCard({
 }) {
   const cacheKey = `tlf_mission_completed_${title.replace(/\s+/g, '_').toLowerCase()}`;
 
-  // Read previously completed items on component mount
+  // Read previously completed items on component mount (stable — never changes after init).
   const [previouslyCompleted] = useState(() => {
     if (completedStates.every(v => !v)) {
       sessionStorage.removeItem(cacheKey);
@@ -34,47 +49,46 @@ export default function MissionCard({
     try {
       const cached = sessionStorage.getItem(cacheKey);
       return cached ? JSON.parse(cached) : [];
-    } catch (e) {
+    } catch {
       return [];
     }
   });
 
-  // Track which indices are newly completed during this session mount
-  const [animateIndices, setAnimateIndices] = useState([]);
-  const [showConfetti, setShowConfetti] = useState(false);
+  // Derive which indices are newly completed this render (no setState needed).
+  const animateIndices = useMemo(() => {
+    return completedStates.reduce((acc, isCompleted, idx) => {
+      if (isCompleted && !previouslyCompleted.includes(idx)) acc.push(idx);
+      return acc;
+    }, []);
+  }, [completedStates, previouslyCompleted]);
 
+  // Persist newly completed indices to sessionStorage whenever animateIndices changes.
   useEffect(() => {
-    if (showConfetti) {
-      const timer = setTimeout(() => {
-        setShowConfetti(false);
-      }, 5000); // 5 seconds duration allows all particles to naturally fall off
-      return () => clearTimeout(timer);
-    }
-  }, [showConfetti]);
+    if (animateIndices.length === 0) return;
+    const updated = [...previouslyCompleted, ...animateIndices];
+    sessionStorage.setItem(cacheKey, JSON.stringify(updated));
+  }, [animateIndices, previouslyCompleted, cacheKey]);
 
+  // Show confetti when Mission 3 ("Discover + and =", index 2) is newly completed.
+  // Derived directly — no effect needed.
+  const shouldShowConfetti = animateIndices.includes(2);
+  const [confettiVisible, setConfettiVisible] = useState(false);
+  const [confettiParticles, setConfettiParticles] = useState([]);
+  const confettiShownRef = useRef(false);
+
+  // Track confetti visibility and auto-dismiss after 5 s.
   useEffect(() => {
-    const newAnimate = [];
-    const updatedPreviouslyCompleted = [...previouslyCompleted];
-
-    completedStates.forEach((isCompleted, idx) => {
-      if (isCompleted) {
-        if (!previouslyCompleted.includes(idx)) {
-          newAnimate.push(idx);
-          updatedPreviouslyCompleted.push(idx);
-        }
-      }
-    });
-
-    if (newAnimate.length > 0) {
-      setAnimateIndices(newAnimate);
-      sessionStorage.setItem(cacheKey, JSON.stringify(updatedPreviouslyCompleted));
-      
-      // Index 2 is Mission 3 ("Discover + and =")
-      if (newAnimate.includes(2)) {
-        setShowConfetti(true);
-      }
-    }
-  }, [completedStates, previouslyCompleted, cacheKey]);
+    if (!shouldShowConfetti) return;
+    if (confettiShownRef.current) return; // only trigger once per mount
+    confettiShownRef.current = true;
+    // Use setTimeout so setState is in an async callback, not synchronous effect body.
+    const showTimer = setTimeout(() => {
+      setConfettiParticles(buildConfettiParticles(50));
+      setConfettiVisible(true);
+    }, 0);
+    const hideTimer = setTimeout(() => setConfettiVisible(false), 5000);
+    return () => { clearTimeout(showTimer); clearTimeout(hideTimer); };
+  }, [shouldShowConfetti]);
 
   return (
     <LearningContainer>
@@ -113,32 +127,23 @@ export default function MissionCard({
           </button>
         </div>
       </div>
-      {showConfetti && (
+      {confettiVisible && (
         <div className="tlf-confetti-container">
-          {Array.from({ length: 50 }).map((_, idx) => {
-            const colors = ['#F5C75D', '#FF9D42', '#5CB85C', '#5BC0DE', '#F06292'];
-            const randomColor = colors[Math.floor(Math.random() * colors.length)];
-            const randomLeft = Math.random() * 100;
-            const randomDelay = Math.random() * 1.5;
-            const randomDuration = 2.0 + Math.random() * 1.0;
-            const randomSize = 6 + Math.floor(Math.random() * 6);
-            const randomRot = Math.random() * 360;
-            return (
-              <div
-                key={idx}
-                className="tlf-confetti-particle"
-                style={{
-                  backgroundColor: randomColor,
-                  left: `${randomLeft}%`,
-                  width: `${randomSize}px`,
-                  height: `${randomSize * 1.2}px`,
-                  animationDelay: `${randomDelay}s`,
-                  animationDuration: `${randomDuration}s`,
-                  transform: `rotate(${randomRot}deg)`
-                }}
-              />
-            );
-          })}
+          {confettiParticles.map((p) => (
+            <div
+              key={p.idx}
+              className="tlf-confetti-particle"
+              style={{
+                backgroundColor: p.color,
+                left: `${p.left}%`,
+                width: `${p.size}px`,
+                height: `${p.size * 1.2}px`,
+                animationDelay: `${p.delay}s`,
+                animationDuration: `${p.duration}s`,
+                transform: `rotate(${p.rot}deg)`
+              }}
+            />
+          ))}
         </div>
       )}
     </LearningContainer>

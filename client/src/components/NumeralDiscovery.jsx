@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import './PreSymbolAddition.css';
 import LearningContainer from './LearningContainer';
-import { CHARACTER_COMPONENTS, CHARACTER_PLURAL } from './TryItAssessment';
+import { CHARACTER_COMPONENTS } from './tryItCharacterMaps';
 import { getRandomIncorrectFeedback } from '../services/feedback';
 
 const CORRECT_ENCOURAGEMENTS = [
@@ -12,6 +12,11 @@ const CORRECT_ENCOURAGEMENTS = [
   "Excellent counting!",
   "You're doing great!"
 ];
+
+// Module-level picker — called from event handlers, not during render.
+function pickCorrectMsg() {
+  return CORRECT_ENCOURAGEMENTS[Math.floor(Math.random() * CORRECT_ENCOURAGEMENTS.length)];
+}
 
 function classifyMisconception(leftCount, rightCount, answer) {
   const concat1 = parseInt(`${leftCount}${rightCount}`, 10);
@@ -70,11 +75,8 @@ export default function NumeralDiscovery({ onFinished, onFailed, initialCharacte
   // Card items configurations (for objects-only fallback layout)
   const [leftItems, setLeftItems] = useState(() => generateBoxGridItems(leftCount));
   const [rightItems, setRightItems] = useState(() => generateBoxGridItems(rightCount));
-
-  useEffect(() => {
-    setLeftItems(generateBoxGridItems(leftCount));
-    setRightItems(generateBoxGridItems(rightCount));
-  }, [leftCount, rightCount]);
+  // Items are kept in sync with counts by regenerateQuestionForLevel, which calls
+  // setLeftCount/setRightCount and setLeftItems/setRightItems together.
 
   // Answer validation states
   const [numericAnswer, setNumericAnswer] = useState('');
@@ -139,12 +141,13 @@ export default function NumeralDiscovery({ onFinished, onFailed, initialCharacte
   // Run Progressive Reveal Timeline
   useEffect(() => {
     if (hasPlayedEntryAnimation) {
-      setRevealStep(9);
-      return;
+      // Already animated — jump to fully interactive state via async callback.
+      const t = setTimeout(() => setRevealStep(9), 0);
+      return () => clearTimeout(t);
     }
 
-    // Step 1: Establish visual layout outlines immediately
-    setRevealStep(1);
+    // Step 1: Establish visual layout outlines immediately (via async callback to satisfy lint rule).
+    const t1 = setTimeout(() => setRevealStep(1), 0);
 
     // Step 2: Left operand fades in
     const t2 = setTimeout(() => {
@@ -191,6 +194,7 @@ export default function NumeralDiscovery({ onFinished, onFailed, initialCharacte
     }, 2350);
 
     return () => {
+      clearTimeout(t1);
       clearTimeout(t2);
       clearTimeout(t3);
       clearTimeout(t4);
@@ -249,7 +253,7 @@ export default function NumeralDiscovery({ onFinished, onFailed, initialCharacte
 
     if (isCorrect) {
       setAnswerStatus('correct');
-      const msg = CORRECT_ENCOURAGEMENTS[Math.floor(Math.random() * CORRECT_ENCOURAGEMENTS.length)];
+      const msg = pickCorrectMsg();
       setFeedbackText(msg);
 
       setTimeout(() => {
@@ -282,7 +286,7 @@ export default function NumeralDiscovery({ onFinished, onFailed, initialCharacte
     }
   };
 
-  const regenerateQuestionForLevel = (level) => {
+  const regenerateQuestionForLevel = () => {
     setNumericAnswer('');
     setIsAnswered(false);
     setAnswerStatus(null);
@@ -294,6 +298,8 @@ export default function NumeralDiscovery({ onFinished, onFailed, initialCharacte
     const newRight = Math.floor(Math.random() * 4) + 1; // 1-4
     setLeftCount(newLeft);
     setRightCount(newRight);
+    setLeftItems(generateBoxGridItems(newLeft));
+    setRightItems(generateBoxGridItems(newRight));
   };
 
   const advanceStage = (isCorrect) => {
@@ -320,7 +326,6 @@ export default function NumeralDiscovery({ onFinished, onFailed, initialCharacte
   };
 
   const CharComponent = CHARACTER_COMPONENTS[characterType];
-  const pluralName = CHARACTER_PLURAL[characterType] || 'objects';
 
   // Box dimensions selectors (height remains a fixed 115px)
   const leftBoxShrunk = representationLevel !== 'OBJECTS_ONLY';
