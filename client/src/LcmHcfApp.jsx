@@ -1,6 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import './LcmHcfApp.css';
 
+// Anchor /hcflcm-api fetches to the current sub-path so they reach
+// /summership/hcflcm-api on the sub-path deployment (where the route
+// actually lives) instead of the root /hcflcm-api. Same build, both mounts.
+const HC_BASE = (typeof window !== 'undefined'
+  ? window.location.pathname.replace(/\/[^/]*$/, '')
+  : '') + '/hcflcm-api';
+
 // ==========================================================================
 // CONFIGURATION & REWARDS DEFINITION
 // ==========================================================================
@@ -103,6 +110,7 @@ export default function InteractiveLcmHcfApp({ onBack }) {
 
   // Reset slide index and initialize dynamic activity values when step or level changes
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset UI when step/level changes
     setCurrentSlide(0);
     setWhyOpen(false);
     setWhyAnswer('');
@@ -297,6 +305,7 @@ export default function InteractiveLcmHcfApp({ onBack }) {
   // Reset progression when level changes
   useEffect(() => {
     if (level === null) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- clear progression when leaving level select
       setMaxStepReached(1);
       setRevealedExamples({});
       setActivityPopup(null);
@@ -312,6 +321,7 @@ export default function InteractiveLcmHcfApp({ onBack }) {
     if (quizFinished) {
       if (confidence === 'not') {
         if (quizScore >= 4) {
+          // eslint-disable-next-line react-hooks/set-state-in-effect -- unlock tier after quiz completes
           setUnlockedQuizLevels(prev => ({ ...prev, champion: true }));
         }
       } else if (confidence === 'mod') {
@@ -424,8 +434,10 @@ export default function InteractiveLcmHcfApp({ onBack }) {
 
   useEffect(() => {
     if (isActivityCompleted(currentStep)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- advance max step when activity done
       setMaxStepReached(prev => Math.max(prev, currentStep + 1));
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activityState, currentStep]);
 
   // ==========================================================================
@@ -1637,7 +1649,7 @@ export default function InteractiveLcmHcfApp({ onBack }) {
     
     try {
       const fetchedQs = await Promise.all(diffs.map(async (diff) => {
-        const res = await fetch(`/hcflcm-api/question?difficulty=${diff}`);
+        const res = await fetch(`${HC_BASE}/question?difficulty=${diff}`);
         if (!res.ok) throw new Error('Failed to fetch question');
         const qdata = await res.json();
         return {
@@ -1665,7 +1677,7 @@ export default function InteractiveLcmHcfApp({ onBack }) {
     if (!currentQ) return;
 
     try {
-      const res = await fetch('/hcflcm-api/check', {
+      const res = await fetch(`${HC_BASE}/check`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
