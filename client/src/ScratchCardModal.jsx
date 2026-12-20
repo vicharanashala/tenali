@@ -6,19 +6,17 @@ import { playSound } from './audioContext';
  * Interactive e-commerce style coupon scratch card modal for revealing educational hints.
  */
 export default function ScratchCardModal({ isOpen, hintText, onClose }) {
+  if (!isOpen) return null;
+  return <ScratchCardModalInner hintText={hintText} onClose={onClose} />;
+}
+
+function ScratchCardModalInner({ hintText, onClose }) {
   const canvasRef = useRef(null);
   const [isScratchingStarted, setIsScratchingStarted] = useState(false);
   const [isRevealed, setIsRevealed] = useState(false);
   const isDrawingRef = useRef(false);
 
   useEffect(() => {
-    if (!isOpen) {
-      setIsScratchingStarted(false);
-      setIsRevealed(false);
-      isDrawingRef.current = false;
-      return;
-    }
-
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -58,9 +56,7 @@ export default function ScratchCardModal({ isOpen, hintText, onClose }) {
         ctx.fillText('🎟️', x, y);
       }
     }
-  }, [isOpen]);
-
-  if (!isOpen) return null;
+  }, []);
 
   const checkScratchPercentage = () => {
     if (isRevealed) return;

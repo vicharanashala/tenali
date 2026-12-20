@@ -155,9 +155,7 @@ function SimulConceptMode({ onBack }) {
 import DiagnosticQuiz from './lib/DiagnosticQuiz.jsx';
 import { useI18n } from './lib/i18n.jsx';
 import CuriosityApp from './Curiosity.jsx';
-import AdventureApp from './adventure/AdventureApp';
 import ProctoredQuiz from './proctor/ProctoredQuiz';
-import useProctor from './proctor/useProctor';
 import ProctorDashboard from './proctor/ProctorDashboard';
 import ProctorPanel from './proctor/ProctorPanel';
 import PlaygroundApp from './PlaygroundApp';
@@ -42972,16 +42970,11 @@ function App() {
         <button className="theme-toggle" onClick={toggleTheme} title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
           {theme === 'dark' ? '☀️' : '🌙'}
         </button>
-        <AuthGate><MindReaderWrapper onBack={() => { window.location.href = '/' }} /></AuthGate>
+        <AuthGate><MindReaderWrapper onBack={() => { window.location.href = withBase('/') }} /></AuthGate>
       </>
     )
   }
 
-  if (pathname === '/adventure') {
-    return (
-      <AdventureApp onBack={() => { window.location.href = '/' }} />
-    )
-  }
 
   // Route: /geocraft → Kids Geometry Workspace
   if (pathname === '/geocraft') {
@@ -44886,8 +44879,6 @@ function App() {
           setCurrentView('puzzles');
           if (key === 'goalpractice') {
             setMode('goalpractice');
-          } else if (key === 'adventure') {
-            window.location.href = '/adventure';
           } else if (key === 'angles') {
             // PROTOTYPE: ONLY Angles enters the Learn/Test gateway
             setIsGoalMode(false);
@@ -45557,7 +45548,6 @@ function Home({ onSelect, onBackToLanding, completedTopics = [], goldMastery = [
   const featuredApps = [
     ...FEATURED_TILES,
     { key: 'mindreader', name: 'Mind Reader', subtitle: "Read Tenali's mind!", color: 'featured' },
-    { key: 'adventure', name: '👑 Adventure', subtitle: 'Knowledge Crystals — story-driven learning', color: 'featured', isRedirect: true, path: '/adventure' },
   ]
   const mathLabEntry = MATH_LAB_ENTRY
   const geocraftEntry = GEOCRAFT_ENTRY
@@ -45568,7 +45558,6 @@ function Home({ onSelect, onBackToLanding, completedTopics = [], goldMastery = [
   ]
 
   const regularApps = [
-    { key: 'adventure', name: '👑 Adventure', subtitle: 'Knowledge Crystals — story-driven kingdom quest', color: 'featured' },
     ...TILES,
   ]
 
@@ -67307,6 +67296,8 @@ const THINKING_TEXTS = [
   "Every answer eliminates a host of candidate ideas."
 ];
 
+const mrNowMs = () => performance.now();
+
 export function MindReaderApp({ onBack }) {
   const [phase, setPhase] = useState('setup'); // 'setup' | 'playing' | 'gameover'
   const [history, setHistory] = useState([]);
@@ -67325,7 +67316,7 @@ export function MindReaderApp({ onBack }) {
   const [gamesToday, setGamesToday] = useState(0);
   const [dailyLimit, setDailyLimit] = useState(3);
   const [authenticated, setAuthenticated] = useState(false);
-  const [unlockedSkins, setUnlockedSkins] = useState(['Classic Tenali']);
+  const [, setUnlockedSkins] = useState(['Classic Tenali']);
   const [equippedSkin, setEquippedSkin] = useState('classic');
   const [equippedTitle, setEquippedTitle] = useState('Novice Reader');
   const [showCabinet, setShowCabinet] = useState(false);
@@ -67601,7 +67592,8 @@ export function MindReaderApp({ onBack }) {
   // Trigger Phase 4 cinematic sequence when prediction is set
   useEffect(() => {
     if (prediction && cinematicStep === 'idle') {
-      setCinematicStep('think');
+      const timer = setTimeout(() => setCinematicStep('think'), 0);
+      return () => clearTimeout(timer);
     }
   }, [prediction]);
 
@@ -67662,7 +67654,7 @@ export function MindReaderApp({ onBack }) {
           console.error('Failed to sync equipped skin:', err);
         }
       } else {
-        try { localStorage.setItem('tenali-mindreader-skin', val) } catch { }
+        try { localStorage.setItem('tenali-mindreader-skin', val) } catch { /* ignore */ }
       }
     } else if (type === 'title') {
       setEquippedTitle(val);
@@ -67681,7 +67673,7 @@ export function MindReaderApp({ onBack }) {
           console.error('Failed to sync equipped title:', err);
         }
       } else {
-        try { localStorage.setItem('tenali-mindreader-title', val) } catch { }
+        try { localStorage.setItem('tenali-mindreader-title', val) } catch { /* ignore */ }
       }
     }
   };
@@ -67854,7 +67846,7 @@ export function MindReaderApp({ onBack }) {
         setPhase('gameover');
       } else {
         setLoading(true);
-        const startTime = Date.now();
+        const startTime = mrNowMs();
         try {
           const res = await fetch(`${API}/api/mindreader/next`, {
             method: 'POST',
@@ -67877,10 +67869,10 @@ export function MindReaderApp({ onBack }) {
             setNextQuestion(data.nextQuestion);
             setIsFinalQuestion(data.isFinalQuestion || false);
           }
-        } catch (err) {
+        } catch {
           setErrorMsg('Error recovering from incorrect gamble.');
         } finally {
-          const elapsed = Date.now() - startTime;
+          const elapsed = mrNowMs() - startTime;
           const delay = Math.max(0, 1200 - elapsed);
           if (delay > 0) {
             await new Promise(resolve => setTimeout(resolve, delay));
@@ -67943,9 +67935,9 @@ export function MindReaderApp({ onBack }) {
           localStorage.setItem('tenali-mindreader-mrr', String(newMrr));
           localStorage.setItem('tenali-mindreader-games-today', String(newGamesToday));
           localStorage.setItem('tenali-mindreader-last-date', new Date().toDateString());
-        } catch { }
+        } catch { /* ignore */ }
       }
-    } catch (err) {
+    } catch {
       const isCheat = outcome === 'win' && payload.predictionsMade.includes(payload.concept);
       setCheated(isCheat);
       const diff = isCheat ? 0 : (outcome === 'win' ? 20 : -5);
@@ -67966,7 +67958,7 @@ export function MindReaderApp({ onBack }) {
         localStorage.setItem('tenali-mindreader-mrr', String(newMrr));
         localStorage.setItem('tenali-mindreader-games-today', String(newGamesToday));
         localStorage.setItem('tenali-mindreader-last-date', new Date().toDateString());
-      } catch { }
+      } catch { /* ignore */ }
     } finally {
       setLoading(false);
     }
@@ -68138,28 +68130,6 @@ export function MindReaderApp({ onBack }) {
       expression: 'thinking',
       text: "Tenali is listening..."
     };
-  };
-
-  const getRiskMeterLabel = () => {
-    if (confidence <= 0.25) return 'Tenali is studying your mind...';
-    if (confidence <= 0.50) return 'Tenali is scanning patterns...';
-    if (confidence <= 0.75) return 'Tenali is narrowing it down!';
-    return 'Tenali is highly confident!';
-  };
-
-  const getConfidenceStatusLabel = () => {
-    if (confidence <= 0.15) return 'Puzzled... 🤔';
-    if (confidence <= 0.35) return 'Analyzing... 🔍';
-    if (confidence <= 0.55) return 'Sensing a Pattern... ⚡';
-    if (confidence <= 0.75) return 'Narrowing Down! 🎯';
-    return 'Highly Confident! 🔥';
-  };
-
-  const getMeterColorClass = () => {
-    if (confidence <= 0.25) return 'meter-low';
-    if (confidence <= 0.50) return 'meter-medium';
-    if (confidence <= 0.75) return 'meter-high';
-    return 'meter-gamble';
   };
 
   const matchedRecConcept = conceptsFullList.find(

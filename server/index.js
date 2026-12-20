@@ -1163,7 +1163,7 @@ app.post('/api/mindreader/next', express.json(), (req, res) => {
   return res.json(result);
 });
 
-const JWT_SECRET = process.env.JWT_SECRET || 'tenali-dev-secret-change-me';
+const JWT_SECRET = auth.JWT_SECRET;
 
 // Helper to automatically unlock skins based on MRR threshold
 function updateUnlockedSkins(user) {
@@ -1387,16 +1387,6 @@ app.post('/api/mindreader/end', express.json(), async (req, res) => {
 });
 
 app.get('/mindreader', (_req, res) => {
-  res.sendFile(path.join(clientDistPath, 'index.html'));
-});
-
-// ═══════════════════════════════════════════════════════════════════════════
-// TENALI ADVENTURE GAME
-// ═══════════════════════════════════════════════════════════════════════════
-const adventureRoutes = require('./adventure/adventureRoutes');
-app.use('/api/adventure', adventureRoutes);
-
-app.get('/adventure', (_req, res) => {
   res.sendFile(path.join(clientDistPath, 'index.html'));
 });
 

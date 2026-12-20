@@ -7,7 +7,9 @@ if (typeof window !== 'undefined') {
     } else if (!sharedAudioContext) {
       try {
         sharedAudioContext = new (window.AudioContext || window.webkitAudioContext)();
-      } catch (e) {}
+      } catch {
+        // Ignore AudioContext initialization failures before user gesture
+      }
     }
   };
   window.addEventListener('pointerdown', unlockAudio, { once: true });
@@ -30,7 +32,7 @@ export function getAudioContext() {
   if (!sharedAudioContext) {
     try {
       sharedAudioContext = new (window.AudioContext || window.webkitAudioContext)();
-    } catch (e) {
+    } catch {
       return null;
     }
   }

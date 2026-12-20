@@ -48,7 +48,9 @@ function playCoinSound() {
 
     osc.start(now);
     osc.stop(now + 0.25);
-  } catch (e) {}
+  } catch {
+    // ignore
+  }
 }
 
 function playConfettiSound() {
@@ -92,7 +94,9 @@ function playConfettiSound() {
 
     sparkleOsc.start(sparkleStart);
     sparkleOsc.stop(sparkleStart + 0.25);
-  } catch (e) {}
+  } catch {
+    // ignore
+  }
 }
 
 /* ─── Inline icons (kept local so the board has no icon-font dependency) ─── */
@@ -164,16 +168,15 @@ const STUDENT_REACTION = {
   confident:     'determined'
 };
 
-export default function MindReaderApp2({ onBack, onSwitchMode }) {
+export default function MindReaderApp2({ onBack }) {
   // Game Phase: 'setup' | 'worlds' | 'levels' | 'playing' | 'gameover'
   const [phase, setPhase] = useState('setup');
-  const [loading, setLoading] = useState(false);
+  const [, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
   // Player Stats
   const [xp, setXp] = useState(0);
-  const [mrr, setMrr] = useState(1000);
-  const [unlockedWorlds, setUnlockedWorlds] = useState(['number_kingdom']);
+
   const [levelProgress, setLevelProgress] = useState({}); // levelNum -> starsEarned
   const [levelOptions, setLevelOptions] = useState(['Whole Numbers', 'Integers', 'Fractions', 'Decimal Numbers']);
   const [roundSelections, setRoundSelections] = useState({ 0: [], 1: [], 2: [], 3: [], 4: [] });
@@ -203,24 +206,24 @@ export default function MindReaderApp2({ onBack, onSwitchMode }) {
   const [animatingTo, setAnimatingTo] = useState(null);
 
   // Searchable Concept Selector
-  const [guessSearchQuery, setGuessSearchQuery] = useState('');
-  const [wrongGuessFeedback, setWrongGuessFeedback] = useState('');
+  const [, setGuessSearchQuery] = useState('');
+  const [, setWrongGuessFeedback] = useState('');
 
   // Hint Overlay Box
   const [showHintOverlay, setShowHintOverlay] = useState(false);
   const [hintText, setHintText] = useState('');
 
   // Guess Modal Selector
-  const [showGuess, setShowGuess] = useState(false);
+  const [, setShowGuess] = useState(false);
   const [guessQuery, setGuessQuery] = useState('');
 
   // Results & Educational Data
   const [isCorrectGuess, setIsCorrectGuess] = useState(false);
   const [starsEarned, setStarsEarned] = useState(0);
   const [xpEarned, setXpEarned] = useState(0);
-  const [mrrChange, setMrrChange] = useState(0);
+  const [, setMrrChange] = useState(0);
   const [actualConcept, setActualConcept] = useState('');
-  const [educationalInfo, setEducationalInfo] = useState(null);
+  const [, setEducationalInfo] = useState(null);
   const [xpBreakdown, setXpBreakdown] = useState(null);
   const [xpStep, setXpStep] = useState(0);
   const [starTip, setStarTip] = useState('');
@@ -229,7 +232,7 @@ export default function MindReaderApp2({ onBack, onSwitchMode }) {
   // Clues history navigation & review
   const [revealedClues, setRevealedClues] = useState([]);
   const [localClueIndex, setLocalClueIndex] = useState(0);
-  const [showReviewedClues, setShowReviewedClues] = useState(false);
+
 
   // World / Level navigation state
   const [worlds, setWorlds] = useState([]);
@@ -241,27 +244,31 @@ export default function MindReaderApp2({ onBack, onSwitchMode }) {
   const [gameId, setGameId] = useState(null);
   const [currentConceptId, setCurrentConceptId] = useState(null);
   const [clue, setClue] = useState('');
-  const [clueIndex, setClueIndex] = useState(0);
+  const [, setClueIndex] = useState(0);
   const [cluesExhausted, setCluesExhausted] = useState(false);
   const [hintsRemaining, setHintsRemaining] = useState(3);
-  const [difficultyTier, setDifficultyTier] = useState('easy');
-  const [thoughtGuesses, setThoughtGuesses] = useState(['', '', '', '', '']);
+  const [, setDifficultyTier] = useState('easy');
 
   useEffect(() => {
     if (!clue) {
-      setDisplayedClue('');
-      setIsWriting(false);
-      return;
+      const resetTimer = setTimeout(() => {
+        setDisplayedClue('');
+        setIsWriting(false);
+      }, 0);
+      return () => clearTimeout(resetTimer);
     }
-    setDisplayedClue('');
-    setIsWriting(true);
-    // Tenali is mid-sentence while the clue types out; the student takes notes
-    setScene('writing');
-    // Play sound when clue first appears in Round 1 or subsequent rounds
-    playSound('clue_appear');
+    let interval;
+    const startTimer = setTimeout(() => {
+      setDisplayedClue('');
+      setIsWriting(true);
+      // Tenali is mid-sentence while the clue types out; the student takes notes
+      setScene('writing');
+      // Play sound when clue first appears in Round 1 or subsequent rounds
+      playSound('clue_appear');
+    }, 0);
 
     let index = 0;
-    const interval = setInterval(() => {
+    interval = setInterval(() => {
       index++;
       setDisplayedClue(clue.slice(0, index));
       if (clue[index - 1] && clue[index - 1] !== ' ') {
@@ -275,7 +282,10 @@ export default function MindReaderApp2({ onBack, onSwitchMode }) {
       }
     }, 30);
 
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(startTimer);
+      clearInterval(interval);
+    };
   }, [clue, localClueIndex]);
 
   const syncGlobalXp = (newXp) => {
@@ -353,7 +363,9 @@ export default function MindReaderApp2({ onBack, onSwitchMode }) {
               startLevel = parsedSaved;
             }
           }
-        } catch (e) {}
+        } catch {
+    // ignore
+  }
 
         if (phase === 'setup' || phase === 'levels' || !levelNum) {
           setLevelNum(startLevel);
@@ -370,14 +382,20 @@ export default function MindReaderApp2({ onBack, onSwitchMode }) {
   };
 
   useEffect(() => {
-    loadWorldsAndProgress();
+    const timer = setTimeout(() => {
+      loadWorldsAndProgress();
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   // Set Tenali greeting message on lobby setup
   useEffect(() => {
     if (phase === 'setup') {
-      setScene('thinking');
-      setTenaliSpeech("I have hidden a mathematical concept inside my mind. Can you guess it in 5 clues?");
+      const timer = setTimeout(() => {
+        setScene('thinking');
+        setTenaliSpeech("I have hidden a mathematical concept inside my mind. Can you guess it in 5 clues?");
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [phase]);
 
@@ -395,13 +413,15 @@ export default function MindReaderApp2({ onBack, onSwitchMode }) {
   // Animated XP receipt steps & confetti sound effect sequence on gameover screen
   useEffect(() => {
     if (phase === 'gameover' && isCorrectGuess && xpEarned > 0) {
-      setXpStep(0);
+      const resetTimer = setTimeout(() => setXpStep(0), 0);
 
       // Trigger confetti sound & particle burst
       try {
         playConfettiSound();
         confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
-      } catch (e) {}
+      } catch {
+        // ignore
+      }
 
       // Determine valid steps to execute based on earned bonuses
       const steps = [1]; // Base XP
@@ -421,7 +441,10 @@ export default function MindReaderApp2({ onBack, onSwitchMode }) {
         }
       }, 420);
 
-      return () => clearInterval(interval);
+      return () => {
+        clearTimeout(resetTimer);
+        clearInterval(interval);
+      };
     }
   }, [phase, isCorrectGuess, xpEarned, xpBreakdown]);
 
@@ -629,34 +652,6 @@ export default function MindReaderApp2({ onBack, onSwitchMode }) {
     }));
   };
 
-  // Get highest level completed overall across all worlds
-  const getHighestCompletedLevelOverall = () => {
-    const completedLevels = Object.keys(levelProgress)
-      .map(Number)
-      .filter(lvl => (levelProgress[lvl] || 0) > 0);
-    return completedLevels.length > 0 ? Math.max(...completedLevels) : 0;
-  };
-
-  // Get highest completed level info for a specific world/kingdom (independent per kingdom)
-  const getHighestCompletedLevelForWorld = (w) => {
-    if (!w) return { globalLevel: 0, relativeLevel: 0, hasStarted: false };
-    const levelNums = getKingdomLevelNumbers(w);
-    const startLevel = levelNums[0] || 1;
-
-    const completed = levelNums.filter(lvl => getLevelStars(w.worldId, lvl, levelProgress) > 0);
-    if (completed.length === 0) {
-      return { globalLevel: 0, relativeLevel: 0, hasStarted: false };
-    }
-
-    const globalLevel = Math.max(...completed);
-    const relativeLevel = globalLevel - startLevel + 1;
-
-    return {
-      globalLevel,
-      relativeLevel,
-      hasStarted: true
-    };
-  };
 
   // Dynamically calculate total stars earned in a specific kingdom
   const getKingdomStarsCount = (w) => {
@@ -667,30 +662,6 @@ export default function MindReaderApp2({ onBack, onSwitchMode }) {
 
 
 
-  // World Carousel Handlers
-  const nextWorld = () => {
-    if (activeWorldIndex < worlds.length - 1) {
-      const nextIdx = activeWorldIndex + 1;
-      setActiveWorldIndex(nextIdx);
-      if (worlds[nextIdx]) setActiveWorldId(worlds[nextIdx].worldId);
-    }
-  };
-
-  const prevWorld = () => {
-    if (activeWorldIndex > 0) {
-      const prevIdx = activeWorldIndex - 1;
-      setActiveWorldIndex(prevIdx);
-      if (worlds[prevIdx]) setActiveWorldId(worlds[prevIdx].worldId);
-    }
-  };
-
-  const handleSelectWorld = (world) => {
-    if (!world.unlocked) return;
-    setActiveWorldId(world.worldId);
-    const idx = worlds.findIndex(w => w.worldId === world.worldId);
-    if (idx !== -1) setActiveWorldIndex(idx);
-    setPhase('levels');
-  };
 
   // Start Level API
   const handleStartLevel = async (lvl, prevConceptId = null) => {
@@ -706,7 +677,9 @@ export default function MindReaderApp2({ onBack, onSwitchMode }) {
     }
     try {
       localStorage.setItem('tenali-guess-mind-last-level', lvl);
-    } catch (e) {}
+    } catch {
+    // ignore
+  }
     try {
       const token = authGetToken();
       const headers = { 'Content-Type': 'application/json' };
@@ -918,11 +891,15 @@ export default function MindReaderApp2({ onBack, onSwitchMode }) {
             try {
               localStorage.setItem('tenali-guess-mind-guest-xp', nextXp.toString());
               localStorage.setItem('tenali-guess-mind-guest-progress', JSON.stringify(nextProgress));
-            } catch (e) {}
+            } catch {
+    // ignore
+  }
           }
           try {
             localStorage.setItem('tenali-guess-mind-last-level', levelNum + 1);
-          } catch (e) {}
+          } catch {
+    // ignore
+  }
           setActualConcept(data.actualConcept || guessToSubmit);
           setTenaliSpeech(`Outstanding! You correctly guessed "${data.actualConcept || guessToSubmit}"!`);
           if (typeof confetti === 'function') {
@@ -959,12 +936,6 @@ export default function MindReaderApp2({ onBack, onSwitchMode }) {
     }
   };
 
-  // Thought Box Change Handler
-  const handleThoughtChange = (index, val) => {
-    const updated = [...thoughtGuesses];
-    updated[index] = val;
-    setThoughtGuesses(updated);
-  };
 
   const handlePrevLocalClue = () => {
     playSound('click');
@@ -1351,7 +1322,6 @@ export default function MindReaderApp2({ onBack, onSwitchMode }) {
                 {renderSvgPath()}
 
                 {levelsList.map((node, index) => {
-                  const activeWorld = worlds[activeWorldIndex];
 
                   // Gentle curve offset (+38px, -38px)
                   const offsetSign = index % 4 === 1 ? '38px' : index % 4 === 3 ? '-38px' : '0px';

@@ -299,12 +299,7 @@ const ENV_SEED_USERS = (process.env.TENALI_SEED_USERS || '')
   .filter((u) => u && u.username && u.password);
 
 // Always include the admin account for proctor dashboard access
-const SEED_USERS = [
-  { username: 'sudarshan', password: 'sherlockholmes' },
-  { username: 'tatsavit', password: 'taittiriya' },
-  ...ENV_SEED_USERS,
-  { username: 'admin', password: 'tenaliadmin', role: 'admin' },
-];
+const SEED_USERS = [...ENV_SEED_USERS];
 
 if (ENV_SEED_USERS.length === 0) {
   logger.warn(null, '[auth] No TENALI_SEED_USERS configured — relying only on existing DB users. No admin will be seeded.');
