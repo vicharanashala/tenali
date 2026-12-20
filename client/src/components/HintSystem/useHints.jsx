@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { API, setLocalXp } from './hintUtils.js';
+import { API, setLocalXp, changeXp } from './hintUtils.js';
 
 export function useQuizHintsAndXp(concept, finished, score, totalQ, wasSolved = false, results = []) {
   const [hintsUsedCount, setHintsUsedCount] = useState(0);
@@ -79,4 +79,4 @@ export function useQuizHintsAndXp(concept, finished, score, totalQ, wasSolved = 
 
   return { hintsUsedCount, xpBreakdown, bonusLoading };
 }
-
+

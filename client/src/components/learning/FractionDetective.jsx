@@ -69,7 +69,9 @@ const FractionDetective = ({ onComplete }) => {
               onClick={() => handleTap(obj.id)}
               style={{
                 borderColor: isRevealed ? obj.color : '#e2e8f0',
-                background: isRevealed ? '#f7fafc' : 'white'
+                background: isRevealed
+  ? 'var(--bg-card-elevated)'
+  : 'var(--bg-card)'
               }}
             >
               <div className="detective-icon">{obj.icon}</div>
