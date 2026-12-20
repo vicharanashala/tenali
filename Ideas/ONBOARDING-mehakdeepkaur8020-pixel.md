@@ -99,9 +99,9 @@ Based on the gaps identified above, I would like to work on the following improv
 These ideas are based on my initial exploration of the repository and can be refined as I understand more of the codebase.
 ## 6. Your Contribution
 
-As part of my contribution to Tenali, I plan to complete three GitHub issues. My focus will be on improving documentation, maintainability and project quality.
+As part of my contribution to Tenali, I have worked on three GitHub issues, focusing on improving documentation, learning experiences and project quality.
 
-### Planned Issue 1: Issue #230 — Rewrite the README "Add a New Puzzle" Section
+### Issue 1: Issue #230 — Rewrite the README "Add a New Puzzle" Section
 
 **Goal:** Improve the instructions for adding a new puzzle to Tenali.
 
@@ -111,7 +111,7 @@ As part of my contribution to Tenali, I plan to complete three GitHub issues. My
 - Rewrite the README instructions in a clear, beginner-friendly and technically accurate way.
 - Include the necessary steps and relevant file references.
 
-### Planned Issue 2: Issue #292 — BKT Documentation Correction
+### Issue 2: Issue #292 — BKT Documentation Correction
 
 **Goal:** Improve the accuracy and clarity of the documentation related to Bayesian Knowledge Tracing (BKT).
 
@@ -121,21 +121,24 @@ As part of my contribution to Tenali, I plan to complete three GitHub issues. My
 - Identify inaccurate or unclear explanations.
 - Update the documentation so that it correctly describes the implementation.
 
-### Planned Issue 3: Issue #243 — Add a Bundle-Size Budget to CI
+### Issue 3: Issue #152 — Creating a Learning Module for Fractions
 
-**Goal:** Improve frontend build monitoring by introducing a bundle-size budget in the Continuous Integration workflow.
+**Goal:** Develop an interactive Fractions Learning Module to help students understand fractions through explanations and activities.
 
-**Planned work:**
-- Explore the existing frontend build process and CI configuration.
-- Understand how the production bundle is generated.
-- Check the existing bundle-size information and determine a reasonable budget.
-- Implement the bundle-size check in CI, subject to the issue's dependency and maintainer guidance.
-- Test the workflow to ensure it behaves as expected.
+**Work completed:**
+- Developed interactive learning activities for understanding fraction parts and types of fractions.
+- Worked on fraction challenges and detective activities.
+- Improved the user interface and styling for both light and dark themes.
+- Fixed an XP handling issue by correcting a missing helper import.
+- Tested the learning module in both light and dark modes.
+- Ran the frontend production build successfully.
+
+**Pull Request:** #596
 
 ### Contribution Approach
 
-I plan to work on these issues separately, using individual Git branches and pull requests. Before implementation, I will review the issue discussions and confirm the scope with maintainers where necessary.
+I work on issues separately using individual Git branches and pull requests. Before implementation, I review the issue discussions and understand the existing project structure.
 
-My current work has focused on understanding the repository structure, exploring its implementation and identifying possible improvements. The three issues above represent my planned implementation contributions; they should not be considered completed until the corresponding changes are implemented, tested and reviewed.
+My contributions involve documentation improvements, interactive frontend development, debugging, testing and learning the project's development workflow.
 
-My overall goal is to make useful contributions while learning the project's architecture, development workflow and contribution standards.
+My overall goal is to make meaningful contributions while improving my technical skills and understanding of the Tenali project architecture.
