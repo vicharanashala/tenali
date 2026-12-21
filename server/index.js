@@ -2251,6 +2251,47 @@ const BATTLE_ROUNDS = 5;
 const ROUND_DURATION_MS = 15000;
 const rooms = new Map();
 
+// ─── Stale room cleanup ──────────────────────────────────────────────────
+// Rooms are deleted when a match ends or when every player leaves, but a
+// room can still be left behind: when one player leaves, it is marked
+// 'ended' and stays in memory while the other player is connected, and a
+// room can sit idle forever if nobody ever plays in it. This sweep removes
+// rooms that have ended or seen no activity for ROOM_IDLE_TIMEOUT_MS.
+const ROOM_SWEEP_INTERVAL_MS = 5 * 60 * 1000;
+const ROOM_IDLE_TIMEOUT_MS = 10 * 60 * 1000;
+
+function touchRoom(room) {
+  if (room) room.lastActivity = Date.now();
+}
+
+function sweepStaleRooms(now = Date.now()) {
+  let removed = 0;
+  for (const [code, room] of rooms) {
+    const idle = now - (room.lastActivity || 0) > ROOM_IDLE_TIMEOUT_MS;
+    if (room.state !== 'ended' && !idle) continue;
+    clearTimeout(room.roundTimer);
+    for (const p of room.players) {
+      const s = io.sockets.sockets.get(p.socketId);
+      if (!s) continue;
+      if (room.state !== 'ended') {
+        s.emit('roomExpired', { reason: 'Room closed after 10 minutes of inactivity.' });
+      }
+      s.leave(code);
+      if (s.roomCode === code) s.roomCode = null;
+    }
+    rooms.delete(code);
+    removed++;
+  }
+  if (removed > 0) {
+    logger.info('battle', `Swept ${removed} stale room(s); ${rooms.size} active`);
+    broadcastOpenRooms();
+  }
+  return removed;
+}
+
+// unref() so this timer never keeps the process alive on shutdown.
+setInterval(sweepStaleRooms, ROOM_SWEEP_INTERVAL_MS).unref();
+
 function broadcastOpenRooms() {
   const openRooms = {};
   for (const topic of BATTLE_TOPICS) openRooms[topic] = [];
@@ -2812,6 +2853,7 @@ function generateSudokuBattleQ() {
 }
 
 function startSudokuRace(room) {
+  touchRoom(room);
   const { grid, solution } = sudokuGenerate('medium');
   room.sudokuPuzzle = grid;
   room.sudokuSolution = solution;
@@ -2880,6 +2922,7 @@ function generateBattleQuestion(topic) {
 }
 
 function startRound(room) {
+  touchRoom(room);
   const q = generateBattleQuestion(room.topic);
   room.currentQuestion = q;
   room.roundStartTime = Date.now();
@@ -2983,6 +3026,13 @@ function endMatch(room) {
 }
 
 io.on('connection', (socket) => {
+  // Any event from a player counts as activity for their room, so live
+  // matches and waiting rooms with a responsive host are never swept.
+  socket.use((packet, next) => {
+    touchRoom(rooms.get(socket.roomCode));
+    next();
+  });
+
   socket.on('getOpenRooms', () => {
     const openRooms = {};
     for (const topic of BATTLE_TOPICS) openRooms[topic] = [];
@@ -3011,6 +3061,7 @@ io.on('connection', (socket) => {
       players: [{ socketId: socket.id, name: (name || 'Player').slice(0, 20), score: 0, ready: false }],
       round: 0, state: 'waiting', currentQuestion: null, roundStartTime: 0, answers: {}, roundTimer: null,
       roundHistory: [], streaks: {},
+      lastActivity: Date.now(),
     };
     rooms.set(code, room);
     socket.join(code);
