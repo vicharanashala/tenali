@@ -3,6 +3,7 @@ import { getLearnContent } from '../../data/learnContent.js';
 import FractionVisualizer from './FractionVisualizer';
 import FractionPartsInteractive from './FractionPartsInteractive';
 import FractionTypesInteractive from './FractionTypesInteractive';
+import FractionAdditionInteractive from './FractionAdditionInteractive';
 import FractionChallenge from './FractionChallenge';
 import FractionDetective from './FractionDetective';
 import './fractions-learn.css';
@@ -25,7 +26,7 @@ const FractionsLearnPage = ({ onStartTest, onBack }) => {
   const [learnData, setLearnData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const [currentStep, setCurrentStep] = useState(0); // 0..5 (5 = all done)
+  const [currentStep, setCurrentStep] = useState(0); // 0..6 (6 = all done)
 
   useEffect(() => {
     setLoading(true);
@@ -131,39 +132,55 @@ const FractionsLearnPage = ({ onStartTest, onBack }) => {
         </div>
       )}
 
-      {/* ─── STEP 3: Fraction Challenge ─── */}
+      {/* ─── STEP 3: Adding Like Fractions ─── */}
       {currentStep >= 3 && (
         <div className="learn-step-card fade-in">
           <div className="step-number" style={{ background: '#3182CE' }}>4</div>
+          <div className="learn-step-title">
+            ➕ Adding Like Fractions
+          </div>
+
+          <div className="instruction-badge" style={{ textAlign: 'center', display: 'inline-block' }}>
+            Combine the parts and learn how to add fractions!
+          </div>
+
+          <FractionAdditionInteractive onComplete={() => completeStep(3)} />
+        </div>
+      )}
+
+      {/* ─── STEP 4: Fraction Challenge ─── */}
+      {currentStep >= 4 && (
+        <div className="learn-step-card fade-in">
+          <div className="step-number" style={{ background: '#3182CE' }}>5</div>
           <div className="learn-step-title">{learnData.blocks[3].icon} {learnData.blocks[3].title}</div>
 
           <div className="instruction-badge" style={{ textAlign: 'center', display: 'inline-block' }}>
             Can you spot the bigger fraction?
           </div>
-          <FractionChallenge onComplete={() => completeStep(3)} />
+          <FractionChallenge onComplete={() => completeStep(4)} />
 
-          {currentStep >= 4 && (
+          {currentStep >= 5 && (
             <div className="learn-step-content fade-in" style={{ marginTop: '30px' }} dangerouslySetInnerHTML={renderContent(learnData.blocks[3].content)} />
           )}
         </div>
       )}
 
-      {/* ─── STEP 4: Real-World Detective ─── */}
-      {currentStep >= 4 && (
+      {/* ─── STEP 5: Real-World Detective ─── */}
+      {currentStep >= 5 && (
         <div className="learn-step-card fade-in">
-          <div className="step-number" style={{ background: '#3182CE' }}>5</div>
+          <div className="step-number" style={{ background: '#3182CE' }}>6</div>
           <div className="learn-step-title">{learnData.blocks[4].icon} {learnData.blocks[4].title}</div>
 
-          <FractionDetective onComplete={() => completeStep(4)} />
+          <FractionDetective onComplete={() => completeStep(5)} />
 
-          {currentStep >= 5 && (
+          {currentStep >= 6 && (
             <div className="learn-step-content fade-in" style={{ marginTop: '30px' }} dangerouslySetInnerHTML={renderContent(learnData.blocks[4].content)} />
           )}
         </div>
       )}
 
-      {/* ─── STEP 5: Completion ─── */}
-      {currentStep >= 5 && (
+      {/* ─── STEP 6: Completion ─── */}
+      {currentStep >= 6 && (
         <div className="learn-step-card completion-card fade-in">
           <h2>🎉 You Did It!</h2>
           <p>You've explored how fractions work. Now let's see what you know!</p>
