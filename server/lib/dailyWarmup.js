@@ -7,10 +7,13 @@
  * 3. Topic to App-Key Mappings for Direct In-App Practice Routing
  * 4. Spaced Memory Decay Priority Function:
  *    Decay Priority = (1 - P(L)) * ln(1 + delta_t_days)
+ *    NOTE: P(L) is a placeholder mastery value for now (a fixed default per
+ *    topic). Real BKT mastery is not computed here; that is tracked in #289
+ *    (wire BKT into lil/masteryEngine so mastery is computed and persisted).
  * 5. Flexible 3-Day Weekly Habit System
  */
 
-const { bktUpdate, clamp } = require('./bkt');
+const { clamp } = require('./bkt');
 const { INTERVAL_DAYS, nextInterval } = require('./spacingLadder');
 const { randomInt, pick } = require('./mathHelpers');
 const randInt = randomInt;
@@ -59,6 +62,22 @@ const TOPIC_APP_KEYS = {
   sdt: 'sdt'
 };
 
+// ─── Topic Key Normalisation ────────────────────────────────────────────────
+
+// The app records progress as `${topicKey}-${difficulty}` plus
+// `${topicKey}-started` (see markTopicCompleted in App.jsx), and API paths end
+// in -api. Strip those so 'bounds-easy', 'bounds-started' and 'bounds-api'
+// all become 'bounds'.
+const TOPIC_SUFFIX_RE = /-(started|easy|medium|hard|extrahard|adaptive|gold)$/;
+
+function normalizeTopic(topic) {
+  return String(topic || '')
+    .toLowerCase()
+    .trim()
+    .replace(/-api$/, '')
+    .replace(TOPIC_SUFFIX_RE, '');
+}
+
 // ─── ISO Week Utilities ─────────────────────────────────────────────────────
 
 function getIsoWeek(date = new Date()) {
@@ -68,6 +87,29 @@ function getIsoWeek(date = new Date()) {
   const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
   const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
   return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+}
+
+// Monday 00:00 UTC of an ISO week string such as '2026-W51' (ms epoch), or
+// null if the string is not a valid ISO week.
+function isoWeekStartMs(weekYear) {
+  const m = /^(\d{4})-W(\d{2})$/.exec(String(weekYear || ''));
+  if (!m) return null;
+  const year = Number(m[1]);
+  const week = Number(m[2]);
+  // Jan 4th is always in ISO week 1.
+  const jan4 = new Date(Date.UTC(year, 0, 4));
+  const jan4Day = jan4.getUTCDay() || 7;
+  const week1Monday = Date.UTC(year, 0, 4 - (jan4Day - 1));
+  return week1Monday + (week - 1) * 7 * 86400000;
+}
+
+// Whole ISO weeks from `fromWeek` to `toWeek` (1 = consecutive weeks), or
+// null if either is not a valid ISO week.
+function isoWeeksBetween(fromWeek, toWeek) {
+  const a = isoWeekStartMs(fromWeek);
+  const b = isoWeekStartMs(toWeek);
+  if (a === null || b === null) return null;
+  return Math.round((b - a) / (7 * 86400000));
 }
 
 function getTodayDateString(date = new Date()) {
@@ -98,7 +140,7 @@ function selectWarmupTopics(practicedTopics = [], count = DEFAULT_WARMUP_QUESTIO
   const scored = (practicedTopics || [])
     .filter(t => t && t.topic)
     .map(t => {
-      const topicKey = t.topic.toLowerCase().trim().replace(/-api$/, '');
+      const topicKey = normalizeTopic(t.topic);
       const ladderEntry = spacingLadder && spacingLadder[topicKey];
       const ladderRung = ladderEntry?.rung ?? t.ladderRung ?? 0;
       return {
@@ -145,7 +187,7 @@ function selectWarmupTopics(practicedTopics = [], count = DEFAULT_WARMUP_QUESTIO
 
 function updateTopicSpacingLadder(currentLadder = {}, topic, isCorrect) {
   const ladder = { ...(currentLadder || {}) };
-  const topicKey = (topic || '').toLowerCase().trim().replace(/-api$/, '');
+  const topicKey = normalizeTopic(topic);
   
   const currentEntry = ladder[topicKey] || { rung: 0, intervalDays: INTERVAL_DAYS[0] };
   const currentRung = typeof currentEntry.rung === 'number' ? currentEntry.rung : 0;
@@ -173,6 +215,39 @@ function updateTopicSpacingLadder(currentLadder = {}, topic, isCorrect) {
   };
 }
 
+/**
+ * Apply one warmup session's results to the ladder: each topic moves at most
+ * one rung per session. It goes up only if every answer on that topic in the
+ * session was correct (including reinforcement questions), and down if any
+ * was wrong. Without this, three correct answers on one topic in a single
+ * session jumped it from rung 0 (1 day) to rung 3 (14 days).
+ */
+function updateLadderForSession(currentLadder = {}, results = []) {
+  const byTopic = new Map();
+  for (const item of results || []) {
+    if (!item || !item.topic) continue;
+    const key = normalizeTopic(item.topic);
+    if (!key) continue;
+    byTopic.set(key, (byTopic.get(key) ?? true) && !!item.isCorrect);
+  }
+
+  let ladder = { ...(currentLadder || {}) };
+  const updates = [];
+  for (const [topic, allCorrect] of byTopic) {
+    const res = updateTopicSpacingLadder(ladder, topic, allCorrect);
+    ladder = res.ladder;
+    updates.push({
+      topic: res.updatedTopic,
+      previousRung: res.previousRung,
+      rung: res.rung,
+      intervalDays: res.intervalDays,
+      nextReviewDueAt: res.nextReviewDueAt,
+      wentUp: res.wentUp
+    });
+  }
+  return { ladder, updates };
+}
+
 // ─── Story Randomizers ──────────────────────────────────────────────────────
 
 
@@ -186,7 +261,7 @@ const CHARACTERS = ['Maya', 'Rohan', 'Aria', 'Tenali', 'Liam', 'Zara', 'Priya', 
  */
 function generateWarmupQuestion(topic = 'addition', difficulty = 'easy') {
   const id = `warmup-${topic}-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
-  const t = (topic || '').toLowerCase().trim().replace(/-api$/, '');
+  const t = normalizeTopic(topic);
   const hero = pick(CHARACTERS);
   const friend = pick(CHARACTERS.filter(c => c !== hero));
   const appKey = TOPIC_APP_KEYS[t] || 'basicarith';
@@ -775,7 +850,13 @@ function normalizeWeeklyHabit(userHabit = {}) {
 
   if (habit.currentWeekYear !== currentWeek) {
     const metLastWeekTarget = habit.activeDaysThisWeek.length >= habit.targetDaysPerWeek;
-    if (!metLastWeekTarget) {
+    // The streak only carries over if the stored week is the week right
+    // before this one. After a gap of one or more whole weeks with no
+    // warmups, those missed weeks broke the streak even if the last active
+    // week met its target.
+    const weeksSince = isoWeeksBetween(habit.currentWeekYear, currentWeek);
+    const consecutiveWeek = weeksSince === 1;
+    if (!metLastWeekTarget || !consecutiveWeek) {
       habit.weeklyStreak = 0;
     }
     habit.currentWeekYear = currentWeek;
@@ -827,6 +908,9 @@ module.exports = {
   isWarmupCompletedToday,
   recordWarmupCompletion,
   updateTopicSpacingLadder,
+  updateLadderForSession,
+  normalizeTopic,
+  isoWeeksBetween,
   getIsoWeek,
   getTodayDateString,
   TOPIC_APP_KEYS,

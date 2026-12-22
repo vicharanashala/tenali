@@ -16,9 +16,15 @@ const {
   normalizeWeeklyHabit,
   isWarmupCompletedToday,
   recordWarmupCompletion,
-  updateTopicSpacingLadder,
+  updateLadderForSession,
+  normalizeTopic,
   getTodayDateString
 } = require('../lib/dailyWarmup');
+
+// XP (and the matching coins) for the first warmup completed each day.
+const WARMUP_XP = 15;
+// Placeholder mastery until BKT is wired in (#289); not a computed value.
+const PLACEHOLDER_MASTERY = 0.6;
 
 // Helper to safely extract user (registered or null for guests)
 async function getOptionalUser(req) {
@@ -48,7 +54,8 @@ async function getOptionalUser(req) {
 
 /**
  * GET /api/review/daily-warmup
- * Serves 3 questions tailored via BKT memory decay and returns the weekly habit state.
+ * Serves 3 questions chosen by spaced-review decay priority and returns the
+ * weekly habit state. Mastery is a placeholder value until #289 wires in BKT.
  */
 router.get('/daily-warmup', async (req, res) => {
   try {
@@ -67,8 +74,8 @@ router.get('/daily-warmup', async (req, res) => {
       // Extract topics the user has previously practiced
       if (Array.isArray(user.completedTopics) && user.completedTopics.length > 0) {
         practicedTopics = user.completedTopics.map(t => ({
-          topic: t.replace(/-api$/, ''),
-          pMastery: 0.6,
+          topic: normalizeTopic(t),
+          pMastery: PLACEHOLDER_MASTERY,
           lastPracticedAt: user.lastActiveDate || user.createdAt
         }));
       }
@@ -81,7 +88,7 @@ router.get('/daily-warmup', async (req, res) => {
           ? req.query.topics.split(',')
           : (Array.isArray(req.query.topics) ? req.query.topics : []);
         practicedTopics = raw.filter(Boolean).map((t, idx) => ({
-          topic: t.trim().replace(/-api$/, ''),
+          topic: normalizeTopic(t),
           pMastery: Math.max(0.2, 0.5 - idx * 0.1),
           lastPracticedAt: Date.now() - (idx + 1) * 2 * 86400000
         }));
@@ -138,7 +145,10 @@ router.get('/daily-warmup/reinforce', async (req, res) => {
 
 /**
  * POST /api/review/daily-warmup/complete
- * Submits the completed warmup session, updates the weekly habit tracker, and awards +15 XP.
+ * Submits the completed warmup session and updates the weekly habit tracker.
+ * The first completion of the day moves the spacing ladder and, for
+ * logged-in users, awards XP and coins. Repeat completions on the same day
+ * change neither, so re-POSTing cannot farm XP. Guests get no XP.
  */
 router.post('/daily-warmup/complete', express.json(), async (req, res) => {
   try {
@@ -148,35 +158,29 @@ router.post('/daily-warmup/complete', express.json(), async (req, res) => {
     const results = Array.isArray(req.body.results) ? req.body.results : [];
 
     const baseHabit = user ? (user.weeklyHabit || {}) : (guestHabit || {});
+    // Checked before recording, the same way the habit counter is protected.
+    const alreadyCompletedToday = isWarmupCompletedToday(baseHabit);
     const result = recordWarmupCompletion(baseHabit);
 
-    // Update spacing ladder rungs [1, 3, 7, 14, 30] for each practiced topic
-    let currentLadder = user?.spacingLadder ? JSON.parse(JSON.stringify(user.spacingLadder)) : { ...guestLadder };
-    const ladderUpdates = [];
+    // Update spacing ladder rungs [1, 3, 7, 14, 30]: at most one step per
+    // topic per session, and only on the first completion of the day.
+    const storedLadder = user?.spacingLadder ? JSON.parse(JSON.stringify(user.spacingLadder)) : { ...guestLadder };
+    const { ladder: currentLadder, updates: ladderUpdates } = alreadyCompletedToday
+      ? { ladder: storedLadder, updates: [] }
+      : updateLadderForSession(storedLadder, results);
 
-    for (const item of results) {
-      if (item && item.topic) {
-        const ladderRes = updateTopicSpacingLadder(currentLadder, item.topic, item.isCorrect);
-        currentLadder = ladderRes.ladder;
-        ladderUpdates.push({
-          topic: ladderRes.updatedTopic,
-          previousRung: ladderRes.previousRung,
-          rung: ladderRes.rung,
-          intervalDays: ladderRes.intervalDays,
-          nextReviewDueAt: ladderRes.nextReviewDueAt,
-          wentUp: ladderRes.wentUp
-        });
-      }
-    }
-
-    const xpAwarded = 15;
+    const xpAwarded = user && !alreadyCompletedToday ? WARMUP_XP : 0;
 
     if (user) {
       user.weeklyHabit = result.habit;
       user.spacingLadder = currentLadder;
-      user.xp = (user.xp || 0) + xpAwarded;
-      user.coins = (user.coins || 0) + xpAwarded;
-      user.totalSolved = (user.totalSolved || 0) + results.length || 3;
+      // spacingLadder is a Mixed path: tell Mongoose it changed.
+      if (typeof user.markModified === 'function') user.markModified('spacingLadder');
+      if (xpAwarded > 0) {
+        user.xp = (user.xp || 0) + xpAwarded;
+        user.coins = (user.coins || 0) + xpAwarded;
+        user.totalSolved = (user.totalSolved || 0) + (results.length || 3);
+      }
 
       const mongoose = require('mongoose');
       if (mongoose.connection.readyState === 1 && typeof user.save === 'function') {
@@ -187,6 +191,7 @@ router.post('/daily-warmup/complete', express.json(), async (req, res) => {
     res.json({
       success: true,
       xpAwarded,
+      alreadyCompletedToday,
       justAchievedTarget: result.justAchievedTarget,
       spacingLadder: currentLadder,
       ladderUpdates,
@@ -201,7 +206,9 @@ router.post('/daily-warmup/complete', express.json(), async (req, res) => {
       },
       message: result.justAchievedTarget
         ? '🎉 Congratulations! You achieved your 3-day weekly mastery target!'
-        : '🌟 Great job completing your daily warmup!'
+        : alreadyCompletedToday
+          ? "🌟 Nice extra practice! Today's warmup was already counted."
+          : '🌟 Great job completing your daily warmup!'
     });
   } catch (err) {
     logger.error(null, '[review] POST /daily-warmup/complete error:', err);

@@ -102,15 +102,28 @@ assert.strictEqual(day3.weeklyStreak, 1, 'Weekly streak must increment to 1 upon
 console.log('✓ Target hit (3/3 days): weekly streak incremented to 1!');
 
 // Week rollover simulation: target met in previous week -> streak preserved
+// (computed from today, so the test does not go stale as the calendar moves)
+const previousWeek = getIsoWeek(new Date(Date.now() - 7 * 86400000));
 const rolledOverHabit = normalizeWeeklyHabit({
   targetDaysPerWeek: 3,
-  currentWeekYear: '2026-W36', // Previous week
-  activeDaysThisWeek: ['2026-09-01', '2026-09-02', '2026-09-03'], // 3 days met
+  currentWeekYear: previousWeek,
+  activeDaysThisWeek: ['d1', 'd2', 'd3'], // 3 days met
   weeklyStreak: 1
 });
 assert.strictEqual(rolledOverHabit.weeklyStreak, 1, 'Streak should be preserved into new week');
 assert.strictEqual(rolledOverHabit.activeDaysThisWeek.length, 0, 'New week active days should reset to 0');
 console.log('✓ Week transition verified: streak preserved, new week initialized');
+
+// Long gap: target met in the last active week, but whole weeks were missed since -> streak resets
+const weeksAgo = getIsoWeek(new Date(Date.now() - 4 * 7 * 86400000));
+const gapHabit = normalizeWeeklyHabit({
+  targetDaysPerWeek: 3,
+  currentWeekYear: weeksAgo,
+  activeDaysThisWeek: ['d1', 'd2', 'd3'],
+  weeklyStreak: 5
+});
+assert.strictEqual(gapHabit.weeklyStreak, 0, 'Streak must reset after missed weeks');
+console.log('✓ Missed weeks reset the streak');
 
 // 5. Test Spaced Review Ladder Integration ([1, 3, 7, 14, 30] Days)
 console.log('\n[5] Testing Spaced Review Ladder (PR #296 / spacingLadder.js)...');
