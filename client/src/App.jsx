@@ -613,12 +613,14 @@ export function useTimer() {
   const firedRef    = useRef(false) // prevent double-fire
 
   /**
-   * start(goal, onTimeout, limitSeconds)
+   * start(goal, onTimeout, limitSeconds, elapsedSeconds)
    * Backward-compatible: calling with no args or a number (initialValue) still starts a count-up timer.
+   * elapsedSeconds resumes a question that was already running (e.g. after a
+   * page refresh), so a speed-mode countdown continues instead of restarting.
    */
-  const start = (goal = 'standard', onTimeout = null, limitSeconds = 15) => {
+  const start = (goal = 'standard', onTimeout = null, limitSeconds = 15, elapsedSeconds = 0) => {
     clearInterval(intervalRef.current)
-    let initialValue = 0
+    let initialValue = Math.max(0, Number(elapsedSeconds) || 0)
     let currentGoal = goal
     
     // If the first argument is a number, we treat it as initialValue (backward compatibility for count-up timer)
@@ -633,7 +635,7 @@ export function useTimer() {
     firedRef.current = false
     setMode(currentGoal)
     setElapsed(initialValue)
-    setRemaining(currentGoal === 'speed' ? limitSeconds : 0)
+    setRemaining(currentGoal === 'speed' ? Math.max(0, limitSeconds - initialValue) : 0)
 
     intervalRef.current = setInterval(() => {
       const secs = Math.floor((Date.now() - startRef.current) / 1000)
@@ -55314,6 +55316,10 @@ function makeQuizApp({ title, subtitle, apiPath, diffLabels, placeholders, tip, 
     // Which question number the current `question` was fetched for. Between
     // advance() and the next fetch landing, questionNumber is already ahead.
     const questionForRef = useRef(saved?.questionFor ?? 0)
+    // When the current question's timer started (ms epoch). Saved with the
+    // session so a refresh resumes the timer rather than restarting it, which
+    // would hand out extra time in speed mode.
+    const questionStartedAtRef = useRef(saved?.questionStartedAt ?? 0)
     // Guards against double-submit and double-advance race conditions
     const submittedRef = useRef(false)
     const advancedRef = useRef(false)
@@ -55332,7 +55338,7 @@ function makeQuizApp({ title, subtitle, apiPath, diffLabels, placeholders, tip, 
       if (!started || finished) { quizSessionClear(sessionKey); return }
       quizSessionSave(sessionKey, {
         started, finished, difficulty, isAdaptive, adaptScore, numQuestions,
-        question, questionFor: questionForRef.current, answer, score, questionNumber, totalQ,
+        question, questionFor: questionForRef.current, questionStartedAt: questionStartedAtRef.current, answer, score, questionNumber, totalQ,
         feedback, isCorrect, revealed, revealedCorrectAnswer, sessionGoal, results,
       })
     }, [started, finished, difficulty, isAdaptive, adaptScore, numQuestions, question, answer, score, questionNumber, totalQ, feedback, isCorrect, revealed, revealedCorrectAnswer, sessionGoal, results, sessionKey])
@@ -55423,6 +55429,7 @@ function makeQuizApp({ title, subtitle, apiPath, diffLabels, placeholders, tip, 
         setRevealedCorrectAnswer('')
         submittedRef.current = false
         advancedRef.current = false
+        questionStartedAtRef.current = Date.now()
         timer.start(sessionGoal, handleTimeout, getSpeedRunLimit(effectiveDifficulty ? effectiveDifficulty() : (difficulty || 'easy'), isAdaptive))
       } catch (e) {
         // A cancelled-on-purpose fetch (superseded by a newer loadQuestion()
@@ -55446,9 +55453,14 @@ function makeQuizApp({ title, subtitle, apiPath, diffLabels, placeholders, tip, 
     useEffect(() => {
       if (!(started && !finished && questionNumber > 0)) return
       if (restoredQuestionRef.current === questionNumber) {
-        // Resumed after a refresh: keep the restored question, just restart
-        // its timer if it hasn't been answered yet.
-        if (!revealed) timer.start(sessionGoal, handleTimeout, getSpeedRunLimit(effectiveDifficulty(), isAdaptive))
+        // Resumed after a refresh: keep the restored question and continue its
+        // timer from when the question first started (time spent reloading
+        // counts). If speed-mode time already ran out, it times out at once.
+        if (!revealed) {
+          const startedAt = questionStartedAtRef.current || Date.now()
+          const elapsedSecs = Math.floor((Date.now() - startedAt) / 1000)
+          timer.start(sessionGoal, handleTimeout, getSpeedRunLimit(effectiveDifficulty(), isAdaptive), elapsedSecs)
+        }
         return
       }
       restoredQuestionRef.current = 0
