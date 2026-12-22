@@ -79,4 +79,4 @@ export function useQuizHintsAndXp(concept, finished, score, totalQ, wasSolved = 
 
   return { hintsUsedCount, xpBreakdown, bonusLoading };
 }
-
+
