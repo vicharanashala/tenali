@@ -3254,4 +3254,8 @@ if (require.main === module) {
 
 module.exports = app;
 module.exports.io = io;
+// Exposed for tests of the stale battle-room sweep.
+module.exports.battleRooms = rooms;
+module.exports.sweepStaleRooms = sweepStaleRooms;
+module.exports.ROOM_IDLE_TIMEOUT_MS = ROOM_IDLE_TIMEOUT_MS;
 
