@@ -45784,6 +45784,12 @@ function Home({ onSelect, onBackToLanding, completedTopics = [], goldMastery = [
           )
         })}
       </div>
+      {isSearching && filteredRegular.length === 0 && (
+        <div className="search-empty" role="status" style={{ textAlign: 'center', padding: '2rem 1rem', opacity: 0.8 }}>
+          <p style={{ margin: 0, fontWeight: 600 }}>No puzzles found for “{search.trim()}”</p>
+          <button type="button" className="secondary" style={{ marginTop: '0.75rem' }} onClick={() => setSearch('')}>Clear search</button>
+        </div>
+      )}
       <div className="grid-dimension">{rows} × {cols}</div>
       <PmGoalModal open={pmOpen} onClose={() => setPmOpen(false)} onSelect={onSelect} />
     </>
