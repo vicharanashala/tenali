@@ -19,9 +19,18 @@
 ---
 
 <!-- live-changelog:start -->
-### 📊 Total: 1219 commits · 100 active days · 64 unique authors
+### 📊 Total: 1221 commits · 101 active days · 65 unique authors
 
 > **📖 How to read this:** Each entry shows a clickable SHA, the author, and a one-line subject. Sub-bullets show the **exact files touched** with per-file `+additions −deletions`, the **total line stats**, and (when present) the **commit body** explaining what & why.
+
+#### 📅 2026-12-18  <sub>(2 commits)</sub>
+
+- 📝 [`de98515e`](https://github.com/vicharanashala/tenali/commit/de98515e759ade16e2bf21038e8ffc5fda6a4be7) — **Bhoomika Agarwal** — add onboarding document (Bhoomika Agarwal, Vachana levels) (#580)
+    - 📁 **2 files:** `Ideas/ONBOARDING-Bhoomika-Agarwal.md` `+145 −0`, `Ideas/VACHANA-LEVEL-SYSTEM-SRS.md` `+370 −0`
+    - 📊 **`+515 −0`** · 2 files
+- 📝 [`fd669d68`](https://github.com/vicharanashala/tenali/commit/fd669d6822601cf4a5d7d9c39bc9cf41178603c3) — **Tenzai-AJ** — added contributor onboarding document(Apurva Jha) (#463)
+    - 📁 **1 file:** `Ideas/ONBOARDING-Apurva-Jha.md` `+273 −0`
+    - 📊 **`+273 −0`** · 1 file
 
 #### 📅 2026-12-11  <sub>(3 commits)</sub>
 
