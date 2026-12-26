@@ -7,8 +7,49 @@ let sharedWorker = null;
 let sharedModelStatus = 'loading'; // 'loading' | 'ready'
 let sharedLoadingProgress = 0;
 let sharedWorkerResolver = null;
+let nextInstanceId = 1;
+let nextRequestId = 1;
+let timedOutOwnerId = null;
 const sharedStatusListeners = new Set();
-const sharedCompletionListeners = new Set();
+const sharedLateListeners = new Map();
+
+function extractTranscriptText(output) {
+  let extracted = '';
+  if (typeof output === 'string') {
+    extracted = output;
+  } else if (output && typeof output.text === 'string') {
+    extracted = output.text;
+  } else if (Array.isArray(output) && output.length > 0) {
+    extracted = typeof output[0] === 'string' ? output[0] : (output[0]?.text || '');
+  }
+  return extracted.trim();
+}
+
+function runWorkerTranscription(audioChunk, ownerId) {
+  const worker = getOrCreateSharedWorker();
+  if (!worker) return Promise.resolve('');
+
+  const requestId = nextRequestId++;
+  timedOutOwnerId = null;
+
+  return new Promise((resolve, reject) => {
+    // 60-second safety timeout for cold-start model initialization
+    const timeoutId = setTimeout(() => {
+      if (sharedWorkerResolver && sharedWorkerResolver.requestId === requestId) {
+        console.warn('[useWhisperVoice] Worker transcription timeout');
+        timedOutOwnerId = ownerId;
+        sharedWorkerResolver = null;
+        resolve(null);
+      }
+    }, 60000);
+
+    sharedWorkerResolver = { resolve, reject, ownerId, requestId, timeoutId };
+    worker.postMessage({
+      type: 'transcribe',
+      audio: audioChunk
+    });
+  }).then((res) => extractTranscriptText(res));
+}
 
 function getOrCreateSharedWorker() {
   if (typeof window === 'undefined') return null;
@@ -34,19 +75,29 @@ function getOrCreateSharedWorker() {
         } else if (status === 'complete') {
           console.info('[useWhisperVoice] Worker transcription result:', output);
           if (sharedWorkerResolver) {
-            sharedWorkerResolver.resolve(output);
+            const resolver = sharedWorkerResolver;
             sharedWorkerResolver = null;
+            timedOutOwnerId = null;
+            clearTimeout(resolver.timeoutId);
+            resolver.resolve(output);
+          } else if (timedOutOwnerId !== null) {
+            // Late completion after safety timeout: route strictly to the initiating hook instance
+            const ownerId = timedOutOwnerId;
+            timedOutOwnerId = null;
+            const listener = sharedLateListeners.get(ownerId);
+            if (listener) {
+              try { listener(output); } catch (e) { }
+            }
           }
-          // Broadcast to active instance listeners (protects against lost or late results)
-          sharedCompletionListeners.forEach((fn) => {
-            try { fn(output); } catch (e) { }
-          });
         } else if (status === 'error') {
           console.warn('[useWhisperVoice] Worker error:', error);
           if (sharedWorkerResolver) {
-            sharedWorkerResolver.reject(new Error(error || 'Worker error'));
+            const resolver = sharedWorkerResolver;
             sharedWorkerResolver = null;
+            clearTimeout(resolver.timeoutId);
+            resolver.reject(new Error(error || 'Worker error'));
           }
+          timedOutOwnerId = null;
           sharedModelStatus = 'ready';
           sharedStatusListeners.forEach((fn) => fn('ready', 100));
         }
@@ -70,15 +121,14 @@ function getOrCreateSharedWorker() {
 /**
  * useWhisperVoice
  *
- * Click-to-Speak & Real-Time Neural Speech hook for NumberTracingApp & SpaceMazeAdventure.
+ * 100% In-Browser Speech Recognition hook for Numbers 1 to 10 activities.
  *
  * Architecture:
- * 1. 100% In-Browser Inference: Spawns dedicated Web Worker (worker.js) running
- *    quantized Whisper ONNX weights via @huggingface/transformers & ONNX Runtime Web.
- * 2. Zero Server Dependency: Runs completely serverless on Vercel with 0 backend servers.
- * 3. Real-Time Detection: Automatically detects spoken numbers (1-10) with zero latency
- *    via browser native speech recognition as child speaks.
- * 4. Reactive Audio VU Meter: Computes live RMS decibel energy to drive real-time visual
+ * 1. 100% In-Browser Inference: Spawns dedicated Web Worker (whisper-worker.js)
+ *    running quantized Whisper ONNX weights via @huggingface/transformers & ONNX Runtime Web.
+ * 2. Zero External Speech Servers: Captures 16kHz PCM locally via AudioChunkRecorder
+ *    with VAD silence gating and per-instance result isolation.
+ * 3. Reactive Audio VU Meter: Computes live RMS decibel energy to drive real-time visual
  *    sound wave feedback and provide clear hardware diagnostics.
  */
 export function useWhisperVoice({
@@ -97,22 +147,23 @@ export function useWhisperVoice({
   const [serverOnline, setServerOnline] = useState(true);
 
   const recorderRef = useRef(null);
-  const speechRecognitionRef = useRef(null);
-  const liveSpeechRef = useRef('');
-  const liveDigitRef = useRef(null);
   const onNumberDetectedRef = useRef(onNumberDetected);
   const onTextHeardRef = useRef(onTextHeard);
   const continuousRef = useRef(continuous);
   const isRecordingRef = useRef(false);
   const autoStopTimerRef = useRef(null);
-  const nativeStopTimerRef = useRef(null);
-  const speechEndTimerRef = useRef(null);
   const silenceTimerRef = useRef(null);
   const speechDetectedInSessionRef = useRef(false);
+  const segmentSpeechDetectedRef = useRef(false);
+  const continuousProcessingRef = useRef(false);
+  const processContinuousSegmentRef = useRef(null);
   const stopRecordingRef = useRef(null);
   const lastToggleTimeRef = useRef(0);
   const lastWorkerErrorRef = useRef(null);
-  const numberEmittedForCurrentRecordingRef = useRef(false);
+  const instanceIdRef = useRef(null);
+  if (instanceIdRef.current === null) {
+    instanceIdRef.current = nextInstanceId++;
+  }
 
   useEffect(() => {
     continuousRef.current = continuous;
@@ -150,21 +201,11 @@ export function useWhisperVoice({
     };
   }, []);
 
-  // Subscribe to shared worker completions (handles late completions if safety timeout hit)
+  // Subscribe only this instance for late worker completions (after 60s safety timeout)
   useEffect(() => {
+    const instanceId = instanceIdRef.current;
     const handleSharedComplete = (output) => {
-      if (numberEmittedForCurrentRecordingRef.current) return;
-
-      let extractedText = '';
-      if (typeof output === 'string') {
-        extractedText = output;
-      } else if (output && typeof output.text === 'string') {
-        extractedText = output.text;
-      } else if (Array.isArray(output) && output.length > 0) {
-        extractedText = typeof output[0] === 'string' ? output[0] : (output[0].text || '');
-      }
-
-      const text = (extractedText || '').trim();
+      const text = extractTranscriptText(output);
       if (!text) return;
 
       const num = resolveTextToNumber(text);
@@ -176,7 +217,6 @@ export function useWhisperVoice({
       }
 
       if (num !== null && num >= 1 && num <= 10) {
-        numberEmittedForCurrentRecordingRef.current = true;
         setLastDetectedNumber(num);
         setErrorMessage('');
         if (onNumberDetectedRef.current) {
@@ -188,52 +228,54 @@ export function useWhisperVoice({
       setIsTranscribing(false);
     };
 
-    sharedCompletionListeners.add(handleSharedComplete);
+    sharedLateListeners.set(instanceId, handleSharedComplete);
     return () => {
-      sharedCompletionListeners.delete(handleSharedComplete);
+      sharedLateListeners.delete(instanceId);
+      if (timedOutOwnerId === instanceId) {
+        timedOutOwnerId = null;
+      }
     };
+  }, []);
+
+  const handleVolumeChange = useCallback((normalized, rms) => {
+    setAudioLevel(normalized);
+
+    // Voice Activity Detection (VAD): Detect speech onset
+    if ((normalized > 0.08 || rms > 0.008) && isRecordingRef.current) {
+      speechDetectedInSessionRef.current = true;
+      segmentSpeechDetectedRef.current = true;
+      if (silenceTimerRef.current) {
+        clearTimeout(silenceTimerRef.current);
+        silenceTimerRef.current = null;
+      }
+    } else if (
+      isRecordingRef.current &&
+      !silenceTimerRef.current &&
+      (continuousRef.current ? segmentSpeechDetectedRef.current && !continuousProcessingRef.current : speechDetectedInSessionRef.current)
+    ) {
+      const delayMs = continuousRef.current ? 600 : 650;
+      silenceTimerRef.current = setTimeout(() => {
+        silenceTimerRef.current = null;
+        if (!isRecordingRef.current) return;
+        if (continuousRef.current && processContinuousSegmentRef.current) {
+          processContinuousSegmentRef.current();
+        } else if (!continuousRef.current && stopRecordingRef.current) {
+          console.info('[useWhisperVoice] Speech followed by silence detected; stopping for rapid recognition.');
+          stopRecordingRef.current();
+        }
+      }, delayMs);
+    }
   }, []);
 
   // Initialize and cleanup audio recorder
   useEffect(() => {
     const recorder = new AudioChunkRecorder(16000);
-    recorder.onVolumeChange = (normalized, rms) => {
-      setAudioLevel(normalized);
-
-      // Voice Activity Detection (VAD): Detect speech onset
-      if ((normalized > 0.08 || rms > 0.008) && isRecordingRef.current) {
-        speechDetectedInSessionRef.current = true;
-        if (silenceTimerRef.current) {
-          clearTimeout(silenceTimerRef.current);
-          silenceTimerRef.current = null;
-        }
-      } else if (
-        speechDetectedInSessionRef.current &&
-        isRecordingRef.current &&
-        !silenceTimerRef.current &&
-        !numberEmittedForCurrentRecordingRef.current &&
-        !continuousRef.current
-      ) {
-        // User spoke and has now been quiet for >650ms: trigger quick auto-stop for instant processing
-        silenceTimerRef.current = setTimeout(() => {
-          if (isRecordingRef.current && stopRecordingRef.current) {
-            console.info('[useWhisperVoice] Speech followed by silence detected; stopping for rapid recognition.');
-            stopRecordingRef.current();
-          }
-        }, 650);
-      }
-    };
+    recorder.onVolumeChange = handleVolumeChange;
     recorderRef.current = recorder;
 
     return () => {
       if (autoStopTimerRef.current) {
         clearTimeout(autoStopTimerRef.current);
-      }
-      if (nativeStopTimerRef.current) {
-        clearTimeout(nativeStopTimerRef.current);
-      }
-      if (speechEndTimerRef.current) {
-        clearTimeout(speechEndTimerRef.current);
       }
       if (silenceTimerRef.current) {
         clearTimeout(silenceTimerRef.current);
@@ -241,11 +283,62 @@ export function useWhisperVoice({
       if (recorderRef.current) {
         try { recorderRef.current.destroy(); } catch (e) { }
       }
-      if (speechRecognitionRef.current) {
-        try { speechRecognitionRef.current.stop(); } catch (e) { }
-      }
     };
+  }, [handleVolumeChange]);
+
+  const scheduleAutoStop = useCallback(() => {
+    if (autoStopTimerRef.current) clearTimeout(autoStopTimerRef.current);
+    autoStopTimerRef.current = setTimeout(() => {
+      if (isRecordingRef.current && stopRecordingRef.current) {
+        stopRecordingRef.current();
+      }
+    }, 7000);
   }, []);
+
+  const processContinuousSegment = useCallback(async () => {
+    if (!isRecordingRef.current || continuousProcessingRef.current || !recorderRef.current) return;
+
+    const hadSpeech = segmentSpeechDetectedRef.current;
+    segmentSpeechDetectedRef.current = false;
+    const segment = recorderRef.current.consumeSegment
+      ? recorderRef.current.consumeSegment()
+      : { audioChunk: null, peakVolume: 0 };
+
+    if (!hadSpeech && segment.peakVolume < 0.01) {
+      return;
+    }
+
+    if (!segment.audioChunk || segment.audioChunk.length < 800) {
+      return;
+    }
+
+    continuousProcessingRef.current = true;
+    scheduleAutoStop();
+
+    try {
+      const recognizedRaw = await runWorkerTranscription(segment.audioChunk, instanceIdRef.current);
+      if (recognizedRaw) {
+        const num = resolveTextToNumber(recognizedRaw);
+        setHeardText(recognizedRaw);
+        if (onTextHeardRef.current) {
+          onTextHeardRef.current(recognizedRaw);
+        }
+        if (num !== null && num >= 1 && num <= 10) {
+          setLastDetectedNumber(num);
+          setErrorMessage('');
+          if (onNumberDetectedRef.current) {
+            onNumberDetectedRef.current(num, recognizedRaw);
+          }
+        }
+      }
+    } catch (workerErr) {
+      console.warn('[useWhisperVoice] Continuous segment transcription failed:', workerErr);
+    } finally {
+      continuousProcessingRef.current = false;
+    }
+  }, [scheduleAutoStop]);
+
+  processContinuousSegmentRef.current = processContinuousSegment;
 
   /**
    * Click to Stop Recording & Recognize Spoken Number
@@ -261,14 +354,6 @@ export function useWhisperVoice({
       clearTimeout(autoStopTimerRef.current);
       autoStopTimerRef.current = null;
     }
-    if (nativeStopTimerRef.current) {
-      clearTimeout(nativeStopTimerRef.current);
-      nativeStopTimerRef.current = null;
-    }
-    if (speechEndTimerRef.current) {
-      clearTimeout(speechEndTimerRef.current);
-      speechEndTimerRef.current = null;
-    }
     if (silenceTimerRef.current) {
       clearTimeout(silenceTimerRef.current);
       silenceTimerRef.current = null;
@@ -278,90 +363,39 @@ export function useWhisperVoice({
       setIsTranscribing(true);
 
       // Stop recorder and retrieve audio diagnostics
-      const stats = recorderRef.current ? recorderRef.current.getStats() : { peakVolume: 0, durationMs: 0 };
       let audioChunk = null;
       if (recorderRef.current) {
         audioChunk = recorderRef.current.stop();
       }
+      const stats = recorderRef.current ? recorderRef.current.getStats() : { peakVolume: 0, durationMs: 0 };
 
-      // Stop speech recognition instance
-      if (speechRecognitionRef.current) {
-        try {
-          speechRecognitionRef.current.stop();
-        } catch (e) { }
-      }
-
-      // If a number was already emitted during this recording session via zero-latency native speech,
-      // DO NOT run Whisper and DO NOT emit onNumberDetected again!
-      if (numberEmittedForCurrentRecordingRef.current) {
-        setIsTranscribing(false);
+      // Skip Whisper worker when no speech was detected so silence cannot hallucinate a digit
+      if (!speechDetectedInSessionRef.current && stats.peakVolume < 0.01) {
+        setErrorMessage(
+          stats.peakVolume < 0.003
+            ? 'Microphone appears muted or quiet. Please check system mic settings.'
+            : 'No speech detected. Please try again.'
+        );
         return;
       }
 
       let recognizedRaw = '';
       let detectedNumber = null;
 
-      // 1. In-Browser Web Worker (ONNX Runtime Web / Transformers.js)
+      // 100% In-Browser Web Worker (ONNX Runtime Web / Transformers.js)
       if (audioChunk && audioChunk.length >= 800) {
-        const worker = getOrCreateSharedWorker();
-        if (worker) {
-          try {
-            const workerPromise = new Promise((resolve, reject) => {
-              sharedWorkerResolver = { resolve, reject };
-              worker.postMessage({
-                type: 'transcribe',
-                audio: audioChunk
-              });
-
-              // 60-second safety timeout for cold-start model initialization
-              setTimeout(() => {
-                if (sharedWorkerResolver) {
-                  console.warn('[useWhisperVoice] Worker transcription timeout');
-                  sharedWorkerResolver.resolve(null);
-                  sharedWorkerResolver = null;
-                }
-              }, 60000);
-            });
-
-            const res = await workerPromise;
-            let extractedText = '';
-            if (typeof res === 'string') {
-              extractedText = res;
-            } else if (res && typeof res.text === 'string') {
-              extractedText = res.text;
-            } else if (Array.isArray(res) && res.length > 0) {
-              extractedText = typeof res[0] === 'string' ? res[0] : (res[0].text || '');
+        try {
+          const extractedText = await runWorkerTranscription(audioChunk, instanceIdRef.current);
+          if (extractedText) {
+            recognizedRaw = extractedText;
+            const num = resolveTextToNumber(recognizedRaw);
+            if (num) {
+              detectedNumber = num;
             }
-
-            if (extractedText) {
-              recognizedRaw = extractedText.trim();
-              const num = resolveTextToNumber(recognizedRaw);
-              if (num) {
-                detectedNumber = num;
-              }
-            }
-          } catch (workerErr) {
-            console.warn('[useWhisperVoice] In-browser worker failed:', workerErr);
-            lastWorkerErrorRef.current = workerErr?.message || String(workerErr);
           }
-        }
-      }
-
-      // 2. Fallback to browser live speech if neural engine did not resolve digit
-      if (!detectedNumber) {
-        if (!liveSpeechRef.current && !liveDigitRef.current) {
-          await new Promise((r) => setTimeout(r, 200));
-        }
-
-        if (liveDigitRef.current) {
-          detectedNumber = liveDigitRef.current;
-        } else {
-          const textToResolve = recognizedRaw || liveSpeechRef.current;
-          detectedNumber = resolveTextToNumber(textToResolve);
-        }
-
-        if (!recognizedRaw && liveSpeechRef.current) {
-          recognizedRaw = liveSpeechRef.current;
+        } catch (workerErr) {
+          console.warn('[useWhisperVoice] In-browser worker failed:', workerErr);
+          lastWorkerErrorRef.current = workerErr?.message || String(workerErr);
         }
       }
 
@@ -372,28 +406,22 @@ export function useWhisperVoice({
         onTextHeardRef.current(finalDisplay);
       }
 
-      if (!numberEmittedForCurrentRecordingRef.current && detectedNumber !== null && detectedNumber >= 1 && detectedNumber <= 10) {
-        numberEmittedForCurrentRecordingRef.current = true;
+      if (detectedNumber !== null && detectedNumber >= 1 && detectedNumber <= 10) {
         setLastDetectedNumber(detectedNumber);
         setErrorMessage('');
         if (onNumberDetectedRef.current) {
           onNumberDetectedRef.current(detectedNumber, finalDisplay);
         }
-      } else if (!numberEmittedForCurrentRecordingRef.current) {
-        if (finalDisplay) {
-          setErrorMessage(`Heard "${finalDisplay}", but did not match a number (1-10).`);
-        } else {
-          // Provide precise diagnostics based on physical mic energy & worker status
-          if (lastWorkerErrorRef.current) {
-            setErrorMessage(`AI speech worker notice: ${lastWorkerErrorRef.current}`);
-          } else if (stats.peakVolume < 0.003) {
-            setErrorMessage('Microphone appears muted or quiet. Please check system mic settings.');
-          } else if (stats.durationMs < 400) {
-            setErrorMessage('Recording was very short. Click mic, say the number, then stop.');
-          } else {
-            setErrorMessage('No speech detected. Please speak closer to the mic.');
-          }
-        }
+      } else if (finalDisplay) {
+        setErrorMessage(`Heard "${finalDisplay}", but did not match a number (1-10).`);
+      } else if (lastWorkerErrorRef.current) {
+        setErrorMessage(`AI speech worker notice: ${lastWorkerErrorRef.current}`);
+      } else if (stats.peakVolume < 0.003) {
+        setErrorMessage('Microphone appears muted or quiet. Please check system mic settings.');
+      } else if (stats.durationMs < 400) {
+        setErrorMessage('Recording was very short. Click mic, say the number, then stop.');
+      } else {
+        setErrorMessage('No speech detected. Please speak closer to the mic.');
       }
     } catch (err) {
       console.error('[useWhisperVoice] Recognition error:', err);
@@ -414,18 +442,9 @@ export function useWhisperVoice({
     setHeardText('');
     setLastDetectedNumber(null);
     lastWorkerErrorRef.current = null;
-    liveSpeechRef.current = '';
-    liveDigitRef.current = null;
-    numberEmittedForCurrentRecordingRef.current = false;
     speechDetectedInSessionRef.current = false;
-    if (nativeStopTimerRef.current) {
-      clearTimeout(nativeStopTimerRef.current);
-      nativeStopTimerRef.current = null;
-    }
-    if (speechEndTimerRef.current) {
-      clearTimeout(speechEndTimerRef.current);
-      speechEndTimerRef.current = null;
-    }
+    segmentSpeechDetectedRef.current = false;
+    continuousProcessingRef.current = false;
     if (silenceTimerRef.current) {
       clearTimeout(silenceTimerRef.current);
       silenceTimerRef.current = null;
@@ -434,123 +453,20 @@ export function useWhisperVoice({
     try {
       if (!recorderRef.current) {
         const recorder = new AudioChunkRecorder(16000);
-        recorder.onVolumeChange = (normalized) => setAudioLevel(normalized);
+        recorder.onVolumeChange = handleVolumeChange;
         recorderRef.current = recorder;
       }
       await recorderRef.current.start();
       setIsRecording(true);
       isRecordingRef.current = true;
 
-      // Start browser native speech recognition with real-time interim & continuous results
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (SpeechRec) {
-        try {
-          const rec = new SpeechRec();
-          rec.lang = 'en-IN';
-          rec.continuous = false;
-          rec.interimResults = true;
-          rec.maxAlternatives = 8;
-
-          rec.onend = () => {
-            if (isRecordingRef.current) {
-              try { rec.start(); } catch (e) { }
-            }
-          };
-
-          rec.onspeechend = () => {
-            // User finished speaking; if not already recognized, stop recording quickly to run Whisper immediately
-            if (isRecordingRef.current && !numberEmittedForCurrentRecordingRef.current && !speechEndTimerRef.current) {
-              speechEndTimerRef.current = setTimeout(() => {
-                if (isRecordingRef.current && stopRecordingRef.current) {
-                  stopRecordingRef.current();
-                }
-              }, 400);
-            }
-          };
-
-          rec.onresult = (ev) => {
-            for (let i = ev.resultIndex; i < ev.results.length; i++) {
-              const res = ev.results[i];
-              if (!res) continue;
-
-              let matchedNum = null;
-              let matchedText = '';
-
-              for (let a = 0; a < res.length; a++) {
-                const alt = res[a]?.transcript?.trim();
-                if (alt) {
-                  if (!matchedText) matchedText = alt;
-                  const num = resolveTextToNumber(alt);
-                  if (num) {
-                    matchedNum = num;
-                    matchedText = alt;
-                    break;
-                  }
-                }
-              }
-
-              if (matchedText) {
-                console.info('[useWhisperVoice] Native speech recognized:', matchedText, '-> number:', matchedNum);
-                liveSpeechRef.current = matchedText;
-                setHeardText(matchedText);
-
-                if (matchedNum && !numberEmittedForCurrentRecordingRef.current) {
-                  numberEmittedForCurrentRecordingRef.current = true;
-                  liveDigitRef.current = matchedNum;
-                  setLastDetectedNumber(matchedNum);
-                  setErrorMessage('');
-
-                  // Instant zero-latency trigger!
-                  if (onNumberDetectedRef.current) {
-                    onNumberDetectedRef.current(matchedNum, matchedText);
-                  }
-
-                  if (continuousRef.current) {
-                    // Continuous mode: reset latch after 500ms so next spoken number can trigger cleanly
-                    if (nativeStopTimerRef.current) clearTimeout(nativeStopTimerRef.current);
-                    nativeStopTimerRef.current = setTimeout(() => {
-                      numberEmittedForCurrentRecordingRef.current = false;
-                      liveSpeechRef.current = '';
-                      liveDigitRef.current = null;
-                    }, 500);
-                  } else {
-                    // Automatically close recording after 700ms (tracked in ref to avoid cutting off next step)
-                    if (nativeStopTimerRef.current) clearTimeout(nativeStopTimerRef.current);
-                    nativeStopTimerRef.current = setTimeout(() => {
-                      if (isRecordingRef.current && stopRecordingRef.current) {
-                        stopRecordingRef.current();
-                      }
-                    }, 700);
-                  }
-                }
-              }
-            }
-          };
-
-          rec.onerror = (e) => {
-            console.warn('[useWhisperVoice] Speech recognition event:', e.error);
-          };
-
-          rec.start();
-          speechRecognitionRef.current = rec;
-        } catch (e) {
-          console.warn('[useWhisperVoice] SpeechRec init:', e);
-        }
-      }
-
       // Automatically stop after 7 seconds if no speech is detected
-      if (autoStopTimerRef.current) clearTimeout(autoStopTimerRef.current);
-      autoStopTimerRef.current = setTimeout(() => {
-        if (isRecordingRef.current && stopRecordingRef.current) {
-          stopRecordingRef.current();
-        }
-      }, 7000);
-
+      scheduleAutoStop();
     } catch (err) {
       console.warn('[useWhisperVoice] Mic start error:', err);
       setErrorMessage(err.message || 'Microphone access denied. Please allow mic permissions in your browser.');
     }
-  }, [isTranscribing]);
+  }, [isTranscribing, handleVolumeChange, scheduleAutoStop]);
 
   /**
    * Click-to-toggle helper with accidental double-click protection

@@ -25,6 +25,7 @@ export class AudioChunkRecorder {
 
     // Diagnostics & live volume
     this.peakVolume = 0;
+    this.segmentPeakVolume = 0;
     this.recordingStartTime = 0;
     this.recordingDurationMs = 0;
     this.onVolumeChange = null;
@@ -99,6 +100,7 @@ export class AudioChunkRecorder {
     if (this.isRecording) return;
     this.recordedChunks = [];
     this.peakVolume = 0;
+    this.segmentPeakVolume = 0;
     this.recordingStartTime = performance.now();
 
     await this.ensureAudioStream();
@@ -118,6 +120,9 @@ export class AudioChunkRecorder {
       if (rms > this.peakVolume) {
         this.peakVolume = rms;
       }
+      if (rms > this.segmentPeakVolume) {
+        this.segmentPeakVolume = rms;
+      }
 
       if (this.onVolumeChange) {
         // Boost volume visually for user feedback (0.0 to 1.0)
@@ -127,6 +132,49 @@ export class AudioChunkRecorder {
     };
 
     this.isRecording = true;
+  }
+
+  /**
+   * Merge, resample to 16kHz, silence-trim, and normalize recorded Float32Array chunks.
+   * @param {Float32Array[]} chunks
+   * @returns {Float32Array|null}
+   */
+  _processChunks(chunks) {
+    if (!chunks || chunks.length === 0) return null;
+
+    const totalLength = chunks.reduce((acc, chunk) => acc + chunk.length, 0);
+    const mergedBuffer = new Float32Array(totalLength);
+    let offset = 0;
+    for (const chunk of chunks) {
+      mergedBuffer.set(chunk, offset);
+      offset += chunk.length;
+    }
+
+    // Ensure Whisper receives EXACTLY 16,000 Hz Float32Array mono
+    const downsampled = downsampleTo16000(mergedBuffer, this.actualSampleRate);
+
+    // Trim leading/trailing dead silence to eliminate room background hiss
+    const trimmed = trimSilence(downsampled, 0.006);
+
+    // Smart normalize so Whisper receives clear signal without noise distortion
+    return normalizeAudio(trimmed);
+  }
+
+  /**
+   * Drain buffered chunks for the current spoken utterance without stopping the mic stream.
+   * Used in continuous counting mode so Whisper transcribes each pause-delimited segment.
+   * @returns {{ audioChunk: Float32Array|null, peakVolume: number }}
+   */
+  consumeSegment() {
+    const chunks = this.recordedChunks;
+    const peakVolume = this.segmentPeakVolume;
+    this.recordedChunks = [];
+    this.segmentPeakVolume = 0;
+
+    return {
+      audioChunk: this._processChunks(chunks),
+      peakVolume
+    };
   }
 
   /**
@@ -147,27 +195,11 @@ export class AudioChunkRecorder {
       this.processorNode.onaudioprocess = null;
     }
 
-    if (this.recordedChunks.length === 0) return null;
-
-    // Compute total samples captured
-    const totalLength = this.recordedChunks.reduce((acc, chunk) => acc + chunk.length, 0);
-    const mergedBuffer = new Float32Array(totalLength);
-    let offset = 0;
-    for (const chunk of this.recordedChunks) {
-      mergedBuffer.set(chunk, offset);
-      offset += chunk.length;
-    }
-
+    const chunks = this.recordedChunks;
     this.recordedChunks = [];
+    this.segmentPeakVolume = 0;
 
-    // Ensure Whisper receives EXACTLY 16,000 Hz Float32Array mono
-    const downsampled = downsampleTo16000(mergedBuffer, this.actualSampleRate);
-
-    // Trim leading/trailing dead silence to eliminate room background hiss
-    const trimmed = trimSilence(downsampled, 0.006);
-
-    // Smart normalize so Whisper receives clear signal without noise distortion
-    return normalizeAudio(trimmed);
+    return this._processChunks(chunks);
   }
 
   /**

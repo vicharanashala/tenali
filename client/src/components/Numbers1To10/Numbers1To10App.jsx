@@ -741,8 +741,8 @@ export default function Numbers1To10App({
           />
           <div className="voice-model-badge">
             {hopscotchVoice.modelStatus === 'loading' ? (
-              <span className="badge-loading" title="Browser voice recognition is active immediately. Whisper neural model is caching in background.">
-                ⏳ Whisper AI ({hopscotchVoice.loadingProgress}%) • Mic Ready
+              <span className="badge-loading" title="Loading 100% in-browser Whisper AI model (cached for future visits).">
+                ⏳ Loading Whisper AI ({hopscotchVoice.loadingProgress}%)
               </span>
             ) : (
               <span className="badge-ready">

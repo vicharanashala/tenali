@@ -33,23 +33,23 @@ const PRIMARY_ENGLISH_PATTERNS = {
 
 // 3. Indian English & Child Phonetic Variations
 const PHONETIC_ENGLISH_PATTERNS = {
-  1:  /\b(won|wan|wun|van|when)\b/i,
-  2:  /\b(to|too|tu)\b/i,
-  3:  /\b(tree|free|thee|tri|tea)\b/i,
-  4:  /\b(for|fore|far|fo)\b/i,
+  1:  /\b(won|wan|wun|van)\b/i,
+  2:  /\b(too|tu)\b/i,
+  3:  /\b(tree|free|thee|tri)\b/i,
+  4:  /\b(for|fore|fo)\b/i,
   5:  /\b(faiv|fai|fiv)\b/i,
   6:  /\b(siks|sick|sicks)\b/i,
   7:  /\b(sevn|sevan|sevin)\b/i,
-  8:  /\b(ate|ait|eat)\b/i,
+  8:  /\b(ate|ait)\b/i,
   9:  /\b(nain|nin)\b/i,
-  10: /\b(tan|tin|den|then)\b/i
+  10: /\b(tan|den)\b/i
 };
 
 // 4. Regional Indian Languages (Hindi, Tamil, Telugu) - Transliteration & Native Script
 const REGIONAL_PATTERNS = {
   1:  /\b(ek|ondru|onnu|onru|okati|uno|un)\b|एक|ஒன்று|ஒன்னு|ఒకటి/i,
-  2:  /\b(do|doo|du|rendu|erandu|irandu|dos)\b|दो|இரண்டு|ரெண்டு|రెండు/i,
-  3:  /\b(teen|tin|moonu|moondru|moodu|tres)\b|तीन|மூன்று|மூணு|మూడు/i,
+  2:  /\b(doo|du|rendu|erandu|irandu|dos)\b|दो|இரண்டு|ரெண்டு|రెండు/i,
+  3:  /\b(teen|moonu|moondru|moodu|tres)\b|तीन|மூன்று|மூணு|మూడు/i,
   4:  /\b(char|chaar|naalu|naangu|naalugu|cuatro)\b|चार|நான்கு|நாலு|నాలుగు/i,
   5:  /\b(panch|paanch|anju|aindhu|ainthu|aidu|cinco)\b|पांच|पाँच|ஐந்து|அஞ்சு|ఐదు/i,
   6:  /\b(chhe|che|chha|aaru|seis)\b|छह|ஆறு|ఆరు/i,
@@ -74,6 +74,17 @@ const REGIONAL_PATTERNS = {
 export function resolveTextToNumber(rawText) {
   if (!rawText || typeof rawText !== 'string') return null;
 
+  // Normalize string: lowercase, strip punctuation, preserve Unicode letters and numbers
+  const clean = rawText
+    .toLowerCase()
+    .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?\"'<>+@\\|[\]]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  // Accept only short 1-2 word utterances so conversational sentences never trigger digits
+  if (!clean) return null;
+  if (clean.split(' ').length > 2) return null;
+
   // 1. Direct Arabic digit check (e.g. "5", "10")
   const digitMatch = rawText.match(/\b([1-9]|10)\b/);
   if (digitMatch) {
@@ -86,15 +97,6 @@ export function resolveTextToNumber(rawText) {
       return val;
     }
   }
-
-  // Normalize string: lowercase, strip punctuation, preserve Unicode letters and numbers
-  const clean = rawText
-    .toLowerCase()
-    .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?\"'<>+@\\|[\]]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-
-  if (!clean) return null;
 
   // 3. Primary Standard English words (Highest Priority for English)
   for (let num = 1; num <= 10; num++) {

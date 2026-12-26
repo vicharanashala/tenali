@@ -31,8 +31,7 @@ export function PushToTalkButton({
     toggleRecording
   } = whisperState;
 
-  const hasNativeSpeech = typeof window !== 'undefined' && ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window);
-  const isBlockedLoading = modelStatus === 'loading' && !hasNativeSpeech;
+  const isBlockedLoading = modelStatus === 'loading';
 
   const handleClick = (e) => {
     e.preventDefault();
@@ -41,7 +40,7 @@ export function PushToTalkButton({
 
   const getButtonClass = () => {
     if (isBlockedLoading) return 'whisper-ptt-btn loading';
-    if (modelStatus === 'error' && !hasNativeSpeech) return 'whisper-ptt-btn error';
+    if (modelStatus === 'error') return 'whisper-ptt-btn error';
     if (isRecording) return 'whisper-ptt-btn recording';
     if (isTranscribing) return 'whisper-ptt-btn transcribing';
     return 'whisper-ptt-btn muted';

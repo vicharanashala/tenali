@@ -37,14 +37,23 @@ describe('Numbers 1 to 10 Module & Navigation Targets', () => {
 
   it('resolves common phonetic and multilingual variations', () => {
     expect(resolveTextToNumber('won')).toBe(1);
-    expect(resolveTextToNumber('to')).toBe(2);
     expect(resolveTextToNumber('too')).toBe(2);
     expect(resolveTextToNumber('for')).toBe(4);
     expect(resolveTextToNumber('ate')).toBe(8);
     expect(resolveTextToNumber('ek')).toBe(1);
-    expect(resolveTextToNumber('do')).toBe(2);
+    expect(resolveTextToNumber('दो')).toBe(2);
     expect(resolveTextToNumber('teen')).toBe(3);
     expect(resolveTextToNumber('chaar')).toBe(4);
     expect(resolveTextToNumber('paanch')).toBe(5);
+    expect(resolveTextToNumber('number 5')).toBe(5);
+  });
+
+  it('rejects everyday collision words and multi-word conversational transcripts', () => {
+    for (const word of ['to', 'do', 'then', 'when', 'tea', 'far', 'eat', 'tin']) {
+      expect(resolveTextToNumber(word)).toBeNull();
+    }
+    expect(resolveTextToNumber('I want to go')).toBeNull();
+    expect(resolveTextToNumber('when do we eat')).toBeNull();
+    expect(resolveTextToNumber('please give me 2')).toBeNull();
   });
 });
