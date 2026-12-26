@@ -54,6 +54,13 @@ import { TILES, FEATURED_TILES, MATH_LAB_ENTRY, GEOCRAFT_ENTRY } from './feature
 import LandingPage from './components/LandingPage/LandingPage.jsx'
 import LandingNavbar from './components/LandingPage/LandingNavbar.jsx'
 import { createDynamicWeightBank } from './balanceScaleBank.js';
+import ChooseModeScreen from './components/ChooseModeScreen'
+import LearningContainer from './components/LearningContainer'
+import MissionCard from './components/MissionCard'
+import TryItAssessment from './components/TryItAssessment'
+import PreSymbolAddition from './components/PreSymbolAddition'
+import NumeralDiscovery from './components/NumeralDiscovery'
+import LearningLevelSelection from './components/LearningLevelSelection'
 
 
 /**
@@ -50509,6 +50516,28 @@ function AdditionApp({ onBack, completedTopics = [], goldMastery = [], markTopic
   const [started, setStarted] = useState(initialStarted || false)
   // Has quiz finished (all questions answered)?
   const [finished, setFinished] = useState(false)
+  const [phase, setPhase] = useState('choose-mode')
+  const [missionCompleted, setMissionCompleted] = useState([false, false, false])
+  const [lastCharacterType, setLastCharacterType] = useState('apple')
+  const [failedCharacterType, setFailedCharacterType] = useState(null)
+  const [learningCompleted, setLearningCompleted] = useState(() => {
+    try { return localStorage.getItem('addition-learning-completed') === 'true' } catch { return false }
+  })
+  const [preSymbolStartStageB, setPreSymbolStartStageB] = useState(false)
+  const [isRemediationFlow, setIsRemediationFlow] = useState(false)
+  const [returnMission, setReturnMission] = useState(null)
+
+  useEffect(() => {
+    if (finished) {
+      setPhase('finished')
+    }
+  }, [finished])
+
+  useEffect(() => {
+    if (!started && !finished && phase === 'finished') {
+      setPhase('choose-mode')
+    }
+  }, [started, finished, phase])
   // Current question object: {a, b, prompt}
   const [question, setQuestion] = useState(null)
   // User's text input (numeric answer)
@@ -50878,7 +50907,7 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
     return <ComicAdditionApp onBack={() => setShowComicAddition(false)} />
   }
 
-  if (!started && !finished) {
+  if (!started && !finished && phase === 'welcome') {
     return (
       <div style={{ minHeight: '100vh', background: '#181512', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', fontFamily: 'Inter, sans-serif' }}>
         <div style={{
@@ -50984,17 +51013,279 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
     )
   }
 
+  // Adaptive Remediation: determine redirect target from misconception list
+  const resolveAdaptiveRedirect = (misconceptions, currentPhase) => {
+    if (!misconceptions || misconceptions.length === 0) return null
+    const counts = {}
+    misconceptions.forEach(m => { counts[m] = (counts[m] || 0) + 1 })
+    let majorityType = null
+    let majorityCount = 0
+    for (const [type, count] of Object.entries(counts)) {
+      if (count > majorityCount) { majorityType = type; majorityCount = count }
+    }
+    if (majorityCount < 2) return null // no majority — fallback
+    const redirectMap = {
+      'counting-error':           'try-it',
+      'concatenation':            'pre-symbol-addition',
+      'symbol-misunderstanding':  'numeral-discovery',
+    }
+    const target = redirectMap[majorityType]
+    if (!target || target === currentPhase) return null // avoid redirecting to self
+    return target
+  }
+
   return (
-    <QuizLayout title="Addition" onBack={onBack} timer={timer}>
-      {started && !finished && <>
-        {/* Progress Display */}
+    <QuizLayout title="Addition" subtitle="Choose a level and solve addition questions" onBack={onBack} timer={phase === 'playing' ? timer : null}>
+      {phase === 'welcome' && <div className="welcome-box">
+        <p className="welcome-text">Practice addition!</p>
+        <div className="diff-card-grid">
+          {[
+            { key: 'easy', name: 'Easy', sub: '1-digit addition' },
+            { key: 'medium', name: 'Medium', sub: '2-digit addition' },
+            { key: 'hard', name: 'Hard', sub: '3-digit addition' },
+            { key: 'extrahard', name: 'Extra Hard', sub: '4-digit addition' },
+            { key: 'adaptive', name: 'Adaptive', sub: 'Dynamic difficulty' },
+          ].map((d) => {
+            const selected = d.key === 'adaptive' ? isAdaptive : (!isAdaptive && difficulty === d.key)
+            return (
+              <div
+                key={d.key}
+                className={`diff-card${selected ? ' selected' : ''}`}
+                onClick={() => {
+                  if (d.key === 'adaptive') {
+                    setIsAdaptive(true)
+                  } else {
+                    setDifficulty(d.key)
+                    setIsAdaptive(false)
+                  }
+                }}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    if (d.key === 'adaptive') {
+                      setIsAdaptive(true)
+                    } else {
+                      setDifficulty(d.key)
+                      setIsAdaptive(false)
+                    }
+                  }
+                }}
+              >
+                <span className="diff-card-name">{d.name}</span>
+                <span className="diff-card-sub">{d.sub}</span>
+              </div>
+            )
+          })}
+        </div>
+        <div style={{ marginTop: '12px' }}>
+          <label className="question-count-label">How many questions?</label>
+          <input className="answer-input question-count-input" type="text" value={numQuestions} onChange={(e) => { const v = e.target.value; if (v === '' || /^\d+$/.test(v)) setNumQuestions(v) }} placeholder={String(DEFAULT_TOTAL)} />
+        </div>
+        <div className="button-row" style={{ marginTop: '12px' }}>
+          <button
+            onClick={() => {
+              startQuiz()
+              setPhase('playing')
+            }}
+          >
+            Start Quiz
+          </button>
+        </div>
+      </div>}
+
+      {phase === 'choose-mode' && (
+        <ChooseModeScreen
+          learningCompleted={learningCompleted}
+          onChooseLearning={() => {
+            setPhase('learning-level-selection')
+          }}
+          onChooseAssessment={() => {
+            setPhase('welcome')
+          }}
+        />
+      )}
+
+      {phase === 'learning-level-selection' && (
+        <LearningLevelSelection
+          onChooseLevel={(levelKey) => {
+            if (levelKey === 'single-digit') {
+              setMissionCompleted([false, false, false])
+              setPhase('mission-card')
+            }
+          }}
+          onBack={() => setPhase('choose-mode')}
+        />
+      )}
+
+      {phase === 'mission-card' && (
+        <MissionCard
+          title="Today's Mission"
+          items={[
+            "Let's count",
+            "Put two groups together",
+            "Discover + and ="
+          ]}
+          completedStates={missionCompleted}
+          onContinue={() => {
+            if (missionCompleted.every(Boolean)) {
+              setPhase('choose-mode')
+            } else if (missionCompleted.every(v => !v)) {
+              setPhase('try-it')
+            } else if (missionCompleted[1]) {
+              setPhase('numeral-discovery')
+            } else {
+              setPhase('pre-symbol-addition')
+            }
+          }}
+          buttonText={missionCompleted.every(v => !v) ? "Start Mission" : "Continue"}
+        />
+      )}
+
+      {phase === 'try-it' && (
+        <TryItAssessment
+          initialCharacter={failedCharacterType}
+          onFinished={(charType) => {
+            setLastCharacterType(charType)
+            setFailedCharacterType(null)
+            setMissionCompleted(prev => { const n = [...prev]; n[0] = true; return n; })
+            if (isRemediationFlow && returnMission) {
+              const target = returnMission
+              setIsRemediationFlow(false)
+              setReturnMission(null)
+              setPhase(target)
+            } else {
+              setPhase('mission-card')
+            }
+          }}
+        />
+      )}
+
+      {phase === 'pre-symbol-addition' && (
+        <PreSymbolAddition
+          initialCharacter={lastCharacterType}
+          startAtStageB={preSymbolStartStageB}
+          onFinished={() => {
+            setPreSymbolStartStageB(false);
+            setMissionCompleted(prev => { const n = [...prev]; n[1] = true; return n; })
+            if (isRemediationFlow && returnMission) {
+              const target = returnMission
+              setIsRemediationFlow(false)
+              setReturnMission(null)
+              setPhase(target)
+            } else {
+              setPhase('mission-card')
+            }
+          }}
+          onFailed={(failedChar, misclass) => {
+            setPreSymbolStartStageB(false);
+            setFailedCharacterType(failedChar)
+            if (!isRemediationFlow) {
+              setIsRemediationFlow(true)
+              setReturnMission('pre-symbol-addition')
+            }
+            const adaptiveTarget = resolveAdaptiveRedirect(misclass, 'pre-symbol-addition')
+            setPhase(adaptiveTarget || 'try-it')
+          }}
+        />
+      )}
+
+      {phase === 'numeral-discovery' && (
+        <NumeralDiscovery
+          initialCharacter={lastCharacterType}
+          onFinished={() => {
+            setMissionCompleted(prev => { const n = [...prev]; n[2] = true; return n; })
+            setLearningCompleted(true)
+            try { localStorage.setItem('addition-learning-completed', 'true') } catch {}
+            if (isRemediationFlow) {
+              setIsRemediationFlow(false)
+              setReturnMission(null)
+            }
+            setPhase('mission-card')
+          }}
+          onFailed={(failedChar, misclass) => {
+            setPreSymbolStartStageB(true);
+            if (!isRemediationFlow) {
+              setIsRemediationFlow(true)
+              setReturnMission('numeral-discovery')
+            }
+            const adaptiveTarget = resolveAdaptiveRedirect(misclass, 'numeral-discovery')
+            if (adaptiveTarget === 'try-it') {
+              setFailedCharacterType(failedChar)
+            }
+            setPhase(adaptiveTarget || 'pre-symbol-addition');
+          }}
+        />
+      )}
+
+      {phase === 'prediction-placeholder' && (
+        <LearningContainer>
+          <div className="tlf-story-card" style={{ padding: '2.5rem 2rem', maxWidth: '580px', margin: '0 auto' }}>
+            <div className="tlf-mission-badge" style={{ backgroundColor: 'rgba(92, 184, 122, 0.12)', color: 'var(--clr-correct)', borderColor: 'rgba(92, 184, 122, 0.2)' }}>PART 2 PREVIEW</div>
+            <h2 className="tlf-mission-title" style={{ color: 'var(--clr-correct)', fontSize: '1.8rem', marginBottom: '1rem' }}>Coming Soon</h2>
+            <p className="tlf-mission-desc" style={{ maxWidth: '460px', marginBottom: '2rem' }}>
+              Prediction screen will be implemented in Part 2.
+            </p>
+            {window.location.search.includes('debug') && (
+              <div style={{
+                width: '100%',
+                backgroundColor: 'rgba(0, 0, 0, 0.15)',
+                border: '1px dashed var(--clr-border)',
+                borderRadius: '16px',
+                padding: '1.5rem',
+                marginBottom: '2rem',
+                boxSizing: 'border-box',
+                textAlign: 'left'
+              }}>
+                <h4 style={{ margin: '0 0 1rem 0', fontFamily: 'Fredoka, sans-serif', color: 'var(--clr-text)', fontSize: '1.1rem' }}>Milestone Simulator</h4>
+                <p style={{ margin: '0 0 1.25rem 0', color: 'var(--clr-text-soft)', fontSize: '0.88rem', lineHeight: '1.4' }}>
+                  Simulate completing activity blocks to verify that checkmarks animate correctly upon returning to the Mission Card milestone:
+                </p>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                  <button
+                    onClick={() => { setMissionCompleted([false, false, false]); setPhase('mission-card'); }}
+                    style={{ width: '100%', padding: '0.65rem', borderRadius: '8px', fontSize: '0.9rem', cursor: 'pointer', border: '1px solid var(--clr-border)', background: 'transparent', color: 'var(--clr-text)', textAlign: 'left' }}
+                  >
+                    Reset Lesson (All Unchecked)
+                  </button>
+                  <button
+                    onClick={() => { setMissionCompleted([true, false, false]); setPhase('mission-card'); }}
+                    style={{ width: '100%', padding: '0.65rem', borderRadius: '8px', fontSize: '0.9rem', cursor: 'pointer', border: '1px solid var(--clr-accent-soft)', background: 'rgba(232, 134, 74, 0.05)', color: 'var(--clr-text)', textAlign: 'left' }}
+                  >
+                    Completed Block 1: "Let's count"
+                  </button>
+                  <button
+                    onClick={() => { setMissionCompleted([true, true, false]); setPhase('mission-card'); }}
+                    style={{ width: '100%', padding: '0.65rem', borderRadius: '8px', fontSize: '0.9rem', cursor: 'pointer', border: '1px solid var(--clr-accent-soft)', background: 'rgba(232, 134, 74, 0.05)', color: 'var(--clr-text)', textAlign: 'left' }}
+                  >
+                    Completed Block 2: "Put two groups together"
+                  </button>
+                  <button
+                    onClick={() => { setMissionCompleted([true, true, true]); setPhase('mission-card'); }}
+                    style={{ width: '100%', padding: '0.65rem', borderRadius: '8px', fontSize: '0.9rem', cursor: 'pointer', border: '1px solid var(--clr-correct)', background: 'rgba(92, 184, 122, 0.05)', color: 'var(--clr-text)', textAlign: 'left' }}
+                  >
+                    Completed Block 3: "Discover + and =" (All Done)
+                  </button>
+                </div>
+              </div>
+            )}
+            <div className="tlf-story-navigation" style={{ maxWidth: '200px', margin: '0 auto' }}>
+              <button className="tlf-story-btn tlf-story-btn-back" onClick={() => setPhase('mission-card')}>
+                ← Back
+              </button>
+            </div>
+          </div>
+        </LearningContainer>
+      )}
+
+      {phase === 'playing' && <>
         <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.3rem' }}>
           <div className="progress-pill center">Question {questionNumber}/{totalQ}</div>
           {isAdaptive && additionMode === 'standard' && <div className="progress-pill" style={{ background: ADAPT_COLORS[curAdaptLevel], color: '#fff' }}>{ADAPT_LABELS[curAdaptLevel]}</div>}
         </div>
         {isAdaptive && additionMode === 'standard' && <DifficultySlider pct={adaptivePct(adaptScore)} onChange={(p) => { const v = (p / 100) * 3; setAdaptScore(v); adaptScoreRef.current = v }} />}
 
-        {/* Standard Mode View */}
         {additionMode === 'standard' && question && (
           <>
             <div className="question-box" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
@@ -51005,13 +51296,11 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
           </>
         )}
 
-        {/* Visual Counting Mode View */}
         {additionMode === 'counting' && question && (
           <div className="dnd-container" style={{ margin: '15px 0' }}>
             <h3 style={{ textAlign: 'center', margin: '0 0 10px 0' }}>
               Put {question.a} + {question.b} apples in the basket!
             </h3>
-
             <div
               className="dnd-source"
               onDragOver={handleDragOver}
@@ -51031,7 +51320,6 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
                 </div>
               ))}
             </div>
-
             <div
               className="dnd-target"
               onDragOver={handleDragOver}
@@ -51039,7 +51327,7 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
               style={{ minHeight: '120px', padding: '20px', borderRadius: '10px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}
             >
               <div style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--clr-accent)', marginBottom: '8px' }}>
-                🍎 Basket (Total: {targetItems.length})
+                Basket (Total: {targetItems.length})
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'center' }}>
                 {targetItems.map(item => (
@@ -51059,7 +51347,6 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
           </div>
         )}
 
-        {/* Balance Scale Mode View */}
         {additionMode === 'scale' && question && (() => {
           const targetTotal = Number(question.a) + Number(question.b)
           const rTotal = rightBlocks.reduce((acc, b) => acc + b.val, 0)
@@ -51185,18 +51472,25 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
           )}
         </div>
         {results.length > 0 && <ResultsTable results={results} />}
+
+        {results.length > 0 && <ResultsTable results={results} />}
       </>}
 
-      {finished && <div className="welcome-box">
+      {phase === 'finished' && <div className="welcome-box">
         <p className="welcome-text">Quiz complete.</p>
         <p className="final-score">Final score: {score}/{totalQ}</p>
         {isAdaptive && additionMode === 'standard' && <p style={{ fontSize: '0.9rem', color: 'var(--clr-dim)' }}>Reached level: <strong style={{ color: ADAPT_COLORS[curAdaptLevel] }}>{ADAPT_LABELS[curAdaptLevel]}</strong></p>}
         <ResultsTable results={results} />
-        <button onClick={() => { setStarted(false); setFinished(false) }}>Play Again</button>
+        <button onClick={() => {
+          setStarted(false)
+          setFinished(false)
+          setPhase('welcome')
+        }}>Play Again</button>
       </div>}
     </QuizLayout>
   )
 }
+
 
 /* ─── Gym puzzle infrastructure (shared by GymArithmetic, GymAlgebra, BasicGym) ─── */
 
