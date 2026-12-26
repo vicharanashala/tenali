@@ -137,7 +137,7 @@ const FractionsLearnPage = ({ onStartTest, onBack }) => {
         <div className="learn-step-card fade-in">
           <div className="step-number" style={{ background: '#3182CE' }}>4</div>
           <div className="learn-step-title">
-            ➕ Adding Like Fractions
+            ➕ 4. Adding Like Fractions
           </div>
 
           <div className="instruction-badge" style={{ textAlign: 'center', display: 'inline-block' }}>
