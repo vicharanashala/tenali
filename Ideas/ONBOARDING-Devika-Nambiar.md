@@ -49,11 +49,11 @@ These were checked against `upstream/main` (commit `c55ba173`) unless noted.
 - **What:** The only persistence I found in the learning components is `sessionStorage` there. The other learning components store nothing, and I found no server call for mission progress.
 - **Why it matters:** Progress is lost when the tab closes and is not tied to the learner's account or mastery record.
 
-### Gap 4: Existing client lint errors block the lint check
+### Gap 4: Existing lint errors are hidden by a suppressions file
 
-- **Where:** `client` (`npm run lint`). On my `feature/addition-learning` branch, merged with `upstream/main` (commit `d9559877`), it reports 221 problems: 94 errors and 127 warnings. None of the errors are in the files my PR changes. Issues #258 (`src/ContrastChallengeApp.jsx`) and #259 (`src/vachana/exercises/SyntacticRewriter.jsx`) were filed in September with 64 and 24 errors in those files.
-- **What:** Lint is a blocking CI check, but these errors already exist, so no single PR can make the check pass.
-- **Why it matters:** A contributor cannot tell their own lint errors from existing ones. Issues #257 and #338 already track the overall work.
+- **Where:** `client/eslint-suppressions.json` and `npm run lint` in `client/`.
+- **What:** On current `main`, `npm run lint` reports 0 errors, because the existing errors are listed in `client/eslint-suppressions.json`, not fixed. My PR #597 adds 3 new errors in `client/src/App.jsx` (lines 50532, 50538 and 51200), which I am fixing in that PR.
+- **Why it matters:** A clean lint result on `main` means the known errors are suppressed, not that the code is error-free. Contributors need to know to keep their own changes lint-clean and to remove suppressions as they fix files. Issues #257 and #338 already track the overall work.
 
 ## 5. Ideas for the project
 
@@ -69,10 +69,10 @@ These were checked against `upstream/main` (commit `c55ba173`) unless noted.
    - *What:* Report completed missions and misconceptions to the server, the way the README says Concept Playgrounds report completed stages to `lil/processAttempt`.
    - *Why:* Progress would survive refreshes and could feed adaptive recommendations.
    - *How:* Send a result after each mission for logged-in learners, and keep `sessionStorage` as the fallback for guests.
-4. **Make lint pass incrementally** (fixes Gap 4).
-   - *What:* Fix errors file by file, starting with the two files in issues #258 and #259.
-   - *Why:* It would make lint a useful signal for every PR.
-   - *How:* Take one file per PR and use the suppressions file only for what remains.
+4. **Shrink the lint suppressions list** (fixes Gap 4).
+   - *What:* Fix the suppressed errors file by file, starting with the files in issues #258 and #259, and remove their entries from `client/eslint-suppressions.json`.
+   - *Why:* It turns the suppressions list from a hiding place into a to-do list.
+   - *How:* One file per PR. After fixing a file, run `npx eslint . --prune-suppressions` in `client` (as CONTRIBUTING.md describes) to remove obsolete entries.
 
 ## 6. My contribution
 
