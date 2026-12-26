@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import ImproperFractionBuilder from './ImproperFractionBuilder';
 
 /**
  * Step 3: Types of Fractions
@@ -46,9 +47,9 @@ const fractionTypes = [
 
 const FractionTypesInteractive = ({ onComplete }) => {
   const [revealed, setRevealed] = useState({});
-
-  const allRevealed = Object.keys(revealed).length === fractionTypes.length;
-
+  const [improperBuilt, setImproperBuilt] = useState(false);
+  const cardsRevealed = Object.keys(revealed).length === fractionTypes.length;
+  const allRevealed = cardsRevealed && improperBuilt;
   useEffect(() => {
     if (allRevealed && onComplete) {
       onComplete();
@@ -167,7 +168,11 @@ const FractionTypesInteractive = ({ onComplete }) => {
             </div>
           );
         })}
-      </div>
+          </div>
+
+      <ImproperFractionBuilder
+        onComplete={() => setImproperBuilt(true)}
+      />
 
       {allRevealed && (
         <div className="detective-success fade-in" style={{ marginTop: 20 }}>
@@ -177,5 +182,4 @@ const FractionTypesInteractive = ({ onComplete }) => {
     </div>
   );
 };
-
 export default FractionTypesInteractive;
