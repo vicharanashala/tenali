@@ -614,12 +614,14 @@ export function useTimer() {
   const firedRef    = useRef(false) // prevent double-fire
 
   /**
-   * start(goal, onTimeout, limitSeconds)
+   * start(goal, onTimeout, limitSeconds, elapsedSeconds)
    * Backward-compatible: calling with no args or a number (initialValue) still starts a count-up timer.
+   * elapsedSeconds resumes a question that was already running (e.g. after a
+   * page refresh), so a speed-mode countdown continues instead of restarting.
    */
-  const start = (goal = 'standard', onTimeout = null, limitSeconds = 15) => {
+  const start = (goal = 'standard', onTimeout = null, limitSeconds = 15, elapsedSeconds = 0) => {
     clearInterval(intervalRef.current)
-    let initialValue = 0
+    let initialValue = Math.max(0, Number(elapsedSeconds) || 0)
     let currentGoal = goal
     
     // If the first argument is a number, we treat it as initialValue (backward compatibility for count-up timer)
@@ -634,7 +636,7 @@ export function useTimer() {
     firedRef.current = false
     setMode(currentGoal)
     setElapsed(initialValue)
-    setRemaining(currentGoal === 'speed' ? limitSeconds : 0)
+    setRemaining(currentGoal === 'speed' ? Math.max(0, limitSeconds - initialValue) : 0)
 
     intervalRef.current = setInterval(() => {
       const secs = Math.floor((Date.now() - startRef.current) / 1000)
@@ -45785,6 +45787,12 @@ function Home({ onSelect, onBackToLanding, completedTopics = [], goldMastery = [
           )
         })}
       </div>
+      {isSearching && filteredRegular.length === 0 && (
+        <div className="search-empty" role="status" style={{ textAlign: 'center', padding: '2rem 1rem', opacity: 0.8 }}>
+          <p style={{ margin: 0, fontWeight: 600 }}>No puzzles found for “{search.trim()}”</p>
+          <button type="button" className="secondary" style={{ marginTop: '0.75rem' }} onClick={() => setSearch('')}>Clear search</button>
+        </div>
+      )}
       <div className="grid-dimension">{rows} × {cols}</div>
       <PmGoalModal open={pmOpen} onClose={() => setPmOpen(false)} onSelect={onSelect} />
     </>
@@ -55246,41 +55254,73 @@ function TransferChallengeApp({ topicKey, onBack, completedTopics, goldMastery, 
   )
 }
 
+// Persist an in-progress makeQuizApp session in sessionStorage so a page
+// refresh resumes the quiz instead of dropping back to the setup screen.
+// sessionStorage is per-tab and survives reloads but not closing the tab.
+const QUIZ_SESSION_PREFIX = 'tenali-quiz-session:'
+function quizSessionLoad(key) {
+  try {
+    const raw = sessionStorage.getItem(QUIZ_SESSION_PREFIX + key)
+    const data = raw ? JSON.parse(raw) : null
+    return data && data.started && !data.finished ? data : null
+  } catch { return null }
+}
+function quizSessionSave(key, data) {
+  try { sessionStorage.setItem(QUIZ_SESSION_PREFIX + key, JSON.stringify(data)) } catch { /* quota/private mode: ignore */ }
+}
+function quizSessionClear(key) {
+  try { sessionStorage.removeItem(QUIZ_SESSION_PREFIX + key) } catch { /* ignore */ }
+}
+
 function makeQuizApp({ title, subtitle, apiPath, diffLabels, placeholders, tip, answerField, topicKey: customTopicKey }) {
   return function GeneratedQuizApp({ onBack, completedTopics = [], goldMastery = [], markTopicCompleted, markGoldMastery, updateCoins, setMode, setTransferTopic, initialDifficulty, initialNumQuestions, initialStarted, isGoalMode = false, extraStartButton }) {
     const diffs = Object.keys(diffLabels)
+    const sessionKey = customTopicKey || apiPath.replace('-api', '')
+    // Resume an in-progress quiz after a page refresh (read once on mount).
+    // Skipped when the caller explicitly starts the quiz via initialStarted.
+    const [saved] = useState(() => (initialStarted ? null : quizSessionLoad(sessionKey)))
     // Feature CR: a just-earned Road License pre-selects the earned difficulty (one-shot; student can change it)
-    const [difficulty, setDifficulty] = useState(() => initialDifficulty || cjTakeReco(customTopicKey || apiPath.replace('-api', ''), diffs) || diffs[0])
+    const [difficulty, setDifficulty] = useState(() => saved?.difficulty || initialDifficulty || cjTakeReco(customTopicKey || apiPath.replace('-api', ''), diffs) || diffs[0])
     const topicKey = customTopicKey || apiPath.replace('-api', '')
-    const [isAdaptive, setIsAdaptive] = useState(false)
-    const [adaptScore, setAdaptScore] = useState(0) // 0.0 (easy) → 3.0 (extrahard)
+    const [isAdaptive, setIsAdaptive] = useState(saved?.isAdaptive ?? false)
+    const [adaptScore, setAdaptScore] = useState(saved?.adaptScore ?? 0) // 0.0 (easy) → 3.0 (extrahard)
     const [reportAck, setReportAck] = useState('')
-    const [numQuestions, setNumQuestions] = useState(initialNumQuestions || String(DEFAULT_TOTAL))
-    const [started, setStarted] = useState(initialStarted || false)
+    const [numQuestions, setNumQuestions] = useState(saved?.numQuestions ?? (initialNumQuestions || String(DEFAULT_TOTAL)))
+    const [started, setStarted] = useState(saved ? true : (initialStarted || false))
     const [finished, setFinished] = useState(false)
-    const [question, setQuestion] = useState(null)
-    const [answer, setAnswer] = useState('')
-    const [score, setScore] = useState(0)
-    const [questionNumber, setQuestionNumber] = useState(initialStarted ? 1 : 0)
-    const [totalQ, setTotalQ] = useState(Number(initialNumQuestions) || DEFAULT_TOTAL)
-    const [feedback, setFeedback] = useState('')
-    const [isCorrect, setIsCorrect] = useState(null)
+    const [question, setQuestion] = useState(saved?.question ?? null)
+    const [answer, setAnswer] = useState(saved?.answer ?? '')
+    const [score, setScore] = useState(saved?.score ?? 0)
+    const [questionNumber, setQuestionNumber] = useState(saved?.questionNumber ?? (initialStarted ? 1 : 0))
+    const [totalQ, setTotalQ] = useState(saved?.totalQ ?? (Number(initialNumQuestions) || DEFAULT_TOTAL))
+    const [feedback, setFeedback] = useState(saved?.feedback ?? '')
+    const [isCorrect, setIsCorrect] = useState(saved?.isCorrect ?? null)
     const [loading, setLoading] = useState(false)
     const [loadError, setLoadError] = useState('')
-    const [revealed, setRevealed] = useState(false)
-    const [revealedCorrectAnswer, setRevealedCorrectAnswer] = useState('')
-  const [sessionGoal, setSessionGoal] = useState(isGoalMode ? 'speed' : 'standard')
+    const [revealed, setRevealed] = useState(saved?.revealed ?? false)
+    const [revealedCorrectAnswer, setRevealedCorrectAnswer] = useState(saved?.revealedCorrectAnswer ?? '')
+  const [sessionGoal, setSessionGoal] = useState(saved?.sessionGoal ?? (isGoalMode ? 'speed' : 'standard'))
   useEffect(() => {
     if (!isGoalMode) {
       setSessionGoal('standard');
     }
   }, [isGoalMode]);
-    const [results, setResults] = useState([])
+    const [results, setResults] = useState(saved?.results ?? [])
     const timer = useTimer()
   const { hintsUsedCount, xpBreakdown, bonusLoading } = useQuizHintsAndXp(apiPath.split('-')[0], finished, score, totalQ, typeof isCorrect !== 'undefined' ? (isCorrect || false) : false, results);
     const advanceFnRef = useRef(null)
     // Keep a ref for adaptive score so loadQuestion always sees latest
-    const adaptScoreRef = useRef(0)
+    const adaptScoreRef = useRef(saved?.adaptScore ?? 0)
+    // Question number whose question was restored from sessionStorage, so the
+    // load effect shows it instead of fetching a new one (0 = nothing restored).
+    const restoredQuestionRef = useRef(saved?.question && saved.questionFor === saved.questionNumber ? saved.questionNumber : 0)
+    // Which question number the current `question` was fetched for. Between
+    // advance() and the next fetch landing, questionNumber is already ahead.
+    const questionForRef = useRef(saved?.questionFor ?? 0)
+    // When the current question's timer started (ms epoch). Saved with the
+    // session so a refresh resumes the timer rather than restarting it, which
+    // would hand out extra time in speed mode.
+    const questionStartedAtRef = useRef(saved?.questionStartedAt ?? 0)
     // Guards against double-submit and double-advance race conditions
     const submittedRef = useRef(false)
     const advancedRef = useRef(false)
@@ -55291,6 +55331,22 @@ function makeQuizApp({ title, subtitle, apiPath, diffLabels, placeholders, tip, 
     // overwrite it, or a leftover fetch can setState after unmount.
     const questionAbortRef = useRef(null)
     useEffect(() => () => questionAbortRef.current?.abort(), [])
+
+    // Save the in-progress session on every change so a refresh can resume it.
+    // Finished or not-yet-started quizzes are cleared rather than saved, so
+    // completion side effects (topic marks, XP) never re-run after a reload.
+    useEffect(() => {
+      if (!started || finished) { quizSessionClear(sessionKey); return }
+      quizSessionSave(sessionKey, {
+        started, finished, difficulty, isAdaptive, adaptScore, numQuestions,
+        question, questionFor: questionForRef.current, questionStartedAt: questionStartedAtRef.current, answer, score, questionNumber, totalQ,
+        feedback, isCorrect, revealed, revealedCorrectAnswer, sessionGoal, results,
+      })
+    }, [started, finished, difficulty, isAdaptive, adaptScore, numQuestions, question, answer, score, questionNumber, totalQ, feedback, isCorrect, revealed, revealedCorrectAnswer, sessionGoal, results, sessionKey])
+    // Leaving the quiz (Back, switching topic) unmounts the component: drop the
+    // saved session so reopening the topic starts fresh. A page refresh does
+    // not run React cleanups, so the session survives a reload.
+    useEffect(() => () => quizSessionClear(sessionKey), [sessionKey])
 
     useEffect(() => {
       if (finished) {
@@ -55365,6 +55421,7 @@ function makeQuizApp({ title, subtitle, apiPath, diffLabels, placeholders, tip, 
         if (data.isConceptual && !data.prompt) {
           throw new Error('Conceptual question payload is missing a prompt')
         }
+        questionForRef.current = questionNumber
         setQuestion(data)
         setAnswer('')
         setFeedback('')
@@ -55373,6 +55430,7 @@ function makeQuizApp({ title, subtitle, apiPath, diffLabels, placeholders, tip, 
         setRevealedCorrectAnswer('')
         submittedRef.current = false
         advancedRef.current = false
+        questionStartedAtRef.current = Date.now()
         timer.start(sessionGoal, handleTimeout, getSpeedRunLimit(effectiveDifficulty ? effectiveDifficulty() : (difficulty || 'easy'), isAdaptive))
       } catch (e) {
         // A cancelled-on-purpose fetch (superseded by a newer loadQuestion()
@@ -55391,8 +55449,24 @@ function makeQuizApp({ title, subtitle, apiPath, diffLabels, placeholders, tip, 
       setAdaptScore(0); adaptScoreRef.current = 0
       submittedRef.current = false; advancedRef.current = false
       promotionTriggeredRef.current = false
+      restoredQuestionRef.current = 0
     }
-    useEffect(() => { if (started && !finished && questionNumber > 0) loadQuestion() }, [started, questionNumber])
+    useEffect(() => {
+      if (!(started && !finished && questionNumber > 0)) return
+      if (restoredQuestionRef.current === questionNumber) {
+        // Resumed after a refresh: keep the restored question and continue its
+        // timer from when the question first started (time spent reloading
+        // counts). If speed-mode time already ran out, it times out at once.
+        if (!revealed) {
+          const startedAt = questionStartedAtRef.current || Date.now()
+          const elapsedSecs = Math.floor((Date.now() - startedAt) / 1000)
+          timer.start(sessionGoal, handleTimeout, getSpeedRunLimit(effectiveDifficulty(), isAdaptive), elapsedSecs)
+        }
+        return
+      }
+      restoredQuestionRef.current = 0
+      loadQuestion()
+    }, [started, questionNumber])
     const advance = () => {
       if (advancedRef.current) return  // prevent double-advance (Enter + auto-advance race)
       advancedRef.current = true
