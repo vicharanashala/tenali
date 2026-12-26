@@ -51,11 +51,10 @@ const FractionTypesInteractive = ({ onComplete }) => {
   const cardsRevealed = Object.keys(revealed).length === fractionTypes.length;
   const allRevealed = cardsRevealed && improperBuilt;
   useEffect(() => {
-    if (allRevealed && onComplete) {
-      onComplete();
-    }
-  }, [allRevealed, onComplete]);
-
+  if (allRevealed) {
+    onComplete?.();
+  }
+}, [allRevealed, onComplete]); 
   const handleTap = (id) => {
     setRevealed(prev => ({ ...prev, [id]: true }));
   };
