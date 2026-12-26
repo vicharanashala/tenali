@@ -44612,10 +44612,11 @@ function App() {
     'comic-addition': ComicAdditionApp,
     gk: GKApp,                    // General Knowledge
     addition: AdditionApp,         // Basic addition
+    'written-methods': WrittenMethodsApp, // Column addition, subtraction, multiplication, division
     'column-addition': ColumnAdditionApp, // Column Addition with carries
+    'column-subtraction': ColumnSubtractionApp, // Column Subtraction with borrows
     'column-multiplication': ColumnMultiplicationApp, // Column Multiplication with carries
     'column-division': ColumnDivisionApp, // Column Division with long division steps
-    'column-subtraction': ColumnSubtractionApp, // Column Subtraction with borrows
     quadratic: QuadraticApp,       // Quadratic substitution
     multiply: MultiplyApp,         // Multiplication tables
     'visual-math': VisualMathApp,  // Visual Math Lab (mult/div visual)
@@ -48162,12 +48163,72 @@ function GKApp({ onBack, markTopicCompleted, isGoalMode = false }) {
   )
 }
 
+const WRITTEN_METHOD_OPTIONS = [
+  { key: 'column-addition', title: 'Column Addition', symbol: '+', subtitle: 'Vertical addition with carrying' },
+  { key: 'column-subtraction', title: 'Column Subtraction', symbol: '−', subtitle: 'Vertical subtraction with borrowing' },
+  { key: 'column-multiplication', title: 'Column Multiplication', symbol: '×', subtitle: 'Vertical multiplication with carrying' },
+  { key: 'column-division', title: 'Column Division', symbol: '÷', subtitle: 'Paper-style long division step by step' },
+]
+
+function WrittenMethodsApp({ onBack, isGoalMode = false }) {
+  const [selectedOp, setSelectedOp] = useState(null)
+
+  if (selectedOp === 'column-addition') {
+    return <ColumnAdditionApp onBack={() => setSelectedOp(null)} backLabel="Written Methods" isGoalMode={isGoalMode} />
+  }
+  if (selectedOp === 'column-subtraction') {
+    return <ColumnSubtractionApp onBack={() => setSelectedOp(null)} backLabel="Written Methods" isGoalMode={isGoalMode} />
+  }
+  if (selectedOp === 'column-multiplication') {
+    return <ColumnMultiplicationApp onBack={() => setSelectedOp(null)} backLabel="Written Methods" isGoalMode={isGoalMode} />
+  }
+  if (selectedOp === 'column-division') {
+    return <ColumnDivisionApp onBack={() => setSelectedOp(null)} backLabel="Written Methods" isGoalMode={isGoalMode} />
+  }
+
+  return (
+    <div style={{ minHeight: '100vh', background: 'var(--clr-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', fontFamily: 'Inter, sans-serif' }}>
+      <div style={{ background: 'var(--clr-card)', border: '1.5px solid var(--clr-border)', borderRadius: '28px', boxShadow: '0 20px 40px rgba(0,0,0,.45)', padding: '48px 40px', maxWidth: '760px', width: '100%', textAlign: 'center', position: 'relative' }}>
+        <button onClick={onBack} style={{ position: 'absolute', top: '24px', left: '24px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '6px', padding: '6px 14px', color: 'var(--clr-text-soft)', fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer' }}>← Home</button>
+        <h1 style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontWeight: 700, fontSize: '44px', color: 'var(--clr-text)', margin: '0 0 12px', lineHeight: 1.1 }}>Written Methods</h1>
+        <p style={{ color: 'var(--clr-text-soft)', fontSize: '0.95rem', margin: '0 0 28px', fontFamily: 'Inter, sans-serif' }}>
+          Choose a column algorithm to practise step by step on paper-style grids
+        </p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', textAlign: 'left' }}>
+          {WRITTEN_METHOD_OPTIONS.map((op) => (
+            <button
+              key={op.key}
+              type="button"
+              onClick={() => setSelectedOp(op.key)}
+              style={{
+                background: 'var(--clr-surface)',
+                border: '1.5px solid var(--clr-border)',
+                borderRadius: '16px',
+                padding: '20px',
+                cursor: 'pointer',
+                color: 'var(--clr-text)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '6px',
+              }}
+            >
+              <span style={{ fontSize: '1.4rem', fontWeight: 700, color: 'var(--clr-accent)' }}>{op.symbol}</span>
+              <span style={{ fontSize: '1.05rem', fontWeight: 700 }}>{op.title}</span>
+              <span style={{ fontSize: '0.85rem', color: 'var(--clr-text-soft)', lineHeight: 1.4 }}>{op.subtitle}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 /**
  * ColumnAdditionApp Component
  * Vertical column addition with manual carry input.
  * Numbers are stacked like on paper; user fills answer digits + carry digits.
  */
-function ColumnAdditionApp({ onBack, initialDifficulty, initialNumQuestions, initialStarted, isGoalMode = false }) {
+function ColumnAdditionApp({ onBack, backLabel = 'Home', initialDifficulty, initialNumQuestions, initialStarted, isGoalMode = false }) {
   const [difficulty, setDifficulty] = useState(initialDifficulty || 'easy')
   const [numQuestions, setNumQuestions] = useState(initialNumQuestions || String(DEFAULT_TOTAL))
   const [started, setStarted] = useState(initialStarted || false)
@@ -48388,7 +48449,7 @@ function ColumnAdditionApp({ onBack, initialDifficulty, initialNumQuestions, ini
     return (
       <div style={{ minHeight: '100vh', background: 'var(--clr-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', fontFamily: 'Inter, sans-serif' }}>
         <div style={{ background: 'var(--clr-card)', border: '1.5px solid var(--clr-border)', borderRadius: '28px', boxShadow: '0 20px 40px rgba(0,0,0,.45)', padding: '48px 40px', maxWidth: '720px', width: '100%', textAlign: 'center', position: 'relative' }}>
-          <button onClick={onBack} style={{ position: 'absolute', top: '24px', left: '24px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '6px', padding: '6px 14px', color: 'var(--clr-text-soft)', fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer' }}>← Home</button>
+          <button onClick={onBack} style={{ position: 'absolute', top: '24px', left: '24px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '6px', padding: '6px 14px', color: 'var(--clr-text-soft)', fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer' }}>{backLabel.startsWith('←') ? backLabel : `← ${backLabel}`}</button>
           <h1 style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontWeight: 700, fontSize: '48px', color: 'var(--clr-text)', margin: '0 0 12px', lineHeight: 1.1 }}>Column Addition</h1>
           <p style={{ color: 'var(--clr-text-soft)', fontSize: '0.9rem', margin: '0 0 24px', fontFamily: 'Inter, sans-serif', fontWeight: 400 }}>Add numbers vertically with carrying</p>
           <div style={{ marginBottom: '24px' }}>
@@ -48413,7 +48474,7 @@ function ColumnAdditionApp({ onBack, initialDifficulty, initialNumQuestions, ini
   const opLen = question ? question.digits : 1
 
   return (
-    <QuizLayout title="Column Addition" onBack={onBack} timer={timer}>
+    <QuizLayout title="Column Addition" onBack={onBack} backLabel={backLabel} timer={timer}>
       {started && !finished && <>
         <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', marginBottom: '0.3rem' }}>
           <div className="progress-pill center">Question {questionNumber}/{totalQ}</div>
@@ -48513,7 +48574,7 @@ function ColumnAdditionApp({ onBack, initialDifficulty, initialNumQuestions, ini
   )
 }
 
-function ColumnMultiplicationApp({ onBack, initialDifficulty, initialNumQuestions, initialStarted, isGoalMode = false }) {
+function ColumnMultiplicationApp({ onBack, backLabel = 'Home', initialDifficulty, initialNumQuestions, initialStarted, isGoalMode = false }) {
   const [difficulty, setDifficulty] = useState(initialDifficulty || 'easy')
   const [numQuestions, setNumQuestions] = useState(initialNumQuestions || String(DEFAULT_TOTAL))
   const [started, setStarted] = useState(initialStarted || false)
@@ -49006,7 +49067,7 @@ function ColumnMultiplicationApp({ onBack, initialDifficulty, initialNumQuestion
     return (
       <div style={{ minHeight: '100vh', background: 'var(--clr-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', fontFamily: 'Inter, sans-serif' }}>
         <div style={{ background: 'var(--clr-card)', border: '1.5px solid var(--clr-border)', borderRadius: '28px', boxShadow: '0 20px 40px rgba(0,0,0,.45)', padding: '48px 40px', maxWidth: '720px', width: '100%', textAlign: 'center', position: 'relative' }}>
-          <button onClick={onBack} style={{ position: 'absolute', top: '24px', left: '24px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '6px', padding: '6px 14px', color: 'var(--clr-text-soft)', fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer' }}>← Home</button>
+          <button onClick={onBack} style={{ position: 'absolute', top: '24px', left: '24px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '6px', padding: '6px 14px', color: 'var(--clr-text-soft)', fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer' }}>{backLabel.startsWith('←') ? backLabel : `← ${backLabel}`}</button>
           <h1 style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontWeight: 700, fontSize: '48px', color: 'var(--clr-text)', margin: '0 0 12px', lineHeight: 1.1 }}>Column Multiplication</h1>
           <p style={{ color: 'var(--clr-text-soft)', fontSize: '0.9rem', margin: '0 0 24px', fontFamily: 'Inter, sans-serif', fontWeight: 400 }}>Multiply vertically with carrying</p>
 
@@ -49341,7 +49402,7 @@ function ColumnMultiplicationApp({ onBack, initialDifficulty, initialNumQuestion
   }
 
   return (
-    <QuizLayout title="Column Multiplication" onBack={onBack} timer={timer}>
+    <QuizLayout title="Column Multiplication" onBack={onBack} backLabel={backLabel} timer={timer}>
       {started && !finished && <>
         <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', marginBottom: '0.3rem' }}>
           <div className="progress-pill center">Question {questionNumber}/{totalQ}</div>
@@ -49388,7 +49449,7 @@ function ColumnMultiplicationApp({ onBack, initialDifficulty, initialNumQuestion
  * Paper-style long division: dividend ÷ divisor.
  * User fills quotient digits, products, and partial remainders step by step.
  */
-function ColumnDivisionApp({ onBack, initialDifficulty, initialNumQuestions, initialStarted, isGoalMode = false }) {
+function ColumnDivisionApp({ onBack, backLabel = 'Home', initialDifficulty, initialNumQuestions, initialStarted, isGoalMode = false }) {
   const [difficulty, setDifficulty] = useState(initialDifficulty || 'easy')
   const [numQuestions, setNumQuestions] = useState(initialNumQuestions || String(DEFAULT_TOTAL))
   const [started, setStarted] = useState(initialStarted || false)
@@ -49678,7 +49739,7 @@ function ColumnDivisionApp({ onBack, initialDifficulty, initialNumQuestions, ini
     return (
       <div style={{ minHeight: '100vh', background: 'var(--clr-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', fontFamily: 'Inter, sans-serif' }}>
         <div style={{ background: 'var(--clr-card)', border: '1.5px solid var(--clr-border)', borderRadius: '28px', boxShadow: '0 20px 40px rgba(0,0,0,.45)', padding: '48px 40px', maxWidth: '720px', width: '100%', textAlign: 'center', position: 'relative' }}>
-          <button onClick={onBack} style={{ position: 'absolute', top: '24px', left: '24px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '6px', padding: '6px 14px', color: 'var(--clr-text-soft)', fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer' }}>{'\u2190'} Home</button>
+          <button onClick={onBack} style={{ position: 'absolute', top: '24px', left: '24px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '6px', padding: '6px 14px', color: 'var(--clr-text-soft)', fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer' }}>{backLabel.startsWith('←') ? backLabel : `← ${backLabel}`}</button>
           <h1 style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontWeight: 700, fontSize: '48px', color: 'var(--clr-text)', margin: '0 0 12px', lineHeight: 1.1 }}>Column Division</h1>
           <p style={{ color: 'var(--clr-text-soft)', fontSize: '0.9rem', margin: '0 0 24px', fontFamily: 'Inter, sans-serif', fontWeight: 400 }}>Paper-style long division with step-by-step work</p>
 
@@ -49779,7 +49840,7 @@ function ColumnDivisionApp({ onBack, initialDifficulty, initialNumQuestions, ini
   }
 
   return (
-    <QuizLayout title="Column Division" onBack={onBack} timer={timer}>
+    <QuizLayout title="Column Division" onBack={onBack} backLabel={backLabel} timer={timer}>
       {started && !finished && <>
         <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', marginBottom: '0.3rem' }}>
           <div className="progress-pill center">Question {questionNumber}/{totalQ}</div>
@@ -50043,7 +50104,7 @@ function ColumnDivisionApp({ onBack, initialDifficulty, initialNumQuestions, ini
  * Vertical column subtraction: minuend − subtrahend.
  * User fills borrow boxes above each column + the difference digits below.
  */
-function ColumnSubtractionApp({ onBack, initialDifficulty, initialNumQuestions, initialStarted, isGoalMode = false }) {
+function ColumnSubtractionApp({ onBack, backLabel = 'Home', initialDifficulty, initialNumQuestions, initialStarted, isGoalMode = false }) {
   const [difficulty, setDifficulty] = useState(initialDifficulty || 'easy')
   const [numQuestions, setNumQuestions] = useState(initialNumQuestions || String(DEFAULT_TOTAL))
   const [started, setStarted] = useState(initialStarted || false)
@@ -50257,7 +50318,7 @@ function ColumnSubtractionApp({ onBack, initialDifficulty, initialNumQuestions, 
     return (
       <div style={{ minHeight: '100vh', background: 'var(--clr-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', fontFamily: 'Inter, sans-serif' }}>
         <div style={{ background: 'var(--clr-card)', border: '1.5px solid var(--clr-border)', borderRadius: '28px', boxShadow: '0 20px 40px rgba(0,0,0,.45)', padding: '48px 40px', maxWidth: '720px', width: '100%', textAlign: 'center', position: 'relative' }}>
-          <button onClick={onBack} style={{ position: 'absolute', top: '24px', left: '24px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '6px', padding: '6px 14px', color: 'var(--clr-text-soft)', fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer' }}>← Home</button>
+          <button onClick={onBack} style={{ position: 'absolute', top: '24px', left: '24px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '6px', padding: '6px 14px', color: 'var(--clr-text-soft)', fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer' }}>{backLabel.startsWith('←') ? backLabel : `← ${backLabel}`}</button>
           <h1 style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontWeight: 700, fontSize: '48px', color: 'var(--clr-text)', margin: '0 0 12px', lineHeight: 1.1 }}>Column Subtraction</h1>
           <p style={{ color: 'var(--clr-text-soft)', fontSize: '0.9rem', margin: '0 0 24px', fontFamily: 'Inter, sans-serif', fontWeight: 400 }}>Subtract vertically with borrowing</p>
 
@@ -50366,7 +50427,7 @@ function ColumnSubtractionApp({ onBack, initialDifficulty, initialNumQuestions, 
   const ansLen = question ? question.answerDigits.length : 1
 
   return (
-    <QuizLayout title="Column Subtraction" onBack={onBack} timer={timer}>
+    <QuizLayout title="Column Subtraction" onBack={onBack} backLabel={backLabel} timer={timer}>
       {started && !finished && <>
         <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', marginBottom: '0.3rem' }}>
           <div className="progress-pill center">Question {questionNumber}/{totalQ}</div>
@@ -66959,7 +67020,7 @@ function TatsavitLineApp({ onBack, isGoalMode = false }) {
  * @param {Function} props.onBack - Callback when back button is clicked
  * @param {React.ReactNode} props.children - Quiz content to display
  */
-export function QuizLayout({ title, subtitle, onBack, children, timer, sessionGoal }) {
+export function QuizLayout({ title, subtitle, onBack, backLabel = 'Home', children, timer, sessionGoal }) {
   // Derive display values from the timer object
   const isSpeed   = timer && (timer.mode === 'speed'   || sessionGoal === 'speed')
   const isPerfect = sessionGoal === 'perfect'
@@ -67024,7 +67085,7 @@ export function QuizLayout({ title, subtitle, onBack, children, timer, sessionGo
   return (
     <>
       <div className="header-row">
-        <button className="back-button" onClick={onBack}>← Home</button>
+        <button className="back-button" onClick={onBack}>{backLabel.startsWith('←') ? backLabel : `← ${backLabel}`}</button>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {goalBadge}
           {timerDisplay}
