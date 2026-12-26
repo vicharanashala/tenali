@@ -1139,6 +1139,1159 @@ const conceptQuestions = loadConcepts();
 const banks = require('./lib/question-banks');
 banks.concepts = conceptQuestions;
 
+// TENALI MIND READER (MVP API)
+// ═══════════════════════════════════════════════════════════════════════════
+const { QUESTIONS, CONCEPTS } = require('./mindReaderKB');
+const { runInference }        = require('./mindReaderEngine');
+
+app.post('/api/mindreader/next', express.json(), (req, res) => {
+  const history              = req.body.history              || [];
+  const incorrectPredictions = req.body.incorrectPredictions || [];
+
+  const result = runInference(CONCEPTS, QUESTIONS, history, incorrectPredictions);
+
+  console.log(`[MindReader API] History Length: ${history.length} | Remaining: ${result.remainingCount} | Confidence: ${result.confidence} | Prediction: ${result.prediction ? result.prediction.name : 'None'}`);
+
+  if (result.error) {
+    // Distinguish "no candidates" (404) from inconsistent state (409)
+    const statusCode = result.remainingCount === 0 && incorrectPredictions.length > 0
+      ? 404
+      : 409;
+    return res.status(statusCode).json({ error: result.error });
+  }
+
+  return res.json(result);
+});
+
+const JWT_SECRET = auth.JWT_SECRET;
+
+// Helper to automatically unlock skins based on MRR threshold
+function updateUnlockedSkins(user) {
+  if (!user.unlockedSkins) {
+    user.unlockedSkins = ["Classic Tenali"];
+  }
+  let updated = false;
+  if (user.mrr >= 1150 && !user.unlockedSkins.includes("Royal Robes")) {
+    user.unlockedSkins.push("Royal Robes");
+    updated = true;
+  }
+  if (user.mrr >= 1300 && !user.unlockedSkins.includes("Sage Scholar")) {
+    user.unlockedSkins.push("Sage Scholar");
+    updated = true;
+  }
+  return updated;
+}
+
+// In-memory profiles fallback when MongoDB is down
+const inMemoryProfiles = {}; // Keyed by username -> { username, mrr, mindReaderGamesToday, lastMindReaderGameDate, unlockedSkins }
+
+// Inline helper to authenticate optional users
+async function getOptionalUser(req) {
+  const authHeader = req.get('authorization') || '';
+  const match = /^Bearer\s+(.+)$/i.exec(authHeader);
+  if (!match) return null;
+  try {
+    const payload = jwt.verify(match[1], JWT_SECRET);
+    const username = payload.username;
+    if (!username) return null;
+
+    const mongoose = require('mongoose');
+    if (mongoose.connection.readyState === 1) {
+      const user = await auth.User.findById(payload.sub);
+      if (user) return user;
+    }
+
+    // Fall back to in-memory profile
+    const lowerName = username.toLowerCase();
+    if (!inMemoryProfiles[lowerName]) {
+      inMemoryProfiles[lowerName] = {
+        username: username,
+        mrr: 1000,
+        mindReaderGamesToday: 0,
+        lastMindReaderGameDate: new Date().toDateString(),
+        unlockedSkins: ["Classic Tenali"],
+        equippedSkin: 'classic',
+        equippedTitle: 'Novice Reader',
+        isInMemory: true
+      };
+    }
+    return inMemoryProfiles[lowerName];
+  } catch (_e) {
+    return null;
+  }
+}
+
+app.get('/api/mindreader/config', (req, res) => {
+  res.json({
+    dailyLimit: 999999,
+    confidenceThreshold: 0.75,
+    startingRoyalChances: 3,
+    maxQuestions: 20
+  });
+});
+
+app.get('/api/mindreader/profile', async (req, res) => {
+  try {
+    const user = await getOptionalUser(req);
+    const todayStr = new Date().toDateString();
+
+    if (user) {
+      let needsSave = false;
+      if (user.lastMindReaderGameDate !== todayStr) {
+        user.mindReaderGamesToday = 0;
+        user.lastMindReaderGameDate = todayStr;
+        needsSave = true;
+      }
+      if (updateUnlockedSkins(user)) {
+        needsSave = true;
+      }
+      if (needsSave && !user.isInMemory) {
+        await user.save();
+      }
+
+      return res.json({
+        mrr: user.mrr || 1000,
+        mindReaderGamesToday: user.mindReaderGamesToday || 0,
+        unlockedSkins: user.unlockedSkins || ["Classic Tenali"],
+        equippedSkin: user.equippedSkin || 'classic',
+        equippedTitle: user.equippedTitle || 'Novice Reader',
+        winStreak: user.reverseMindReaderWinStreak || 0,
+        authenticated: true,
+        username: user.username
+      });
+    }
+
+    return res.json({
+      mrr: 1000,
+      mindReaderGamesToday: 0,
+      unlockedSkins: ["Classic Tenali"],
+      equippedSkin: 'classic',
+      equippedTitle: 'Novice Reader',
+      authenticated: false
+    });
+  } catch (err) {
+    console.error('[mindreader] profile error:', err);
+    return res.status(500).json({ error: 'Internal server error loading profile' });
+  }
+});
+
+app.post('/api/mindreader/equip', express.json(), async (req, res) => {
+  const { skin, title } = req.body;
+  try {
+    const user = await getOptionalUser(req);
+    if (user) {
+      if (skin) user.equippedSkin = skin;
+      if (title) user.equippedTitle = title;
+
+      if (!user.isInMemory) {
+        await user.save();
+      } else {
+        inMemoryProfiles[user.username.toLowerCase()] = user;
+      }
+      return res.json({ success: true, equippedSkin: user.equippedSkin, equippedTitle: user.equippedTitle });
+    }
+    return res.json({ success: true, guest: true });
+  } catch (err) {
+    console.error('[mindreader] equip error:', err);
+    return res.status(500).json({ error: 'Internal server error saving equipment' });
+  }
+});
+
+app.post('/api/mindreader/end', express.json(), async (req, res) => {
+  const { outcome, concept, questionsCount, predictionsMade, scope } = req.body;
+
+  try {
+    const user = await getOptionalUser(req);
+    let finalMrr = 1000;
+    let finalGamesToday = 0;
+    let finalSkins = ["Classic Tenali"];
+    let authenticated = false;
+    let cheated = false;
+
+    if (outcome === 'win' && predictionsMade && predictionsMade.includes(concept)) {
+      cheated = true;
+    }
+
+    if (user) {
+      authenticated = true;
+      const todayStr = new Date().toDateString();
+
+      if (user.lastMindReaderGameDate !== todayStr) {
+        user.mindReaderGamesToday = 0;
+        user.lastMindReaderGameDate = todayStr;
+      }
+
+      if (cheated) {
+        // No rating change for trickery!
+        user.mrr = user.mrr || 1000;
+      } else if (outcome === 'win') {
+        user.mrr = (user.mrr || 1000) + 20;
+      } else {
+        user.mrr = Math.max(1000, (user.mrr || 1000) - 5);
+      }
+
+      updateUnlockedSkins(user);
+
+      user.mindReaderGamesToday += 1;
+
+      if (!user.isInMemory) {
+        await user.save();
+      } else {
+        inMemoryProfiles[user.username.toLowerCase()] = user;
+      }
+
+      finalMrr = user.mrr;
+      finalGamesToday = user.mindReaderGamesToday;
+      finalSkins = user.unlockedSkins;
+    } else {
+      // Guest local calculation fallback base
+      const localMrr = 1000;
+      const diff = cheated ? 0 : (outcome === 'win' ? 20 : -5);
+      finalMrr = Math.max(1000, localMrr + diff);
+    }
+
+    const mongoose = require('mongoose');
+    if (mongoose.connection.readyState === 1) {
+      await auth.MindReaderAnalytic.create({
+        outcome: cheated ? 'loss' : outcome, // Log cheating as loss/discrepancy
+        concept: concept || 'Unknown',
+        questionsCount: questionsCount || 0,
+        scope: scope || 'curriculum',
+        predictionsMade: predictionsMade || []
+      }).catch(err => console.error('[mindreader] failed to save analytic:', err));
+    }
+
+    const { CONCEPTS } = require('./mindReaderKB');
+    const matchedConcept = CONCEPTS.find(c => c.name === concept || c.id === concept);
+    const recommendations = matchedConcept ? matchedConcept.recommendations : {
+      related: [],
+      prerequisites: [],
+      exercises: []
+    };
+
+    return res.json({
+      mrr: finalMrr,
+      mindReaderGamesToday: finalGamesToday,
+      unlockedSkins: finalSkins,
+      equippedSkin: user ? user.equippedSkin : 'classic',
+      equippedTitle: user ? user.equippedTitle : 'Novice Reader',
+      authenticated,
+      recommendations,
+      cheated
+    });
+
+  } catch (err) {
+    console.error('[mindreader] end game error:', err);
+    return res.status(500).json({ error: 'Internal server error ending game' });
+  }
+});
+
+app.get('/mindreader', (_req, res) => {
+  res.sendFile(path.join(clientDistPath, 'index.html'));
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TENALI REVERSE MIND READER (API)
+// ═══════════════════════════════════════════════════════════════════════════
+const { REVERSE_CONCEPTS, REVERSE_QUESTIONS, PERSONALITY_RESPONSES } = require('./mindReaderKB2');
+const crypto = require('crypto');
+
+// ─── GUESS WHAT'S ON TENALI'S MIND (CONFIGS) ──────────────────────────────────
+let worldsConfig = [];
+let levelsConfig = [];
+let conceptsConfig = {};
+
+try {
+  const dataDir = path.join(__dirname, 'data');
+  worldsConfig = JSON.parse(fs.readFileSync(path.join(dataDir, 'worlds.json'), 'utf8'));
+  levelsConfig = JSON.parse(fs.readFileSync(path.join(dataDir, 'levels.json'), 'utf8'));
+  conceptsConfig = JSON.parse(fs.readFileSync(path.join(dataDir, 'concepts.json'), 'utf8'));
+  console.log(`[GuessMind] Loaded ${worldsConfig.length} worlds, ${levelsConfig.length} levels, and ${Object.keys(conceptsConfig).length} concepts successfully.`);
+} catch (err) {
+  console.error('[GuessMind] Error loading configuration files:', err);
+}
+
+// Seeded random number generator
+function seededRandom(seed) {
+  const x = Math.sin(seed++) * 10000;
+  return x - Math.floor(x);
+}
+
+// Seeded shuffle of array based on string seed
+function seededShuffle(array, seedString) {
+  let seed = 0;
+  for (let i = 0; i < seedString.length; i++) {
+    seed += seedString.charCodeAt(i);
+  }
+  const shuffled = [...array];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const r = seededRandom(seed + i);
+    const j = Math.floor(r * (i + 1));
+    const temp = shuffled[i];
+    shuffled[i] = shuffled[j];
+    shuffled[j] = temp;
+  }
+  return shuffled;
+}
+
+// Get randomized levelsConfig matching the seed string
+function getRandomizedLevelsConfig(seedString) {
+  const randomized = [];
+  const worlds = [...new Set(levelsConfig.map(l => l.worldId))];
+  
+  for (const worldId of worlds) {
+    const worldLevels = levelsConfig.filter(l => l.worldId === worldId);
+    const worldConceptIds = worldLevels.map(l => l.conceptId);
+    const shuffledConceptIds = seededShuffle(worldConceptIds, seedString + '_' + worldId);
+    
+    worldLevels.forEach((l, idx) => {
+      randomized.push({
+        ...l,
+        conceptId: shuffledConceptIds[idx]
+      });
+    });
+  }
+  
+  return randomized;
+}
+
+// In-memory guess mind sessions
+const guessMindSessions = new Map();
+// Track last played concept index per level so replaying always advances to a different predefined question set
+const levelLastConceptIndexMap = new Map();
+
+class GuessMindSession {
+  constructor(gameId, levelNum, selectedConcept, worldId = 'number_kingdom') {
+    this.gameId = gameId;
+    this.levelNum = levelNum;
+    this.worldId = worldId;
+    this.selectedConcept = selectedConcept; // full concept object
+    this.clueIndex = 0; // starts at Clue 1 (index 0)
+    this.hintsRemaining = 3;
+    this.hintsUsed = 0;
+    this.guessed = false;
+    this.createdAt = new Date();
+  }
+}
+
+// Session pruning interval for Guess Mind sessions (runs every 10 mins, cleans sessions older than 30 mins)
+setInterval(() => {
+  const now = Date.now();
+  for (const [gameId, session] of guessMindSessions.entries()) {
+    if (now - session.createdAt.getTime() > 30 * 60 * 1000) {
+      guessMindSessions.delete(gameId);
+      console.log(`[GuessMind] Evicted expired session: ${gameId}`);
+    }
+  }
+}, 10 * 60 * 1000);
+
+
+// In-memory reverse mind reader sessions
+const reverseSessions = new Map();
+
+// Game session helper class
+class GameSession {
+  constructor(gameId, selectedConcept, difficulty = 'easy') {
+    this.gameId = gameId;
+    this.selectedConcept = selectedConcept;
+    this.difficulty = difficulty;
+    this.questionsRemaining = 10;
+    this.hintsRemaining = 2;
+    this.maxQuestions = 10;
+    this.maxHints = 2;
+    this.askedQuestions = [];
+    this.guessed = false;
+    this.createdAt = new Date();
+  }
+}
+
+// Session pruning interval (runs every 10 mins, cleans sessions older than 30 mins)
+setInterval(() => {
+  const now = Date.now();
+  for (const [gameId, session] of reverseSessions.entries()) {
+    if (now - session.createdAt.getTime() > 30 * 60 * 1000) {
+      reverseSessions.delete(gameId);
+      console.log(`[ReverseMindReader] Evicted expired session: ${gameId}`);
+    }
+  }
+}, 10 * 60 * 1000);
+
+app.post('/api/game/start', express.json(), async (req, res) => {
+  try {
+    const { difficulty, allowedCategories } = req.body;
+    const diff = (difficulty || 'easy').toLowerCase();
+    
+    // Filter concepts by chosen difficulty level
+    let pool = REVERSE_CONCEPTS.filter(c => c.difficulty === diff);
+    
+    // Additionally filter by allowed categories if provided
+    if (allowedCategories && Array.isArray(allowedCategories) && allowedCategories.length > 0) {
+      const filtered = pool.filter(c => allowedCategories.includes(c.category));
+      if (filtered.length > 0) {
+        pool = filtered;
+      }
+    }
+    
+    const selectedPool = pool.length > 0 ? pool : REVERSE_CONCEPTS;
+    
+    const randomIndex = Math.floor(Math.random() * selectedPool.length);
+    const concept = selectedPool[randomIndex];
+    const gameId = 'sess_' + crypto.randomUUID().replace(/-/g, '');
+    
+    // Configure question and hint resource limits by difficulty
+    let questionsAllowed = 10;
+    let hintsAllowed = 2;
+    if (diff === 'easy') {
+      questionsAllowed = 15;
+      hintsAllowed = 3;
+    } else if (diff === 'medium') {
+      questionsAllowed = 10;
+      hintsAllowed = 2;
+    } else if (diff === 'hard') {
+      questionsAllowed = 6;
+      hintsAllowed = 1;
+    }
+    
+    const session = new GameSession(gameId, concept, diff);
+    session.questionsRemaining = questionsAllowed;
+    session.hintsRemaining = hintsAllowed;
+    session.maxQuestions = questionsAllowed;
+    session.maxHints = hintsAllowed;
+    
+    reverseSessions.set(gameId, session);
+    
+    console.log(`[ReverseMindReader] Started session ${gameId} with concept "${concept.name}" [Level: ${diff}] [Allowed Cats: ${allowedCategories ? allowedCategories.join(',') : 'all'}]`);
+    res.json({
+      gameId,
+      questionsRemaining: session.questionsRemaining,
+      hintsRemaining: session.hintsRemaining,
+      state: 'PLAYING',
+      difficulty: diff
+    });
+  } catch (err) {
+    console.error('[ReverseMindReader] Start game error:', err);
+    res.status(500).json({ error: 'Internal server error starting game' });
+  }
+});
+
+app.post('/api/game/question', express.json(), (req, res) => {
+  const { gameId, questionId } = req.body;
+  if (!gameId || !questionId) {
+    return res.status(400).json({ error: 'Missing gameId or questionId' });
+  }
+  
+  const session = reverseSessions.get(gameId);
+  if (!session) {
+    return res.status(404).json({ error: 'Game session not found or expired' });
+  }
+  
+  if (session.questionsRemaining <= 0) {
+    return res.status(400).json({ error: 'No questions remaining' });
+  }
+  
+  const question = REVERSE_QUESTIONS.find(q => q.id === questionId);
+  if (!question) {
+    return res.status(400).json({ error: 'Invalid questionId' });
+  }
+  
+  if (session.askedQuestions.includes(questionId)) {
+    return res.status(400).json({ error: 'Question already asked' });
+  }
+  
+  const concept = session.selectedConcept;
+  const attributeVal = concept.attributes[question.attribute];
+  
+  let answer = 'dontknow';
+  if (attributeVal !== null && attributeVal !== undefined) {
+    if (question.operator === 'gte') {
+      answer = attributeVal >= question.expectedValue ? 'yes' : 'no';
+    } else if (question.operator === 'lte') {
+      answer = attributeVal <= question.expectedValue ? 'yes' : 'no';
+    } else {
+      answer = attributeVal === question.expectedValue ? 'yes' : 'no';
+    }
+  }
+  
+  session.questionsRemaining -= 1;
+  session.askedQuestions.push(questionId);
+  
+  const dialoguePool = PERSONALITY_RESPONSES[answer.toUpperCase()];
+  const dialogue = dialoguePool[Math.floor(Math.random() * dialoguePool.length)];
+  
+  console.log(`[ReverseMindReader] Session ${gameId} asked: "${question.text}" -> Answer: ${answer}`);
+  res.json({
+    dialogue,
+    answer,
+    questionsRemaining: session.questionsRemaining
+  });
+});
+
+app.post('/api/game/hint', express.json(), (req, res) => {
+  const { gameId } = req.body;
+  if (!gameId) {
+    return res.status(400).json({ error: 'Missing gameId' });
+  }
+  
+  const session = reverseSessions.get(gameId);
+  if (!session) {
+    return res.status(404).json({ error: 'Game session not found or expired' });
+  }
+  
+  if (session.hintsRemaining <= 0) {
+    return res.status(400).json({ error: 'No hints remaining' });
+  }
+  
+  let hintText = '';
+  if (session.hintsRemaining === 2) {
+    hintText = session.selectedConcept.hints.hint1;
+  } else {
+    hintText = session.selectedConcept.hints.hint2;
+  }
+  
+  session.hintsRemaining -= 1;
+  
+  const hintDialoguePool = PERSONALITY_RESPONSES.HINT;
+  const randomPrefix = hintDialoguePool[Math.floor(Math.random() * hintDialoguePool.length)];
+  const dialogue = `${randomPrefix}"${hintText}"`;
+  
+  console.log(`[ReverseMindReader] Session ${gameId} requested hint. Remaining: ${session.hintsRemaining}`);
+  res.json({
+    dialogue,
+    hint: hintText,
+    hintsRemaining: session.hintsRemaining
+  });
+});
+
+app.post('/api/game/guess', express.json(), async (req, res) => {
+  const { gameId, guess, winStreak } = req.body;
+  if (!gameId || !guess) {
+    return res.status(400).json({ error: 'Missing gameId or guess' });
+  }
+  
+  const session = reverseSessions.get(gameId);
+  if (!session) {
+    return res.status(404).json({ error: 'Game session not found or expired' });
+  }
+  
+  const concept = session.selectedConcept;
+  const normalizedGuess = guess.trim().toLowerCase().replace(/\s+/g, '');
+  const normalizedConceptName = concept.name.trim().toLowerCase().replace(/\s+/g, '');
+  
+  const isCorrect = normalizedGuess === normalizedConceptName;
+  let rewardPoints = 0;
+  let user = null;
+  
+  try {
+    user = await getOptionalUser(req);
+  } catch (err) {
+    console.error('[ReverseMindReader] Error fetching optional user for guess:', err);
+  }
+  
+  let currentStreak = 0;
+  if (isCorrect) {
+    if (user) {
+      user.reverseMindReaderWinStreak = (user.reverseMindReaderWinStreak || 0) + 1;
+      currentStreak = user.reverseMindReaderWinStreak;
+    } else {
+      currentStreak = parseInt(winStreak || 0, 10) + 1;
+    }
+    const multiplier = Math.min(1.5, 1.0 + Math.max(0, currentStreak - 1) * 0.1);
+    
+    let difficultyBonus = 0;
+    if (session.difficulty === 'medium') {
+      difficultyBonus = 10;
+    } else if (session.difficulty === 'hard') {
+      difficultyBonus = 25;
+    }
+    
+    rewardPoints = Math.round((20 + (session.questionsRemaining * 2) + (session.hintsRemaining * 5) + difficultyBonus) * multiplier);
+  } else {
+    if (user) {
+      user.reverseMindReaderWinStreak = 0;
+    }
+    currentStreak = 0;
+    rewardPoints = -5;
+  }
+  
+  let finalMrr = 1000;
+  let finalGamesToday = 0;
+  let finalSkins = ["Classic Tenali"];
+  let authenticated = false;
+  
+  if (user) {
+    authenticated = true;
+    const todayStr = new Date().toDateString();
+    
+    if (user.lastMindReaderGameDate !== todayStr) {
+      user.mindReaderGamesToday = 0;
+      user.lastMindReaderGameDate = todayStr;
+    }
+    
+    user.mrr = Math.max(1000, (user.mrr || 1000) + rewardPoints);
+    updateUnlockedSkins(user);
+    user.mindReaderGamesToday += 1;
+    
+    if (!user.isInMemory) {
+      await user.save();
+    } else {
+      inMemoryProfiles[user.username.toLowerCase()] = user;
+    }
+    
+    finalMrr = user.mrr;
+    finalGamesToday = user.mindReaderGamesToday;
+    finalSkins = user.unlockedSkins || ["Classic Tenali"];
+  } else {
+    finalMrr = 1000;
+  }
+  
+  const mongoose = require('mongoose');
+  if (mongoose.connection.readyState === 1) {
+    await auth.MindReaderAnalytic.create({
+      outcome: isCorrect ? 'win' : 'loss',
+      concept: concept.name,
+      questionsCount: 10 - session.questionsRemaining,
+      scope: 'reverse_mindreader',
+      predictionsMade: [guess],
+      questionsAsked: session.askedQuestions,
+      hintsRequested: 2 - session.hintsRemaining,
+      completionTime: Math.round((new Date() - session.createdAt) / 1000),
+      incorrectGuessesCount: isCorrect ? 0 : 1
+    }).catch(err => console.error('[ReverseMindReader] Failed to save analytic:', err));
+  }
+  
+  reverseSessions.delete(gameId);
+  
+  console.log(`[ReverseMindReader] Session ${gameId} guess: "${guess}" | Secret: "${concept.name}" | Correct: ${isCorrect} | Reward: ${rewardPoints} MRR`);
+  console.log('[ReverseMindReader] Telemetry prepared:', {
+    outcome: isCorrect ? 'win' : 'loss',
+    concept: concept.name,
+    questionsCount: 10 - session.questionsRemaining,
+    questionsAsked: session.askedQuestions,
+    hintsRequested: 2 - session.hintsRemaining,
+    completionTime: Math.round((new Date() - session.createdAt) / 1000),
+    incorrectGuessesCount: isCorrect ? 0 : 1
+  });
+  
+  res.json({
+    correct: isCorrect,
+    reward: {
+      mrrChange: rewardPoints,
+      mrr: finalMrr,
+      mindReaderGamesToday: finalGamesToday,
+      unlockedSkins: finalSkins,
+      equippedSkin: user ? user.equippedSkin : 'classic',
+      equippedTitle: user ? user.equippedTitle : 'Novice Reader',
+      winStreak: currentStreak,
+      authenticated
+    },
+    concept: {
+      name: concept.name,
+      definition: concept.definition,
+      examples: concept.examples,
+      funFact: concept.funFact,
+      relatedLesson: concept.relatedLesson,
+      commonMistakes: concept.commonMistakes
+    }
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GUESS WHAT'S ON TENALI'S MIND (MVP API)
+// ═══════════════════════════════════════════════════════════════════════════
+
+app.get('/api/mindreader/worlds', async (req, res) => {
+  try {
+    const user = await getOptionalUser(req);
+    const seedString = user ? user.username : 'guest';
+    const activeLevelsConfig = getRandomizedLevelsConfig(seedString);
+
+    let xp = 0;
+    let unlockedWorlds = ['number_kingdom'];
+    let levelProgressList = [];
+
+    if (user) {
+      xp = user.xp || 0;
+      // Ensure world progress exists
+      if (!user.worldProgress || user.worldProgress.length === 0) {
+        user.worldProgress = [{ worldId: 'number_kingdom', unlocked: true }];
+      }
+      // Re-calculate unlocks based on current XP
+      for (const w of worldsConfig) {
+        if (xp >= w.requiredUnlockXP) {
+          const exists = user.worldProgress.find(wp => wp.worldId === w.worldId);
+          if (!exists) {
+            user.worldProgress.push({ worldId: w.worldId, unlocked: true });
+          }
+        }
+      }
+      unlockedWorlds = user.worldProgress.filter(wp => wp.unlocked).map(wp => wp.worldId);
+      levelProgressList = user.levelProgress || [];
+    }
+
+    // Map worlds and add aggregate star counts & kingdom progress
+    const worlds = worldsConfig.map((w, idx) => {
+      const isUnlocked = true; // Force unlock every kingdom
+
+      // levels in this world
+      const levelsInWorld = activeLevelsConfig.filter(lvl => lvl.worldId === w.worldId);
+      const levelNums = levelsInWorld.map(lvl => lvl.levelNum);
+
+      // Scoped progress for this specific world
+      const worldProgressEntries = levelProgressList.filter(lp => {
+        if (lp.worldId) {
+          return lp.worldId === w.worldId;
+        }
+        return w.worldId === 'number_kingdom' && levelNums.includes(lp.levelNum);
+      });
+
+      const stars = worldProgressEntries.reduce((sum, lp) => sum + (lp.starsEarned || 0), 0);
+      const completedLevelsCount = worldProgressEntries.filter(lp => (lp.starsEarned || 0) > 0).length;
+      const totalLevelsCount = levelsInWorld.length || 12;
+      const completionPercentage = Math.min(100, Math.round((completedLevelsCount / totalLevelsCount) * 100));
+
+      const levelsWithConceptNames = levelsInWorld.map(lvl => {
+        const concept = conceptsConfig[lvl.conceptId];
+        return {
+          levelNum: lvl.levelNum,
+          levelName: lvl.levelName || `Level ${lvl.levelNum}`,
+          conceptId: lvl.conceptId,
+          conceptName: concept ? concept.name : lvl.conceptId,
+          options: lvl.options || [],
+          difficultyTier: lvl.difficultyTier || 'easy'
+        };
+      });
+
+      const minLevel = levelNums.length > 0 ? Math.min(...levelNums) : 1;
+      const maxLevel = levelNums.length > 0 ? Math.max(...levelNums) : 12;
+
+      const worldConcepts = levelsInWorld.map(lvl => {
+        const c = conceptsConfig[lvl.conceptId];
+        return {
+          id: lvl.conceptId,
+          name: c ? c.name : (lvl.conceptId.charAt(0).toUpperCase() + lvl.conceptId.slice(1).replace(/_/g, ' '))
+        };
+      });
+
+      const resWorld = {
+        worldId: w.worldId,
+        worldName: w.worldName,
+        requiredUnlockXP: w.requiredUnlockXP,
+        themeColor: w.themeColor,
+        levelRange: w.levelRange || [minLevel, maxLevel],
+        concepts: worldConcepts,
+        unlocked: isUnlocked,
+        stars,
+        completedLevelsCount,
+        totalLevelsCount,
+        completionPercentage,
+        levels: levelsWithConceptNames
+      };
+
+      return resWorld;
+    });
+
+    res.json({
+      xp,
+      worlds,
+      levelProgress: levelProgressList.reduce((acc, lp) => {
+        const key = lp.worldId ? `${lp.worldId}_${lp.levelNum}` : `${lp.levelNum}`;
+        acc[key] = lp.starsEarned;
+        return acc;
+      }, {})
+    });
+  } catch (err) {
+    console.error('[GuessMind] Error loading worlds:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+app.post('/api/mindreader/start', express.json(), async (req, res) => {
+  try {
+    const { levelNum, worldId: requestedWorldId, previousConceptId } = req.body;
+    if (!levelNum) {
+      return res.status(400).json({ error: 'Missing levelNum' });
+    }
+
+    const user = await getOptionalUser(req);
+
+    // Determine which world this level belongs to
+    // levelNum is just a sequential completion counter — we need to know the world
+    // The client always sends worldId as context
+    const targetWorldId = requestedWorldId || 'number_kingdom';
+    const world = worldsConfig.find(w => w.worldId === targetWorldId);
+    if (!world) {
+      return res.status(400).json({ error: 'Invalid worldId' });
+    }
+
+    // Progression verification for authenticated users
+    if (user) {
+      const xp = user.xp || 0;
+      if (xp < world.requiredUnlockXP) {
+        return res.status(403).json({ error: `World locked. Requires ${world.requiredUnlockXP} XP.` });
+      }
+
+      // Sequential: level N requires level N-1 to be completed in this world
+      if (parseInt(levelNum, 10) > 1) {
+        const completedPrev = user.levelProgress.find(
+          lp => lp.levelNum === parseInt(levelNum, 10) - 1 && lp.starsEarned > 0
+        );
+        if (!completedPrev) {
+          return res.status(403).json({ error: 'Previous level not completed.' });
+        }
+      }
+    }
+
+    // Find level config for target world and levelNum
+    const levelObj = levelsConfig.find(l => l.levelNum === parseInt(levelNum, 10) && l.worldId === targetWorldId);
+    
+    let selectedConceptId;
+    let levelOptions = [];
+    let levelName = levelObj ? (levelObj.levelName || `Level ${levelNum}`) : `Level ${levelNum}`;
+
+    if (levelObj && levelObj.conceptPool && levelObj.conceptPool.length > 0) {
+      const userIdentifier = user ? user.username : (req.ip || 'guest');
+      const trackerKey = `${userIdentifier}_${targetWorldId}_${parseInt(levelNum, 10)}`;
+      const lastIdx = levelLastConceptIndexMap.get(trackerKey);
+
+      let prevConcept = previousConceptId;
+      if (!prevConcept && lastIdx !== undefined && lastIdx < levelObj.conceptPool.length) {
+        prevConcept = levelObj.conceptPool[lastIdx];
+      }
+
+      let selectedIndex = 0;
+      if (prevConcept && levelObj.conceptPool.includes(prevConcept)) {
+        const prevIdx = levelObj.conceptPool.indexOf(prevConcept);
+        selectedIndex = (prevIdx + 1) % levelObj.conceptPool.length;
+      } else if (lastIdx !== undefined) {
+        selectedIndex = (lastIdx + 1) % levelObj.conceptPool.length;
+      } else {
+        selectedIndex = 0;
+      }
+
+      selectedConceptId = levelObj.conceptPool[selectedIndex];
+      levelLastConceptIndexMap.set(trackerKey, selectedIndex);
+      levelOptions = levelObj.options || [];
+    } else {
+      // Fallback for general world levels
+      const worldLevels = levelsConfig.filter(l => l.worldId === targetWorldId);
+      const allConceptIds = [...new Set(worldLevels.map(l => l.conceptId))];
+      const shuffleSeed = (user ? user.username : 'guest') + '_' + targetWorldId;
+      const availableConceptIds = seededShuffle(allConceptIds, shuffleSeed);
+      const levelIdx = (parseInt(levelNum, 10) - 1) % availableConceptIds.length;
+      selectedConceptId = availableConceptIds[levelIdx];
+    }
+
+    const concept = conceptsConfig[selectedConceptId];
+
+    if (!concept) {
+      return res.status(404).json({ error: 'Concept configuration not found' });
+    }
+
+    const gameId = 'sess_gm_' + crypto.randomUUID().replace(/-/g, '');
+    const session = new GuessMindSession(gameId, parseInt(levelNum, 10), concept, targetWorldId);
+    guessMindSessions.set(gameId, session);
+
+    console.log(`[GuessMind] Session ${gameId} started for level ${levelNum} (${levelName}) with secret concept "${concept.name}"`);
+
+    const cluesList = (concept.thoughts && concept.thoughts.length > 0)
+      ? concept.thoughts
+      : (concept.clues && concept.clues.length > 0 ? concept.clues : [`I am ${concept.name}.`]);
+
+    const firstClue = cluesList[0] || `I am thinking of ${concept.name}.`;
+
+    res.json({
+      gameId,
+      levelNum: parseInt(levelNum, 10),
+      levelName,
+      conceptId: selectedConceptId,
+      options: levelOptions,
+      worldId: targetWorldId,
+      clue: firstClue,
+      clueIndex: 0,
+      hintsRemaining: session.hintsRemaining,
+      difficultyTier: levelObj ? (levelObj.difficultyTier || 'easy') : 'easy'
+    });
+  } catch (err) {
+    console.error('[GuessMind] Error in start API:', err);
+    res.status(500).json({ error: 'Internal server error starting level' });
+  }
+});
+
+app.post('/api/mindreader/next-clue', express.json(), (req, res) => {
+  const { gameId } = req.body;
+  if (!gameId) {
+    return res.status(400).json({ error: 'Missing gameId' });
+  }
+
+  const session = guessMindSessions.get(gameId);
+  if (!session) {
+    return res.status(404).json({ error: 'Game session not found or expired' });
+  }
+
+  const concept = session.selectedConcept;
+  const cluesList = (concept.thoughts && concept.thoughts.length > 0)
+    ? concept.thoughts
+    : (concept.clues && concept.clues.length > 0 ? concept.clues : [`I am ${concept.name}.`]);
+
+  if (session.clueIndex >= cluesList.length - 1) {
+    return res.status(400).json({ error: 'All clues already revealed' });
+  }
+
+  session.clueIndex += 1;
+  const clue = cluesList[session.clueIndex] || cluesList[cluesList.length - 1];
+
+  res.json({
+    clue,
+    clueIndex: session.clueIndex,
+    cluesExhausted: session.clueIndex >= cluesList.length - 1
+  });
+});
+
+app.post('/api/mindreader/use-hint', express.json(), (req, res) => {
+  const { gameId } = req.body;
+  if (!gameId) {
+    return res.status(400).json({ error: 'Missing gameId' });
+  }
+
+  const session = guessMindSessions.get(gameId);
+  if (!session) {
+    return res.status(404).json({ error: 'Game session not found or expired' });
+  }
+
+  if (session.hintsRemaining <= 0) {
+    return res.status(400).json({ error: 'No hints remaining' });
+  }
+
+  const concept = session.selectedConcept;
+  const hintIndex = 3 - session.hintsRemaining;
+  const hint = concept.hint
+    || (Array.isArray(concept.hints) && concept.hints.length > 0
+        ? concept.hints[hintIndex % concept.hints.length]
+        : `Think about what makes ${concept.name} special.`);
+
+  session.hintsRemaining -= 1;
+  session.hintsUsed += 1;
+
+  res.json({
+    hint,
+    hintsRemaining: session.hintsRemaining
+  });
+});
+
+app.post('/api/mindreader/submit-guess', express.json(), async (req, res) => {
+  const { gameId, guess } = req.body;
+  if (!gameId || !guess) {
+    return res.status(400).json({ error: 'Missing gameId or guess' });
+  }
+
+  const session = guessMindSessions.get(gameId);
+  if (!session) {
+    return res.status(404).json({ error: 'Game session not found or expired' });
+  }
+
+  const concept = session.selectedConcept;
+  
+  const flexNormalize = (str) => {
+    if (!str) return '';
+    return str
+      .toLowerCase()
+      .replace(/\([^)]*\)/g, '')
+      .replace(/[^a-z0-9]/g, '')
+      .replace(/s$/, '');
+  };
+
+  const normalizedGuess = flexNormalize(guess);
+  const normalizedConceptName = flexNormalize(concept.name);
+
+  const isCorrect = normalizedGuess === normalizedConceptName;
+  const cluesRemaining = session.clueIndex < 4;
+  
+  let starsEarned = 0;
+  let mrrChange = -5;
+  let xpEarned = 0;
+  let xpBreakdown = null;
+  let starTip = '';
+  let user = null;
+
+  try {
+    user = await getOptionalUser(req);
+  } catch (err) {
+    console.error('[GuessMind] Error loading user profile:', err);
+  }
+
+  if (isCorrect) {
+    // Option 1 Star Evaluation: candidate selection consistency across all 5 rounds (R1-R5)
+    let targetCount = 0;
+    const { roundSelections } = req.body;
+    if (roundSelections && typeof roundSelections === 'object') {
+      for (let rIdx = 0; rIdx < 5; rIdx++) {
+        const picks = roundSelections[rIdx] || roundSelections[rIdx.toString()] || [];
+        if (Array.isArray(picks) && picks.some(p => flexNormalize(p) === normalizedConceptName)) {
+          targetCount++;
+        }
+      }
+    } else {
+      targetCount = 5; // fallback
+    }
+
+    if (targetCount >= 5) {
+      starsEarned = 3;
+    } else if (targetCount >= 3) {
+      starsEarned = 2;
+    } else {
+      starsEarned = 1;
+    }
+
+    if (starsEarned < 3) {
+      starTip = "To get 3 stars, select the secret concept in candidate choices across all 5 rounds!";
+    }
+
+    // Calculate MRR
+    mrrChange = Math.max(5, 10 + (2 * targetCount) - (3 * session.hintsUsed));
+
+    // Calculate dynamic XP based on World/Kingdom Difficulty
+    let baseXp = 100;
+    const targetWorldId = session.worldId || 'number_kingdom';
+    switch (targetWorldId) {
+      case 'number_kingdom': baseXp = 100; break;
+      case 'arithmetic_kingdom': baseXp = 120; break;
+      case 'geometry_kingdom': baseXp = 140; break;
+      case 'algebra_kingdom': baseXp = 160; break;
+      case 'advanced_mathematics': baseXp = 180; break;
+      case 'coordinate_calculus': baseXp = 200; break;
+      case 'data_logic': baseXp = 220; break;
+      default: baseXp = 100; break;
+    }
+
+    const isReplay = user && user.levelProgress.some(lp => (lp.worldId ? lp.worldId === targetWorldId : targetWorldId === 'number_kingdom') && lp.levelNum === session.levelNum);
+    const resolvedBaseXp = isReplay ? Math.round(baseXp * 0.3) : baseXp;
+
+    // No-Hint bonus
+    const noHintBonus = session.hintsUsed === 0 ? 30 : 0;
+
+    // Win Streak logic
+    let streakBonus = 0;
+    let currentStreak = 0;
+    if (user) {
+      user.guessMindWinStreak = (user.guessMindWinStreak || 0) + 1;
+      currentStreak = user.guessMindWinStreak;
+      if (currentStreak >= 5) {
+        streakBonus = 50;
+      } else if (currentStreak === 4) {
+        streakBonus = 40;
+      } else if (currentStreak === 3) {
+        streakBonus = 30;
+      } else if (currentStreak === 2) {
+        streakBonus = 20;
+      }
+    } else {
+      currentStreak = 1; // Fallback for guest users
+    }
+
+    xpEarned = resolvedBaseXp + noHintBonus + streakBonus;
+
+    xpBreakdown = {
+      baseXp: resolvedBaseXp,
+      noHintBonus,
+      streakBonus,
+      streak: currentStreak,
+      isReplay
+    };
+  }
+
+  let finalMrr = 1000;
+  let finalXp = 0;
+  let authenticated = false;
+
+  if (user) {
+    authenticated = true;
+    if (!isCorrect && !cluesRemaining) {
+      user.guessMindWinStreak = 0; // Reset streak on level failure
+    }
+    user.mrr = Math.max(1000, (user.mrr || 1000) + mrrChange);
+    user.xp = (user.xp || 0) + xpEarned;
+
+    // Update levelProgress with worldId scope
+    const targetWorldId = session.worldId || 'number_kingdom';
+    const prevRecord = user.levelProgress.find(lp => {
+      if (lp.worldId) return lp.worldId === targetWorldId && lp.levelNum === session.levelNum;
+      return lp.levelNum === session.levelNum;
+    });
+    if (prevRecord) {
+      if (starsEarned > prevRecord.starsEarned) {
+        prevRecord.starsEarned = starsEarned;
+      }
+      prevRecord.worldId = targetWorldId;
+      prevRecord.completedAt = new Date();
+    } else {
+      user.levelProgress.push({
+        worldId: targetWorldId,
+        levelNum: session.levelNum,
+        conceptId: concept.conceptId,
+        starsEarned
+      });
+    }
+
+    // Recalculate and update worldProgress unlocks
+    for (const w of worldsConfig) {
+      if (user.xp >= w.requiredUnlockXP) {
+        const exists = user.worldProgress.find(wp => wp.worldId === w.worldId);
+        if (!exists) {
+          user.worldProgress.push({ worldId: w.worldId, unlocked: true });
+        }
+      }
+    }
+
+    if (!user.isInMemory) {
+      await user.save();
+    } else {
+      inMemoryProfiles[user.username.toLowerCase()] = user;
+    }
+
+    finalMrr = user.mrr;
+    finalXp = user.xp;
+  }
+
+  // Save telemetry event
+  const mongoose = require('mongoose');
+  if (mongoose.connection.readyState === 1) {
+    await auth.MindReaderAnalytic.create({
+      outcome: isCorrect ? 'win' : 'loss',
+      concept: concept.name,
+      questionsCount: session.clueIndex + 1, // Number of clues revealed
+      scope: 'guess_mind',
+      predictionsMade: [guess],
+      questionsAsked: [], // Not applicable here
+      hintsRequested: session.hintsUsed,
+      completionTime: Math.round((new Date() - session.createdAt) / 1000),
+      incorrectGuessesCount: isCorrect ? 0 : 1
+    }).catch(err => console.error('[GuessMind] Failed to save analytic:', err));
+  }
+
+  if (isCorrect || !cluesRemaining) {
+    guessMindSessions.delete(gameId);
+  }
+
+  console.log(`[GuessMind] Session ${gameId} guess: "${guess}" | Secret: "${concept.name}" | Correct: ${isCorrect} | Stars: ${starsEarned} | XP: ${xpEarned}`);
+
+  res.json({
+    correct: isCorrect,
+    actualConcept: isCorrect ? concept.name : null,
+    cluesRemaining,
+    starsEarned,
+    xpEarned,
+    starTip: isCorrect ? starTip : '',
+    reward: {
+      mrrChange,
+      mrr: finalMrr,
+      xp: finalXp,
+      authenticated,
+      xpBreakdown
+    },
+    educationalInfo: concept.educationalInfo
+  });
+});
+
 // LEARNING JOURNEY ENDPOINTS
 // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 const { JOURNEY_CURRICULUM } = require('./lil/learning_journey/journeyData');
