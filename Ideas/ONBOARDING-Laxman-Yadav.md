@@ -126,7 +126,7 @@ The platform also supports guest learning and authenticated users. Authenticatio
 |---|---|
 | Frontend | React 19, JavaScript, JSX, CSS |
 | Frontend tooling | Vite 8 |
-| Backend | Node.js 20+, Express 5 |
+| Backend | Node.js 24.22.1 or newer (below 27), Express 5 |
 | Database | MongoDB and Mongoose |
 | Real-time communication | Socket.IO 4 |
 | Authentication | JWT and bcrypt |
@@ -333,7 +333,7 @@ Pruning the obsolete suppressions resolved the lint failure.
 
 **What:**
 
-Dependency audit checks associated with PR #500 reported three vulnerabilities in the frontend dependency tree and six vulnerabilities in the backend dependency tree.
+On 26 December 2026, `npm audit` on upstream main (commit `7c535424`) reported seven vulnerabilities in `client/` (one moderate, four high and two critical) and eight vulnerabilities in `server/` (one moderate, four high and three critical). These counts include development dependencies and may change as new security advisories are published.
 
 The pull request did not modify the dependency manifests or lockfiles relative to the reviewed upstream baseline.
 
@@ -462,22 +462,15 @@ I started contributing in October 2026.
 | [#487](https://github.com/vicharanashala/tenali/pull/487) | Extract TatsavitApp into a separate component | `d1762b88` |
 | [#490](https://github.com/vicharanashala/tenali/pull/490) | Extract CustomApp into a separate component | `c73e2c27` |
 | [#499](https://github.com/vicharanashala/tenali/pull/499) | Extract IntervalSchedulingApp into a separate component | `bc385e00` |
+| [#500](https://github.com/vicharanashala/tenali/pull/500) | Extract ExtendedEuclidApp into a separate component | `7c535424` |
 
 These contributions have been merged into the upstream repository.
 
-### Additional submitted contributions
+### Closed pull requests
 
-I have also submitted further component extraction pull requests, including:
+Twenty further extraction pull requests (for example #526, #528, #529 and #530) were closed automatically on 14 December 2026 because they conflicted with main for more than 48 hours. They were not merged.
 
-| Pull request | Components |
-|---|---|
-| [#500](https://github.com/vicharanashala/tenali/pull/500) | ExtendedEuclidApp |
-| [#526](https://github.com/vicharanashala/tenali/pull/526) | ScaffoldedTablesApp and LakshyaTablesApp |
-| [#528](https://github.com/vicharanashala/tenali/pull/528) | YazdanTablesApp and JatinTablesApp |
-| [#529](https://github.com/vicharanashala/tenali/pull/529) | SuperTables1App and SuperTablesApp |
-| [#530](https://github.com/vicharanashala/tenali/pull/530) | RandomMixApp and FuncEvalApp |
-
-These are submitted contributions and are not being claimed as merged at the time of this document.
+PR #500 (ExtendedEuclidApp) has since been merged into main in commit `7c535424` and is included in the merged contributions table above.
 
 ### Development approach
 
