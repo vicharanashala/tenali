@@ -68,7 +68,7 @@ flowchart TD
 - **Multiplayer Battle Arena:**
   - Uses Socket.IO rooms for synchronized real-time 1-v-1 math duels with fastest-finger scoring and streak multipliers.
 - **Cognitive & Pedagogical Tracing:**
-  - Uses **Bayesian Knowledge Tracing (BKT)** to calculate skill acquisition probabilities and **Spacing Ladders** to schedule review.
+  - Uses **Spacing Ladders** (`lib/spacingLadder.js`, a `[1, 3, 7, 14, 30]`-day ladder) to schedule review. This is **not** BKT-driven yet: `lib/bkt.js` exists but is not wired into the session flow, and the Daily Warmup uses a placeholder mastery value until BKT is wired in (#289).
 
 ---
 
