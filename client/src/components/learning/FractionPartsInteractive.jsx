@@ -30,18 +30,18 @@ const FractionPartsInteractive = ({ onComplete }) => {
 
   return (
     <div className={`challenge-container ${success ? 'success-pulse' : ''}`} style={{ gap: 20 }}>
-      <div className="challenge-header" style={{ color: success ? 'var(--clr-correct, #48BB78)' : 'var(--clr-text)' }}>
+      <div className="challenge-header" style={{ color: success ? 'var(--clr-correct, #48BB78)' : 'var(--text-primary)' }}>
         {success ? '🎉 Perfect! You built 3/5' : 'Can you build the fraction 3/5?'}
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
         {/* Target display */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
-          <div style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--clr-text-soft)' }}>
+          <div style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
             Target:
           </div>
           <div className="fraction-display" style={{ fontSize: '2.5rem' }}>
-            <div className="fraction-numerator" style={{ color: currentShaded === targetNumerator ? '#48BB78' : '#3182CE' }}>
+            <div className="fraction-numerator" style={{ color: currentShaded === targetNumerator ? 'var(--accent-success)' : 'var(--accent-teal)' }}>
               3
             </div>
             <div className="fraction-denominator">
@@ -52,7 +52,7 @@ const FractionPartsInteractive = ({ onComplete }) => {
 
         {/* Interactive blocks */}
         <div style={{ 
-          display: 'flex', border: '3px solid #e2e8f0', borderRadius: 12, overflow: 'hidden',
+          display: 'flex', border: '3px solid var(--border-subtle)', borderRadius: 12, overflow: 'hidden',
           boxShadow: '0 4px 10px rgba(0,0,0,0.05)'
         }}>
           {shadedBlocks.map((isShaded, i) => (
@@ -61,7 +61,9 @@ const FractionPartsInteractive = ({ onComplete }) => {
               onClick={() => toggleBlock(i)}
               style={{
                 width: 60, height: 60, cursor: success ? 'default' : 'pointer',
-                background: isShaded ? (success ? '#48BB78' : '#3182CE') : 'white',
+                background: isShaded
+  ? (success ? 'var(--accent-success)' : 'var(--accent-teal)')
+  : 'var(--bg-card)',
                 borderRight: i < 4 ? '2px solid #e2e8f0' : 'none',
                 transition: 'background 0.2s'
               }}
@@ -71,18 +73,18 @@ const FractionPartsInteractive = ({ onComplete }) => {
 
         {/* Live explanation */}
         <div style={{ 
-          background: 'white', padding: '16px 24px', borderRadius: 16, border: '2px solid #e2e8f0',
+          background: 'var(--bg-card)', padding: '16px 24px', borderRadius: 16, border: '2px solid #e2e8f0',
           width: '100%', maxWidth: 400, marginTop: 10
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8, alignItems: 'center' }}>
-            <span style={{ fontWeight: 700, color: 'var(--clr-text)' }}>Numerator (Top):</span>
+            <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>Numerator (Top):</span>
             <span style={{ fontWeight: 800, fontSize: '1.1rem', color: currentShaded === targetNumerator ? '#48BB78' : '#3182CE' }}>
               {currentShaded} shaded
             </span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontWeight: 700, color: 'var(--clr-text)' }}>Denominator (Bottom):</span>
-            <span style={{ fontWeight: 800, fontSize: '1.1rem', color: '#718096' }}>
+            <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>Denominator (Bottom):</span>
+            <span style={{ fontWeight: 800, fontSize: '1.1rem', color: 'var(--text-secondary)' }}>
               {totalDenominator} total parts
             </span>
           </div>

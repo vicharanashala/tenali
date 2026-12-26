@@ -72,10 +72,10 @@ const FractionChallenge = ({ onComplete }) => {
         <div style={{ fontSize: '2.5rem', marginBottom: 8 }}>
           {correctCount === challenges.length ? '🏆' : '👍'}
         </div>
-        <div style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--clr-text)', marginBottom: 4 }}>
+        <div style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: 4 }}>
           {correctCount}/{challenges.length} correct
         </div>
-        <div style={{ fontSize: '0.95rem', color: 'var(--clr-text-soft)' }}>
+        <div style={{ fontSize: '0.95rem', color: 'var(--text-secondary)' }}>
           {correctCount === challenges.length
             ? 'Awesome! You mastered comparing fractions.'
             : 'Good effort! Remember the rules of top and bottom numbers.'}
@@ -96,18 +96,18 @@ const FractionChallenge = ({ onComplete }) => {
           }}
         />
       </div>
-      <div style={{ fontSize: '0.85rem', color: 'var(--clr-text-soft)', marginBottom: 12, fontWeight: 600 }}>
+      <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: 12, fontWeight: 600 }}>
         Question {currentQ + 1} of {challenges.length}
       </div>
 
-      <div style={{ fontWeight: 800, fontSize: '1.2rem', color: 'var(--clr-text)', marginBottom: 16, textAlign: 'center' }}>
+      <div style={{ fontWeight: 800, fontSize: '1.2rem', color: 'var(--text-primary)', marginBottom: 16, textAlign: 'center' }}>
         {challenge.question}
       </div>
 
       {/* Options */}
       <div style={{ display: 'flex', gap: 16, width: '100%', maxWidth: 360, justifyContent: 'center' }}>
         {challenge.options.map((opt, i) => {
-          let bg = 'white';
+          let bg = 'var(--bg-card)';
           let border = '3px solid #e2e8f0';
           let color = '#3182CE';
 
@@ -149,7 +149,9 @@ const FractionChallenge = ({ onComplete }) => {
       {showFeedback && (
         <div className="fade-in" style={{
           marginTop: 16, width: '100%', maxWidth: 400, borderRadius: 12, padding: '14px 18px',
-          background: selected.correct ? '#f0fff4' : '#FFF5F5',
+          background: selected.correct
+  ? 'var(--bg-card-elevated)'
+  : 'var(--bg-card-elevated)',
           border: selected.correct ? '2px solid #C6F6D5' : '2px solid #FED7D7',
           textAlign: 'center'
         }}>
@@ -158,7 +160,7 @@ const FractionChallenge = ({ onComplete }) => {
               Oops! {selected.pitfall}
             </div>
           )}
-          <div style={{ fontSize: '0.95rem', color: 'var(--clr-text)', fontWeight: 600, lineHeight: 1.5 }}>
+          <div style={{ fontSize: '0.95rem', color: 'var(--text-primary)', fontWeight: 600, lineHeight: 1.5 }}>
             {challenge.explanation}
           </div>
 
