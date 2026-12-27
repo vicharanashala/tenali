@@ -19,9 +19,30 @@
 ---
 
 <!-- live-changelog:start -->
-### 📊 Total: 1221 commits · 101 active days · 65 unique authors
+### 📊 Total: 1226 commits · 103 active days · 67 unique authors
 
 > **📖 How to read this:** Each entry shows a clickable SHA, the author, and a one-line subject. Sub-bullets show the **exact files touched** with per-file `+additions −deletions`, the **total line stats**, and (when present) the **commit body** explaining what & why.
+
+#### 📅 2026-12-26  <sub>(3 commits)</sub>
+
+- ♻️ [`7c535424`](https://github.com/vicharanashala/tenali/commit/7c53542443c9b5bd0ceae209c3fc83c1a19d53ee) — **laxman-y** — extract ExtendedEuclidApp into apps/ (#500)
+    - 📁 **3 files:** `client/eslint-suppressions.json` `+3 −8`, `client/src/App.jsx` `+1 −231`, `client/src/apps/ExtendedEuclidApp.jsx` `+234 −0`
+    - 📊 **`+238 −239`** · 3 files
+- 📌 [`f13cb7ec`](https://github.com/vicharanashala/tenali/commit/f13cb7ec5b85a08095f26214c9865a51cc540be2) — **Yeshwanth R** — Onboarding document: Yeshwanth R & Meghana S  (#579)
+    - 📁 **1 file:** `Ideas/ONBOARDING-Yeshwanth-Meghana.md` `+497 −0`
+    - 📊 **`+497 −0`** · 1 file
+- 📝 [`3b47c95a`](https://github.com/vicharanashala/tenali/commit/3b47c95aa467c1b76656fcbc61b5bd09e4997c5c) — **mehakdeepkaur8020-pixel** — correct BKT and concept playground documentation (#594)
+    - 📁 **1 file:** `Ideas/ONBOARDING-Arijit-Deb.md` `+1 −1`
+    - 📊 **`+1 −1`** · 1 file
+
+#### 📅 2026-12-22  <sub>(2 commits)</sub>
+
+- 📝 [`c55ba173`](https://github.com/vicharanashala/tenali/commit/c55ba1734385299c6aec55f7c7ec84bd0c7c1dd0) — **mehakdeepkaur8020-pixel** — add contributor onboarding document (#586)
+    - 📁 **1 file:** `Ideas/ONBOARDING-mehakdeepkaur8020-pixel.md` `+144 −0`
+    - 📊 **`+144 −0`** · 1 file
+- 📝 [`24e9b512`](https://github.com/vicharanashala/tenali/commit/24e9b51262ba106c81bab55472b6dcc97f241e16) — **mehakdeepkaur8020-pixel** — correct add a new puzzle instructions (#593)
+    - 📁 **1 file:** `README.md` `+1 −1`
+    - 📊 **`+1 −1`** · 1 file
 
 #### 📅 2026-12-18  <sub>(2 commits)</sub>
 
