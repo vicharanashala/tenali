@@ -35,7 +35,7 @@ Beyond standard quizzes, the backend handles JWT auth with bcrypt password hashi
 
 The repository is split into `client/` and `server/`, each with its own `package.json` and scripts.
 
-On the backend, `server/index.js` (`3,206` lines at `6e3e7774`) mounts 19 route modules from `server/routes/` (arithmetic, algebra, geometry, calculus, trigonometry, statistics, linear algebra missions, and others) alongside `server/auth.js` and `server/explanations.js`. Quality checks include `node server/lib/bkt.test.js` (which runs without external dependencies and passes locally) and Vitest + Supertest suites in `server/__tests__/` and `server/routes/__tests__/`.
+On the backend, `server/index.js` (`3,206` lines at `6e3e7774`) mounts 18 of the 19 route modules in `server/routes/` (arithmetic, algebra, geometry including trigonometry, calculus, statistics, linear algebra missions, and others; `server/routes/trig.js` is not mounted) alongside `server/auth.js` and `server/explanations.js`. Quality checks include `node server/lib/bkt.test.js` (which runs without external dependencies and passes locally) and Vitest + Supertest suites in `server/__tests__/` and `server/routes/__tests__/`.
 
 On the frontend, `client/src/App.jsx` is still a large file (`68,880` lines), though component extraction into `client/src/apps/` has started (`CoordGeomInteractiveApp.jsx`, `CustomApp.jsx`, `IntervalSchedulingApp.jsx`, `TatsavitApp.jsx`) and tile data is already in `client/src/features/tiles.js`. The client uses Vitest with Testing Library (`npm test`), ESLint with `client/eslint-suppressions.json` (`npm run lint`), and Vite for production builds (`npm run build`).
 
