@@ -12,7 +12,7 @@ We welcome contributions from everyone, whether it's fixing a bug, adding a new 
 
 ### 2. Making Changes
 - **Fork the repository** and clone it locally.
-- **Create a branch** for your changes, named `<type>/<short-description>` — `feat/add-new-quiz-mode` or `fix/login-bug`, not `feature/...` (see the [README's branch table](README.md#-quick-start) for the full list of prefixes actually in use: `feat`, `fix`, `chore`, `docs`, `refactor`).
+- **Create a branch** for your changes, named `<type>/<short-description>` — `feat/add-new-quiz-mode` or `fix/login-bug`, not `feature/...` (see the [branch and pull request walkthrough](#-how-to-become-a-contributor) for the full list of prefixes actually in use: `feat`, `fix`, `chore`, `docs`, `refactor`).
 - **Make your changes**. Ensure your code is clean and readable.
 
 ### 3. Quality Checks
@@ -33,7 +33,76 @@ There is no `npm run format` or root-level `npm run build`/`npm run test` in thi
 - **Keep your branch mergeable.** Any PR with a merge conflict against `main` is an automatic rejection — this is not reviewed for exceptions, resolve the conflict and push again.
 - **Never render hardcoded/fallback data as if it were live production data** — if an API call fails or returns empty, show a real loading, error, or empty state instead of silently substituting placeholder records. (See [FLN #449](https://github.com/vicharanashala/fln/issues/449) for a concrete example of exactly this failure mode and why it's an automatic finding, not a style preference.)
 - Wait for a maintainer to review your code. We may request some changes before merging!
-- **New contributors:** submit the [Onboarding Document](README.md#-contributor-onboarding-mandatory) to `Ideas/` before your first PR — see the README for the required sections.
+- **New contributors:** submit the [Onboarding Document](docs/onboarding.md) to `Ideas/` before your first PR — it lists the required sections.
+
+## 🤝 How to become a contributor
+
+> ⚠️ **You are reading the README of [`vicharanashala/tenali`](https://github.com/vicharanashala/tenali) — the canonical upstream repo, where all PRs land.** If you found this file inside a personal fork (e.g. someone's `Tenali_123`), the same rule applies from there: fork `vicharanashala/tenali` and open your PR back against it — direct pushes to a personal fork aren't reviewed and won't ship.
+
+**Before you open a PR, four rules that get a PR rejected without review — full detail in [`CONTRIBUTING.md`](CONTRIBUTING.md):**
+1. It must close an issue already listed on the tracker — nothing self-invented.
+2. Its description must include `Closes #N`.
+3. It must be conflict-free against `main`.
+4. It must never render hardcoded/fallback data as if it were live production data ([FLN #449](https://github.com/vicharanashala/fln/issues/449) is the reference example of why).
+
+**Step-by-step fork-first workflow (upstream → your fork → PR back):**
+
+```bash
+# 1. Fork the CANONICAL upstream on GitHub
+#    → click the "Fork" button on https://github.com/vicharanashala/tenali
+#    → this creates https://github.com/<your-username>/tenali
+
+# 2. Clone YOUR fork (not this one)
+git clone https://github.com/<your-username>/tenali.git
+cd tenali
+
+# 3. Add the canonical upstream as the `upstream` remote
+#    (so you can pull in the latest changes)
+git remote add upstream https://github.com/vicharanashala/tenali.git
+git remote add origin    https://github.com/<your-username>/tenali.git
+
+# 4. Verify remotes
+git remote -v
+#   origin    https://github.com/<your-username>/tenali.git (fetch)
+#   origin    https://github.com/<your-username>/tenali.git (push)
+#   upstream  https://github.com/vicharanashala/tenali.git (fetch)
+#   upstream  https://github.com/vicharanashala/tenali.git (push)
+
+# 5. Stay synced with upstream main
+git fetch upstream
+git checkout main
+git merge upstream/main
+
+# 6. Create a feature branch
+git checkout -b feat/amazing
+
+# 7. Make changes, then commit
+git add .
+git commit -m "feat: add amazing new puzzle"
+
+# 8. Push to YOUR fork
+git push origin feat/amazing
+
+# 9. Open a Pull Request from <your-username>/tenali:feat/amazing
+#    → vicharanashala/tenali:main
+```
+
+Every merged PR bumps your spot in the leaderboard 🏅
+
+> 💡 Already have a fork pointed at a different, older fork instead of `vicharanashala/tenali`? Re-target it:
+> `Settings → General → Redirect this repository to vicharanashala/tenali`.
+
+---
+
+
+<div align="center">
+
+**Built with ❤️ by the Tenali community**
+
+[🌐 tenali.fun](https://tenali.fun) ·
+<sub>⭐ If Tenali helps your classroom or your kids, drop a star — it fuels the next release.</sub>
+
+</div>
 
 ## Frontend Testing
 
