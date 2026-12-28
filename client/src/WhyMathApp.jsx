@@ -268,7 +268,7 @@ export default function WhyMathApp({ onBack, onNavigate }) {
                 <button type="button" className="wm-cta wm-cta-primary" onClick={() => go('gym')}>
                   <span aria-hidden="true">🏋️</span> Start today's Gym
                 </button>
-                <button type="button" className="wm-cta wm-cta-primary" onClick={() => go('topic_map')}>
+                <button type="button" className="wm-cta wm-cta-primary" onClick={() => go('pathmap')}>
                   <span aria-hidden="true">🔗</span> See how topics connect
                 </button>
                 <button type="button" className="wm-cta wm-cta-ghost" onClick={restart}>
