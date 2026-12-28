@@ -50437,7 +50437,7 @@ function AdditionApp({ onBack, completedTopics = [], goldMastery = [], markTopic
   const [started, setStarted] = useState(initialStarted || false)
   // Has quiz finished (all questions answered)?
   const [finished, setFinished] = useState(false)
-  const [phase, setPhase] = useState('choose-mode')
+  const [phase, setPhase] = useState('welcome')
   const [missionCompleted, setMissionCompleted] = useState([false, false, false])
   const [lastCharacterType, setLastCharacterType] = useState('apple')
   const [failedCharacterType, setFailedCharacterType] = useState(null)
@@ -50448,7 +50448,7 @@ function AdditionApp({ onBack, completedTopics = [], goldMastery = [], markTopic
   const [isRemediationFlow, setIsRemediationFlow] = useState(false)
   const [returnMission, setReturnMission] = useState(null)
 
-  const shownPhase = finished ? 'finished' : (phase === 'finished' ? 'choose-mode' : phase)
+  const shownPhase = finished ? 'finished' : (phase === 'finished' ? 'welcome' : phase)
   // Current question object: {a, b, prompt}
   const [question, setQuestion] = useState(null)
   // User's text input (numeric answer)
@@ -50602,17 +50602,19 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
   /**
    * startQuiz(): Transition to playing phase
    */
-  const startQuiz = async () => {
+  const startQuiz = async (overrideDifficulty) => {
+    const diff = typeof overrideDifficulty === 'string' ? overrideDifficulty : difficulty
     const count = numQuestions !== '' && Number(numQuestions) > 0 ? Number(numQuestions) : DEFAULT_TOTAL
     setTotalQ(count)
     setStarted(true)
+    setPhase('playing')
     setFinished(false)
     setScore(0)
     setQuestionNumber(1)
     setResults([])
     setAdaptScore(0)
     adaptScoreRef.current = 0
-    await fetchQuestion(difficulty)
+    await fetchQuestion(diff)
   }
 
   // Keyboard shortcuts for Standard Mode numeric entry
@@ -50846,7 +50848,7 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
             </h3>
             <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '12px' }}>
               {['easy', 'medium', 'hard', ...(additionMode === 'standard' ? ['extrahard'] : [])].map(d => (
-                <button key={d} onClick={() => { setDifficulty(d); setIsAdaptive(false); }} style={{
+                <button key={d} onClick={() => { if (d === 'easy') { setDifficulty('easy'); setIsAdaptive(false); setPhase('choose-mode'); } else { setDifficulty(d); setIsAdaptive(false); } }} style={{
                   background: (!isAdaptive && difficulty === d) ? '#F08C46' : 'transparent',
                   border: (!isAdaptive && difficulty === d) ? '1px solid #F08C46' : '1px solid #5B5048',
                   borderRadius: '50px', padding: '8px 16px',
@@ -50992,7 +50994,9 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
             setPhase('learning-level-selection')
           }}
           onChooseAssessment={() => {
-            setPhase('welcome')
+            setDifficulty('easy')
+            setIsAdaptive(false)
+            startQuiz('easy')
           }}
         />
       )}
