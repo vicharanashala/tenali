@@ -42573,6 +42573,9 @@ function App() {
     const handleModeChange = (e) => {
       if (e.detail) {
         setMode(e.detail);
+        // Drop the previous topic's Learn/Test state, or its chooser would
+        // open for the new topic too. Only Angles starts on the chooser.
+        setLearningPhase(e.detail === 'angles' ? 'select' : null);
       }
     };
     window.addEventListener('tenali-change-mode', handleModeChange);
