@@ -1,0 +1,90 @@
+
+/* Fraction learning module - theme-aware styles */
+
+.fractions-learn-container {
+  --frac-a: var(--accent-primary, #ff5d7a);
+  --frac-b: var(--accent-teal, #4fd1c5);
+  --frac-mixed: var(--accent-gold, #ffc247);
+  --frac-correct: var(--accent-success, #4ade80);
+  --frac-wrong: var(--accent-error, #f87171);
+
+  --frac-unshaded: var(--bg-card, #2a2440);
+  --frac-slice-line: var(--border-subtle, rgba(255,255,255,0.10));
+  --frac-crust: #d69b55;
+  --frac-frosting: #c68cba;
+
+  color: var(--text-primary);
+  background: var(--bg-page);
+  width: 100%;
+}
+
+.fraction-shape-svg {
+  width: min(100%, 280px);
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.fraction-shape-svg path:focus-visible {
+  outline: none;
+  stroke: var(--clr-text);
+  stroke-width: 4;
+}
+
+.fraction-shape-bar {
+  display: flex;
+  width: 100%;
+  max-width: 420px;
+  min-height: 64px;
+  margin: 16px auto;
+  border: 2px solid var(--clr-border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--clr-card);
+}
+
+.fraction-bar-piece {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  border-right: 2px solid var(--clr-border);
+  background: var(--frac-unshaded);
+  cursor: pointer;
+  transition: background 180ms ease;
+}
+
+.fraction-bar-piece:last-child {
+  border-right: 0;
+}
+
+.fraction-bar-piece.is-shaded {
+  background: var(--piece-color);
+}
+
+.fraction-bar-piece:focus-visible {
+  outline: 3px solid var(--clr-text);
+  outline-offset: -4px;
+  z-index: 1;
+}
+
+.fraction-bar-piece:disabled {
+  cursor: default;
+}
+
+@media (max-width: 600px) {
+  .fraction-shape-svg {
+    max-width: 230px;
+  }
+
+  .fraction-shape-bar {
+    min-height: 52px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fraction-bar-piece {
+    transition: none;
+  }
+} 
+

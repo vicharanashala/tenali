@@ -24,12 +24,13 @@
 }
 
 .learn-step-card {
-  background: var(--clr-card, #ffffff);
+  background: var(--bg-card, #2a2440);
+  color: var(--text-primary, #f8f4ec);
   border-radius: 24px;
   padding: 30px;
   margin-bottom: 30px;
   box-shadow: 0 10px 30px rgba(0,0,0,0.05);
-  border: 3px solid var(--clr-border, #edf2f7);
+  border: 3px solid var(--border-subtle, rgba(255,255,255,0.10));
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
@@ -79,25 +80,26 @@
 }
 
 .interactive-container, .challenge-container, .detective-container {
-  background: #f8f9ff;
+  background: var(--bg-card-elevated, #362d52);
+  color: var(--text-primary, #f8f4ec);
   border-radius: 20px;
   padding: 30px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  border: 2px dashed rgba(107, 70, 193, 0.2);
+  border: 2px dashed var(--border-subtle, rgba(255,255,255,0.10));
   margin-top: 20px;
 }
 
 .instruction-badge, .challenge-header {
-  background: white;
+  background: var(--bg-card, #2a2440);
+  color: var(--text-primary, #f8f4ec);
   padding: 10px 20px;
   border-radius: 50px;
   font-size: 1.2rem;
   font-weight: 700;
   box-shadow: 0 4px 10px rgba(0,0,0,0.05);
   margin-bottom: 20px;
-  color: var(--clr-text);
 }
 
 .angle-svg {
