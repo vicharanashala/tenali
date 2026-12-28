@@ -17,6 +17,10 @@
     "trackProgress": "Opened from the account menu (navigateTo('trackProgress')).",
     "basic-arith-lab": "Origin: opened from inside Basic Arithmetic (#209); the mode key also serves ?mode= links.",
     "guess": "Guess the Number: opened from inside Number Bases (#210); the mode key also serves ?mode= links.",
+    "column-addition": "Opened from inside Written Methods (#206); the mode key also serves ?mode= links.",
+    "column-subtraction": "Opened from inside Written Methods (#206); the mode key also serves ?mode= links.",
+    "column-multiplication": "Opened from inside Written Methods (#206); the mode key also serves ?mode= links.",
+    "column-division": "Opened from inside Written Methods (#206); the mode key also serves ?mode= links.",
     "visual-math-lab-redux": "Linked from the Visual Learning Universe hub (math-lab). Ship-or-retire is tracked in #248.",
     "missionquiz": "Part of the Linear Algebra lab, which is moving to its own branch (#224, #225).",
     "visual-math": "No way in from the UI today. Ship-or-retire is tracked in #218."
@@ -31,7 +35,7 @@
     "detective": "Story-based cases; no /detective-api route.",
     "equation-crafting-lab": "Calls /alchemy-api, which the server does not mount, and falls back to a local question bank.",
     "geocraft": "Interactive geometry lab; no /geocraft-api route.",
-    "guess": "Binary guess-the-number trick; no /guess-api route. Folding into bases is tracked in #210.",
+    "guess": "Binary guess-the-number trick; no /guess-api route. Opened from inside Number Bases (#210).",
     "gym": "Bundles the gym drills, each of which has its own route.",
     "idlivada": "Fractions sub-activity; no /idlivada-api route.",
     "math-lab": "Hub screen (Visual Learning Universe) that links to the labs.",
@@ -45,11 +49,11 @@
     "trackProgress": "Progress screen from the account menu; no /trackProgress-api route.",
     "vachana": "Literacy lab with its own exercise screens; no /vachana-api route.",
     "visual-math-lab-redux": "Lab inside the Visual Learning Universe hub; no /visual-math-lab-redux-api route.",
-    "water-jug-lab": "Calls /jug-api, which the server does not mount, and falls back to a local generator."
+    "water-jug-lab": "Calls /jug-api, which the server does not mount, and falls back to a local generator.",
+    "written-methods": "Menu for the four column methods (#206); each one uses its own /column-*-api route."
   },
 
   "serverOnly": {
-    "concept": "Orphan route; remove or wire up is tracked in #249.",
     "conceptual": "Conceptual variants served inside the standard quiz screens: makeQuizApp in App.jsx fetches /conceptual-api/question?topic=<key> for every topic, so it has no mode of its own.",
     "darts": "Dart Board inside the Coordinate Geometry screen calls it.",
     "matrixmystics": "Matrix Mystics is moving to its own branch (#221, #222, #223, #225).",
