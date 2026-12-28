@@ -5,20 +5,14 @@ import FractionShapeSVG from './FractionShapeSVG';
 const ImproperFractionBuilder = ({ onComplete }) => {
   const [firstPizza, setFirstPizza] = useState(0);
   const [secondPizza, setSecondPizza] = useState(0);
-  const [completed, setCompleted] = useState(false);
-  const [wholeAnswer, setWholeAnswer] = useState(null);
+    const [wholeAnswer, setWholeAnswer] = useState(null);
   const [remainingAnswer, setRemainingAnswer] = useState(null);
   const [conversionComplete, setConversionComplete] = useState(false);
   const [wholeFeedback, setWholeFeedback] = useState('');
   const [remainingFeedback, setRemainingFeedback] = useState('');
 
   const isCorrect = firstPizza === 4 && secondPizza === 1;
-  useEffect(() => {
-  if (isCorrect && !completed) {
-    setCompleted(true);
-  }
-}, [isCorrect, completed]);
-
+const completed = isCorrect;
 useEffect(() => {
   if (conversionComplete) {
     onComplete?.();
@@ -52,8 +46,7 @@ const handleRemainingAnswer = (value) => {
     const reset = () => {
   setFirstPizza(0);
   setSecondPizza(0);
-  setCompleted(false);
-  setWholeAnswer(null);
+   setWholeAnswer(null);
   setRemainingAnswer(null);
   setConversionComplete(false);
   setWholeFeedback('');
@@ -121,7 +114,7 @@ setRemainingFeedback('');
           </p>
         )}
      
-    <p><strong>1. How many complete pizzas do you have?</strong></p>
+   
 
    
 {completed && (
@@ -132,24 +125,25 @@ setRemainingFeedback('');
       Look at the same two pizzas. One pizza is complete,
       and one quarter remains.
     </p>
-
-    {[0, 1, 2].map((value) => (
-      <button
-        key={value}
-        type="button"
-        onClick={() => handleWholeAnswer(value)}
-        disabled={conversionComplete}
-        style={{
-          margin: 5,
-          padding: '8px 16px',
-          background: wholeAnswer === value
-  ? (value === 1 ? '#16a34a' : '#dc2626')
-  : 'var(--clr-accent)',          outline: wholeAnswer === value ? '2px solid white' : 'none'
-        }}
-      >
-        {value}
-      </button>
-    ))}
+<p><strong>1. How many complete pizzas do you have?</strong></p>
+{[0, 1, 2].map((value) => (
+  <button
+    key={value}
+    type="button"
+    onClick={() => handleWholeAnswer(value)}
+    disabled={conversionComplete}
+    style={{
+      margin: 5,
+      padding: '8px 16px',
+      background: wholeAnswer === value
+        ? (value === 1 ? '#16a34a' : '#dc2626')
+        : 'var(--clr-accent)',
+      outline: wholeAnswer === value ? '2px solid white' : 'none'
+    }}
+  >
+    {value}
+  </button>
+))}
 {wholeFeedback === 'correct' && (
   <p style={{ color: '#16a34a', fontWeight: 700 }}>
     Correct! You have 1 complete pizza.
