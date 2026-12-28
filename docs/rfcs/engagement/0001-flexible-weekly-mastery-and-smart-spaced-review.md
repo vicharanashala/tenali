@@ -82,6 +82,8 @@ flowchart TD
 2. Applies the decay function:
    $$\text{Decay Priority} = (1 - P(L_{\text{topic}})) \times \ln(1 + \Delta t_{\text{days}})$$
    where $P(L)$ is the BKT mastery probability and $\Delta t$ is the days elapsed since last practice.
+
+   > **Implementation status:** the shipped warm-up does **not** compute BKT mastery yet. $P(L)$ is a placeholder value (a fixed default per topic) until BKT is wired in and persisted by [#289](https://github.com/vicharanashala/tenali/issues/289). Until then, topic order is driven mainly by time since last review and the spacing-ladder interval.
 3. Selects the top 3 topics with highest decay priority and generates 1 question per topic at the student's current difficulty band (`easy`/`medium`/`hard`).
 4. *Fallback for new guests:* Selects 3 foundational arithmetic/algebra questions (`addition`, `multiply`, `basicarith`).
 
@@ -135,7 +137,7 @@ The UI strictly complies with the **Tenali Minimalistic Design System**:
 ## 6. Implementation Milestones
 
 - [ ] **Milestone 1 (Backend):** Implement `/api/review/daily-warmup` endpoint and weekly habit tracking logic with in-memory & Mongo fallback.
-- [ ] **Milestone 2 (BKT Integration):** Connect question decay weighting with `server/lib/spacingLadder.js` and `server/lib/bkt.js`.
+- [ ] **Milestone 2 (BKT Integration):** Connect question decay weighting with `server/lib/spacingLadder.js` and `server/lib/bkt.js`. *Not done in Milestone 1: the warm-up uses a placeholder mastery value until #289.*
 - [ ] **Milestone 3 (Frontend Component):** Build `<DailyWarmupCard />` and `<WeeklyRhythm />` using CSS tokens (`App.css`).
 - [ ] **Milestone 4 (Interactive Runner):** Build the 3-question warmup modal flow and verify seamless return to home.
 - [ ] **Milestone 5 (QA & Themes):** Test dark and light theme contrast, mobile responsiveness, and run `npm run lint` & `npm run build`.
