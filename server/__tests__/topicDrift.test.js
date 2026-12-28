@@ -125,6 +125,28 @@ describe('topic drift check', () => {
     expect(r.out).not.toMatch(/"language" in "aliases" is no longer needed/);
   });
 
+  // ── ordinary text must not confuse the reader ─────────────────────────
+  test.each(["<p>Don't stop</p>", '<p>5" of string</p>', '<p>a ` mark</p>'])('page text with a stray quote before modeMap changes nothing: %s', (text) => {
+    edit(dir, 'client/src/App.jsx', (s) => s.replace(/^[ \t]*const modeMap = \{/m, (line) => `const extra = (\n${text}\n);\n${line}`));
+    const r = run(dir);
+    expect(r.out).toBe(run(REPO).out);
+    expect(r.code).toBe(0);
+  });
+
+  test('a regex with a stray quote in the server does not hide or invent routes', () => {
+    edit(dir, 'server/index.js', (s) => `const stray = /it's/;\n// app.use('/commented-out-api', x);\n${s}`);
+    const r = run(dir);
+    expect(r.out).toBe(run(REPO).out);
+    expect(r.code).toBe(0);
+  });
+
+  test('fails loudly when there are two modeMaps', () => {
+    edit(dir, 'client/src/App.jsx', (s) => `const modeMap = {\n};\n${s}`);
+    const r = run(dir);
+    expect(r.code).not.toBe(0);
+    expect(r.out).toMatch(/Found 2 `const modeMap = \{` lines/);
+  });
+
   // ── fail loudly instead of checking less ───────────────────────────────
   test('a comment line starting with } inside modeMap does not end it early', () => {
     edit(dir, 'client/src/App.jsx', (s) => s.replace('const modeMap = {', 'const modeMap = {\n    /*\n} not the end of modeMap\n    */'));

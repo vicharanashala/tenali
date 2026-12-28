@@ -48,6 +48,9 @@ const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 // Blank out comments, and unless keepStrings is set the punctuation inside
 // strings too (keeping newlines, quotes and word characters), so braces in
 // them cannot end a block early and commented-out routes are not counted.
+// A '...' or "..." string cannot span lines, so one still open at the end of
+// a line was a stray quote (an apostrophe in text or a regex): stop there
+// instead of reading the rest of the file as a string.
 function maskCode(src, { keepStrings = false } = {}) {
   let out = '';
   for (let i = 0; i < src.length; i++) {
@@ -62,7 +65,7 @@ function maskCode(src, { keepStrings = false } = {}) {
       out += '  '; i++;
     } else if (c === "'" || c === '"' || c === '`') {
       out += c; i++;
-      while (i < src.length && src[i] !== c) {
+      while (i < src.length && src[i] !== c && (c === '`' || src[i] !== '\n')) {
         if (src[i] === '\\') { out += '  '; i += 2; continue; }
         out += keepStrings || src[i] === '\n' || /[\w-]/.test(src[i]) ? src[i] : ' ';
         i++;
@@ -77,11 +80,14 @@ function maskCode(src, { keepStrings = false } = {}) {
 
 function readModeMap() {
   const src = read('client/src/App.jsx');
-  const masked = maskCode(src);
-  const open = masked.search(/const modeMap = \{/);
-  if (open < 0) throw new Error('Could not find `const modeMap = {` in client/src/App.jsx');
+  // Find modeMap in the raw source and mask only from there: the JSX above it
+  // is full of plain text whose apostrophes and backticks are not strings.
+  const starts = [...src.matchAll(/^[ \t]*const modeMap = \{/gm)];
+  if (starts.length === 0) throw new Error('Could not find `const modeMap = {` in client/src/App.jsx');
+  if (starts.length > 1) throw new Error(`Found ${starts.length} \`const modeMap = {\` lines in client/src/App.jsx, so the check cannot tell which one is used.`);
+  const masked = maskCode(src.slice(starts[0].index));
   // Walk to the brace that closes `const modeMap = {`, tracking depth.
-  const body0 = masked.indexOf('{', open) + 1;
+  const body0 = masked.indexOf('{') + 1;
   let depth = 1;
   let end = body0;
   for (; end < masked.length && depth > 0; end++) {
