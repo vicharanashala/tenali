@@ -18,7 +18,7 @@ export default function DailyWarmupCard({ completedTopics = [], onSelectTopic, a
           try { return JSON.parse(localStorage.getItem('tenali-spacing-ladder') || 'null'); } catch (e) { void e; return null; }
         })();
 
-        const token = localStorage.getItem('tenali-token') || '';
+        const token = localStorage.getItem('tenali-auth-token') || '';
         const topicsParam = Array.isArray(completedTopics) && completedTopics.length > 0
           ? `&topics=${encodeURIComponent(completedTopics.join(','))}`
           : '';

@@ -97,6 +97,10 @@ const UserSchema = new mongoose.Schema({
     weeklyStreak: { type: Number, default: 0 },
     lastWarmupCompletedAt: { type: Date, default: null }
   },
+  // Daily Warmup spaced-review ladder, keyed by normalised topic:
+  // { [topic]: { rung, intervalDays, lastReviewedAt, nextReviewDueAt } }.
+  // Without this path Mongoose (strict mode) silently dropped the ladder.
+  spacingLadder: { type: mongoose.Schema.Types.Mixed, default: {} },
   milestones: [
     {
       event: { type: String, required: true },
