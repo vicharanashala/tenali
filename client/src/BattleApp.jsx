@@ -342,6 +342,7 @@ const resetToLobby = useCallback(() => {
     })
 
     socket.on('opponentLeft', () => { setError('Opponent left the battle.'); resetToLobby() })
+    socket.on('roomExpired', ({ reason } = {}) => { setError(reason || 'Room closed due to inactivity.'); resetToLobby() })
     socket.on('openRooms', (rooms) => setOpenRooms(rooms))
     socket.on('error', (msg) => setError(msg))
 
@@ -371,7 +372,7 @@ const resetToLobby = useCallback(() => {
     return () => {
       socket.off('roomUpdate'); socket.off('matchStart'); socket.off('roundStart')
       socket.off('roundResult'); socket.off('matchEnd'); socket.off('opponentAnswered')
-      socket.off('opponentLeft'); socket.off('openRooms'); socket.off('error')
+      socket.off('opponentLeft'); socket.off('roomExpired'); socket.off('openRooms'); socket.off('error')
       socket.off('sudokuRaceStart'); socket.off('opponentFinished')
       socket.off('cellResult'); socket.off('sudokuForcedEnd')
       clearInterval(timerRef.current)
