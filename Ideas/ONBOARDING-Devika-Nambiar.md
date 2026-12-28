@@ -77,5 +77,5 @@ These were checked against `upstream/main` (commit `c55ba173`) unless noted.
 ## 6. My contribution
 
 - **Addition Learning Journey (PR #597, closes #130).** Adaptive misconception detection with targeted remediation, mission progression that shows each mission card once, and graduated scaffolding in the counting activity (guided counting after three misses, then a glowing correct answer).
-- **Bringing the PR up to date.** I merged the latest `main`, resolved the `App.jsx` conflict, fixed the lint errors in my files, and moved the character SVGs and constants into `TryItCharacters.jsx` and `tryItCharacterMaps.js`. Local checks passed: 262 client tests, 226 server tests, and the BKT test.
-- **This document.**
+- **Bringing the PR up to date.** I merged the latest `main`, resolved the `App.jsx` conflict, and moved the character SVGs and constants into `TryItCharacters.jsx` and `tryItCharacterMaps.js`. Client tests, server tests and the BKT test passed locally. I am still fixing the lint errors in `client/src/App.jsx` in that PR.
+- **This document.** I wrote it after checking each gap against `upstream/main`, so that the gaps and the ideas can be picked up later as separate issues.
