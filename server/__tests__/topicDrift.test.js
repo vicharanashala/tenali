@@ -27,9 +27,14 @@ function makeCopy() {
   }
   return dir;
 }
+// Edits match on \n, so CRLF (a Windows checkout) is normalised first, and an
+// edit that changes nothing fails instead of letting the test check nothing.
 const edit = (dir, file, fn) => {
   const p = path.join(dir, file);
-  fs.writeFileSync(p, fn(fs.readFileSync(p, 'utf8')));
+  const before = fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
+  const after = fn(before);
+  if (after === before) throw new Error(`edit did not change ${file}: its pattern no longer matches`);
+  fs.writeFileSync(p, after);
 };
 const run = (root) => {
   const r = spawnSync(process.execPath, [SCRIPT, '--root', root], { encoding: 'utf8' });
@@ -125,7 +130,9 @@ describe('topic drift check', () => {
     edit(dir, 'client/src/App.jsx', (s) => s.replace('const modeMap = {', 'const modeMap = {\n    /*\n} not the end of modeMap\n    */'));
     const r = run(dir);
     expect(r.code).toBe(0);
-    expect(r.out).toMatch(/Topic drift check: 112 modeMap keys/);
+    // Same number of modeMap keys as the untouched repository.
+    const keys = (out) => out.match(/Topic drift check: (\d+) modeMap keys/)[1];
+    expect(keys(r.out)).toBe(keys(run(REPO).out));
   });
 
   test('fails loudly when a modeMap line looks like a key but cannot be parsed', () => {
