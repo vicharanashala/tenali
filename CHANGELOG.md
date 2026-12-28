@@ -19,9 +19,51 @@
 ---
 
 <!-- live-changelog:start -->
-### 📊 Total: 1216 commits · 99 active days · 63 unique authors
+### 📊 Total: 1226 commits · 103 active days · 67 unique authors
 
 > **📖 How to read this:** Each entry shows a clickable SHA, the author, and a one-line subject. Sub-bullets show the **exact files touched** with per-file `+additions −deletions`, the **total line stats**, and (when present) the **commit body** explaining what & why.
+
+#### 📅 2026-12-26  <sub>(3 commits)</sub>
+
+- ♻️ [`7c535424`](https://github.com/vicharanashala/tenali/commit/7c53542443c9b5bd0ceae209c3fc83c1a19d53ee) — **laxman-y** — extract ExtendedEuclidApp into apps/ (#500)
+    - 📁 **3 files:** `client/eslint-suppressions.json` `+3 −8`, `client/src/App.jsx` `+1 −231`, `client/src/apps/ExtendedEuclidApp.jsx` `+234 −0`
+    - 📊 **`+238 −239`** · 3 files
+- 📌 [`f13cb7ec`](https://github.com/vicharanashala/tenali/commit/f13cb7ec5b85a08095f26214c9865a51cc540be2) — **Yeshwanth R** — Onboarding document: Yeshwanth R & Meghana S  (#579)
+    - 📁 **1 file:** `Ideas/ONBOARDING-Yeshwanth-Meghana.md` `+497 −0`
+    - 📊 **`+497 −0`** · 1 file
+- 📝 [`3b47c95a`](https://github.com/vicharanashala/tenali/commit/3b47c95aa467c1b76656fcbc61b5bd09e4997c5c) — **mehakdeepkaur8020-pixel** — correct BKT and concept playground documentation (#594)
+    - 📁 **1 file:** `Ideas/ONBOARDING-Arijit-Deb.md` `+1 −1`
+    - 📊 **`+1 −1`** · 1 file
+
+#### 📅 2026-12-22  <sub>(2 commits)</sub>
+
+- 📝 [`c55ba173`](https://github.com/vicharanashala/tenali/commit/c55ba1734385299c6aec55f7c7ec84bd0c7c1dd0) — **mehakdeepkaur8020-pixel** — add contributor onboarding document (#586)
+    - 📁 **1 file:** `Ideas/ONBOARDING-mehakdeepkaur8020-pixel.md` `+144 −0`
+    - 📊 **`+144 −0`** · 1 file
+- 📝 [`24e9b512`](https://github.com/vicharanashala/tenali/commit/24e9b51262ba106c81bab55472b6dcc97f241e16) — **mehakdeepkaur8020-pixel** — correct add a new puzzle instructions (#593)
+    - 📁 **1 file:** `README.md` `+1 −1`
+    - 📊 **`+1 −1`** · 1 file
+
+#### 📅 2026-12-18  <sub>(2 commits)</sub>
+
+- 📝 [`de98515e`](https://github.com/vicharanashala/tenali/commit/de98515e759ade16e2bf21038e8ffc5fda6a4be7) — **Bhoomika Agarwal** — add onboarding document (Bhoomika Agarwal, Vachana levels) (#580)
+    - 📁 **2 files:** `Ideas/ONBOARDING-Bhoomika-Agarwal.md` `+145 −0`, `Ideas/VACHANA-LEVEL-SYSTEM-SRS.md` `+370 −0`
+    - 📊 **`+515 −0`** · 2 files
+- 📝 [`fd669d68`](https://github.com/vicharanashala/tenali/commit/fd669d6822601cf4a5d7d9c39bc9cf41178603c3) — **Tenzai-AJ** — added contributor onboarding document(Apurva Jha) (#463)
+    - 📁 **1 file:** `Ideas/ONBOARDING-Apurva-Jha.md` `+273 −0`
+    - 📊 **`+273 −0`** · 1 file
+
+#### 📅 2026-12-11  <sub>(3 commits)</sub>
+
+- ♻️ [`bc385e00`](https://github.com/vicharanashala/tenali/commit/bc385e0022ec0be11908678434ed393ad88c7f2b) — **laxman-y** — extract IntervalSchedulingApp into apps/ (#499)
+    - 📁 **2 files:** `client/src/App.jsx` `+1 −424`, `client/src/apps/IntervalSchedulingApp.jsx` `+427 −0`
+    - 📊 **`+428 −424`** · 2 files
+- ♻️ [`c73e2c27`](https://github.com/vicharanashala/tenali/commit/c73e2c275c8c87bd3f615c095349b57b4287159c) — **laxman-y** — Extract CustomApp into a separate component (#490)
+    - 📁 **3 files:** `client/eslint-suppressions.json` `+23 −6`, `client/src/App.jsx` `+11 −1079`, `client/src/apps/CustomApp.jsx` `+1075 −0`
+    - 📊 **`+1109 −1085`** · 3 files
+- ♻️ [`d1762b88`](https://github.com/vicharanashala/tenali/commit/d1762b885c487099995961f7b2b3d0418aa12848) — **laxman-y** — extract TatsavitApp into apps/ (#487)
+    - 📁 **2 files:** `client/src/App.jsx` `+3 −614`, `client/src/apps/TatsavitApp.jsx` `+624 −0`
+    - 📊 **`+627 −614`** · 2 files
 
 #### 📅 2026-11-17  <sub>(4 commits)</sub>
 
