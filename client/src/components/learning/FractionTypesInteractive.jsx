@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import ImproperFractionBuilder from './ImproperFractionBuilder';
 
 /**
  * Step 3: Types of Fractions
- * Interactive discovery — learner taps cards to discover what Proper, Improper, 
+ * Interactive discovery — learner taps cards to discover what Proper, Improper,
  * Mixed, and Equivalent fractions look like visually.
  */
 const fractionTypes = [
@@ -46,56 +47,119 @@ const fractionTypes = [
 
 const FractionTypesInteractive = ({ onComplete }) => {
   const [revealed, setRevealed] = useState({});
-
-  const allRevealed = Object.keys(revealed).length === fractionTypes.length;
-
+  const [improperBuilt, setImproperBuilt] = useState(false);
+  const cardsRevealed = Object.keys(revealed).length === fractionTypes.length;
+  const allRevealed = cardsRevealed && improperBuilt;
   useEffect(() => {
-    if (allRevealed && onComplete) {
-      onComplete();
-    }
-  }, [allRevealed, onComplete]);
-
+  if (allRevealed) {
+    onComplete?.();
+  }
+}, [allRevealed, onComplete]); 
   const handleTap = (id) => {
     setRevealed(prev => ({ ...prev, [id]: true }));
   };
 
   return (
     <div className="detective-container">
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16, width: '100%' }}>
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+        gap: 16,
+        width: '100%'
+      }}>
         {fractionTypes.map(type => {
           const isRevealed = revealed[type.id];
+
           return (
             <div
               key={type.id}
               className={`detective-card ${isRevealed ? 'revealed' : ''}`}
               onClick={() => handleTap(type.id)}
               style={{
-                borderColor: isRevealed ? type.color : '#e2e8f0',
-                background: isRevealed ? type.bg : 'white',
+                borderColor: isRevealed ? type.color : 'var(--border-subtle)',
+                background: 'var(--bg-card-elevated)',
+                color: 'var(--text-primary)',
                 cursor: isRevealed ? 'default' : 'pointer'
               }}
             >
-              <div className="detective-name" style={{ fontSize: '1.1rem', color: isRevealed ? type.color : 'var(--clr-text)' }}>
+              <div
+                className="detective-name"
+                style={{
+                  fontSize: '1.1rem',
+                  color: isRevealed ? type.color : 'var(--text-primary)'
+                }}
+              >
                 {type.title}
               </div>
 
               {!isRevealed ? (
-                <div style={{ fontSize: '2.5rem', margin: '20px 0', opacity: 0.5 }}>❓</div>
+                <div style={{
+                  fontSize: '2.5rem',
+                  margin: '20px 0',
+                  opacity: 0.5
+                }}>
+                  ❓
+                </div>
               ) : (
-                <div className="fade-in" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '16px 0' }}>
+                <div
+                  className="fade-in"
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    width: '100%'
+                  }}
+                >
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    margin: '16px 0'
+                  }}>
                     {type.fraction.whole && (
-                      <span style={{ fontSize: '2rem', fontWeight: 800, color: type.color }}>{type.fraction.whole}</span>
+                      <span style={{
+                        fontSize: '2rem',
+                        fontWeight: 800,
+                        color: type.color
+                      }}>
+                        {type.fraction.whole}
+                      </span>
                     )}
-                    <div className="fraction-display" style={{ fontSize: '1.8rem', color: type.color }}>
-                      <div className="fraction-numerator" style={{ borderColor: type.color }}>{type.fraction.n}</div>
-                      <div className="fraction-denominator" style={{ borderColor: type.color }}>{type.fraction.d}</div>
+
+                    <div className="fraction-display" style={{
+                      fontSize: '1.8rem',
+                      color: type.color
+                    }}>
+                      <div className="fraction-numerator" style={{
+                        borderColor: type.color
+                      }}>
+                        {type.fraction.n}
+                      </div>
+
+                      <div className="fraction-denominator" style={{
+                        borderColor: type.color
+                      }}>
+                        {type.fraction.d}
+                      </div>
                     </div>
                   </div>
-                  <div style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--clr-text)', textAlign: 'center', marginBottom: 8 }}>
+
+                  <div style={{
+                    fontSize: '0.9rem',
+                    fontWeight: 600,
+                    color: 'var(--text-primary)',
+                    textAlign: 'center',
+                    marginBottom: 8
+                  }}>
                     {type.description}
                   </div>
-                  <div style={{ fontSize: '1.2rem' }}>
+
+                  <div style={{
+                    fontSize: '1.2rem',
+                    fontWeight: 600,
+                    color: 'var(--text-primary)',
+                    textAlign: 'center'
+                  }}>
                     {type.visual}
                   </div>
                 </div>
@@ -103,7 +167,11 @@ const FractionTypesInteractive = ({ onComplete }) => {
             </div>
           );
         })}
-      </div>
+          </div>
+
+      <ImproperFractionBuilder
+        onComplete={() => setImproperBuilt(true)}
+      />
 
       {allRevealed && (
         <div className="detective-success fade-in" style={{ marginTop: 20 }}>
@@ -113,5 +181,4 @@ const FractionTypesInteractive = ({ onComplete }) => {
     </div>
   );
 };
-
 export default FractionTypesInteractive;
