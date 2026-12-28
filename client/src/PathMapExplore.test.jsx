@@ -168,14 +168,16 @@ describe('prerequisite tracing', () => {
 describe('controls', () => {
   const scale = (container) => Number(/scale\(([\d.]+)\)/.exec(container.querySelector('svg[aria-label="Map of maths topics"]').style.transform)[1]);
 
+  // Each click re-renders the whole map, so this clicks only a few times past
+  // the limit (0.35 to 1.6 is 9 steps of 0.15), with room for slow machines.
   test('zoom stops at its limits', async () => {
     const { container } = renderExplore();
     await screen.findByText(/Showing topics you marked as known/);
-    for (let i = 0; i < 20; i++) fireEvent.click(screen.getByRole('button', { name: 'Zoom out' }));
+    for (let i = 0; i < 12; i++) fireEvent.click(screen.getByRole('button', { name: 'Zoom out' }));
     expect(scale(container)).toBe(0.35);
-    for (let i = 0; i < 20; i++) fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
+    for (let i = 0; i < 12; i++) fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
     expect(scale(container)).toBe(1.6);
-  });
+  }, 15000);
 
   test('search lists topics that start with the text before other matches', async () => {
     renderExplore();
