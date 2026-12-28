@@ -37,6 +37,10 @@ import NetBuilderApp from './NetBuilderApp';
 import CrossSectionApp from './CrossSectionApp';
 import DailyWarmupCard from './components/DailyWarmupCard';
 import IntervalSchedulingApp from './apps/IntervalSchedulingApp'
+import ExtendedEuclidApp from './apps/ExtendedEuclidApp'
+import GuessNumberApp from './apps/GuessNumberApp.jsx'
+import BasicArithmeticLabApp from './apps/BasicArithmeticLabApp.jsx'
+import ComicAdditionApp from './apps/ComicAdditionApp.jsx'
 
 window.React = React;
 console.log("React version:", React.version);
@@ -618,12 +622,14 @@ export function useTimer() {
   const firedRef    = useRef(false) // prevent double-fire
 
   /**
-   * start(goal, onTimeout, limitSeconds)
+   * start(goal, onTimeout, limitSeconds, elapsedSeconds)
    * Backward-compatible: calling with no args or a number (initialValue) still starts a count-up timer.
+   * elapsedSeconds resumes a question that was already running (e.g. after a
+   * page refresh), so a speed-mode countdown continues instead of restarting.
    */
-  const start = (goal = 'standard', onTimeout = null, limitSeconds = 15) => {
+  const start = (goal = 'standard', onTimeout = null, limitSeconds = 15, elapsedSeconds = 0) => {
     clearInterval(intervalRef.current)
-    let initialValue = 0
+    let initialValue = Math.max(0, Number(elapsedSeconds) || 0)
     let currentGoal = goal
     
     // If the first argument is a number, we treat it as initialValue (backward compatibility for count-up timer)
@@ -638,7 +644,7 @@ export function useTimer() {
     firedRef.current = false
     setMode(currentGoal)
     setElapsed(initialValue)
-    setRemaining(currentGoal === 'speed' ? limitSeconds : 0)
+    setRemaining(currentGoal === 'speed' ? Math.max(0, limitSeconds - initialValue) : 0)
 
     intervalRef.current = setInterval(() => {
       const secs = Math.floor((Date.now() - startRef.current) / 1000)
@@ -41357,159 +41363,7 @@ const getTopicBadgeType = (topicKey, completedTopicsList) => {
   return 'topic_blue';
 };
 
-function ComicAdditionApp({ onBack }) {
-  const [started, setStarted] = useState(false)
-  const [question, setQuestion] = useState(null)
-  const [answer, setAnswer] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [feedback, setFeedback] = useState('')
-  const [isCorrect, setIsCorrect] = useState(null)
-  const [revealed, setRevealed] = useState(false)
 
-  const advanceFnRef = useRef(null)
-
-  const fetchQuestion = async () => {
-    setLoading(true)
-    setFeedback('')
-    setAnswer('')
-    setRevealed(false)
-    setIsCorrect(null)
-    const res = await fetch(`${API}/addition-api/question?digits=2`)
-    const data = await res.json()
-    setQuestion(data)
-    setLoading(false)
-  }
-
-  const startQuiz = async () => {
-    setStarted(true)
-    await fetchQuestion()
-  }
-
-  const handleSubmitOrNext = async () => {
-    if (loading || !question) return
-    if (revealed) {
-      await fetchQuestion()
-      return
-    }
-    if (!answer.trim()) return
-
-    setLoading(true)
-    const payload = { ...question, answer: answer.trim() }
-    const res = await fetch(`${API}/addition-api/check`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    })
-    const data = await res.json()
-    setLoading(false)
-    setIsCorrect(data.correct)
-    setFeedback(data.correct ? 'Correct! Great job!' : `Oops! The correct answer was ${data.correctAnswer}.`)
-    setRevealed(true)
-  }
-
-  useEffect(() => {
-    const onKeyDown = (event) => {
-      if (!started) return
-      if (event.key === 'Enter') {
-        event.preventDefault()
-        handleSubmitOrNext()
-        return
-      }
-      if (revealed || loading) return
-      if (/^[0-9]$/.test(event.key)) {
-        setAnswer(prev => prev + event.key)
-      } else if (event.key === 'Backspace') {
-        setAnswer(prev => prev.slice(0, -1))
-      } else if (event.key === '-') {
-        setAnswer(prev => prev.startsWith('-') ? prev.slice(1) : '-' + prev)
-      }
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [started, revealed, loading, answer, question])
-
-  advanceFnRef.current = handleSubmitOrNext
-  useAutoAdvance(revealed, advanceFnRef, isCorrect)
-
-  if (!started) {
-    return (
-      <QuizLayout title="Comic Addition" subtitle="Math with a Story" onBack={onBack}>
-        <div style={{ textAlign: 'center', marginTop: 40 }}>
-          <button className="btn" onClick={startQuiz}>Start Reading</button>
-        </div>
-      </QuizLayout>
-    )
-  }
-
-  return (
-    <QuizLayout title="Comic Addition" subtitle="Math with a Story" onBack={onBack}>
-      <div className="comic-container">
-        {question && (
-          <>
-            <div className="comic-panel left">
-              <div className="comic-avatar">
-                <div className="avatar-emoji">👩🏽</div>
-                <span>Mom</span>
-              </div>
-              <div className="comic-bubble">
-                Oh! We have {question.a} oranges in this basket, and {question.b} oranges on the table.
-              </div>
-            </div>
-            <div className="comic-panel right">
-              <div className="comic-bubble">
-                I wonder how many oranges we have in total? Let's add them up!
-              </div>
-              <div className="comic-avatar">
-                <div className="avatar-emoji">👦🏽</div>
-                <span>Boy</span>
-              </div>
-            </div>
-
-            <div className="comic-panel left" style={{ marginTop: 20 }}>
-              <div className="comic-avatar">
-                <div className="avatar-emoji">👩🏽</div>
-                <span>Mom</span>
-              </div>
-              <div className="comic-bubble">
-                Can you tell me what {question.a} + {question.b} is?
-              </div>
-            </div>
-          </>
-        )}
-
-        <div style={{ marginTop: 20 }}>
-          <input
-            className="answer-input"
-            type="text"
-            inputMode="numeric"
-            value={answer}
-            readOnly
-            placeholder="?"
-            style={{ width: '100%', maxWidth: 200, margin: '0 auto', display: 'block' }}
-          />
-        </div>
-
-        <div className="button-row" style={{ marginTop: 20, justifyContent: 'center' }}>
-          <button className="btn" onClick={handleSubmitOrNext} disabled={loading || (!revealed && !answer)}>
-            {revealed ? 'Next Question' : 'Submit'}
-          </button>
-        </div>
-
-        {revealed && (
-          <div style={{ marginTop: 20 }}>
-            {renderFeedback(feedback, isCorrect)}
-          </div>
-        )}
-
-        {!revealed && (
-          <div style={{ marginTop: 20 }}>
-            <NumPad value={answer} onChange={setAnswer} onSubmit={handleSubmitOrNext} disabled={loading} />
-          </div>
-        )}
-      </div>
-    </QuizLayout>
-  )
-}
 
 function DragDropCountingApp({ onBack }) {
   const [started, setStarted] = useState(false)
@@ -44616,10 +44470,11 @@ function App() {
     'comic-addition': ComicAdditionApp,
     gk: GKApp,                    // General Knowledge
     addition: AdditionApp,         // Basic addition
+    'written-methods': WrittenMethodsApp, // Column addition, subtraction, multiplication, division
     'column-addition': ColumnAdditionApp, // Column Addition with carries
+    'column-subtraction': ColumnSubtractionApp, // Column Subtraction with borrows
     'column-multiplication': ColumnMultiplicationApp, // Column Multiplication with carries
     'column-division': ColumnDivisionApp, // Column Division with long division steps
-    'column-subtraction': ColumnSubtractionApp, // Column Subtraction with borrows
     quadratic: QuadraticApp,       // Quadratic substitution
     multiply: MultiplyApp,         // Multiplication tables
     'visual-math': VisualMathApp,  // Visual Math Lab (mult/div visual)
@@ -45533,7 +45388,7 @@ function Home({ onSelect, onBackToLanding, completedTopics = [], goldMastery = [
     { key: 'curiosity', name: 'Curiosity Mode', subtitle: 'Explore "What if" variations', color: 'pink' },
   ]
 
-  const regularApps = TILES
+  const regularApps = TILES.filter((t) => !t.foldInto)
 
   // Combined list for search filtering
   const allApps = [...hamburgerApps, ...regularApps]
@@ -45819,6 +45674,12 @@ function Home({ onSelect, onBackToLanding, completedTopics = [], goldMastery = [
           )
         })}
       </div>
+      {isSearching && filteredRegular.length === 0 && (
+        <div className="search-empty" role="status" style={{ textAlign: 'center', padding: '2rem 1rem', opacity: 0.8 }}>
+          <p style={{ margin: 0, fontWeight: 600 }}>No puzzles found for “{search.trim()}”</p>
+          <button type="button" className="secondary" style={{ marginTop: '0.75rem' }} onClick={() => setSearch('')}>Clear search</button>
+        </div>
+      )}
       <div className="grid-dimension">{rows} × {cols}</div>
       <PmGoalModal open={pmOpen} onClose={() => setPmOpen(false)} onSelect={onSelect} />
     </>
@@ -48196,12 +48057,72 @@ function GKApp({ onBack, markTopicCompleted, isGoalMode = false }) {
   )
 }
 
+const WRITTEN_METHOD_OPTIONS = [
+  { key: 'column-addition', title: 'Column Addition', symbol: '+', subtitle: 'Vertical addition with carrying' },
+  { key: 'column-subtraction', title: 'Column Subtraction', symbol: '−', subtitle: 'Vertical subtraction with borrowing' },
+  { key: 'column-multiplication', title: 'Column Multiplication', symbol: '×', subtitle: 'Vertical multiplication with carrying' },
+  { key: 'column-division', title: 'Column Division', symbol: '÷', subtitle: 'Paper-style long division step by step' },
+]
+
+function WrittenMethodsApp({ onBack, isGoalMode = false }) {
+  const [selectedOp, setSelectedOp] = useState(null)
+
+  if (selectedOp === 'column-addition') {
+    return <ColumnAdditionApp onBack={() => setSelectedOp(null)} backLabel="Written Methods" isGoalMode={isGoalMode} />
+  }
+  if (selectedOp === 'column-subtraction') {
+    return <ColumnSubtractionApp onBack={() => setSelectedOp(null)} backLabel="Written Methods" isGoalMode={isGoalMode} />
+  }
+  if (selectedOp === 'column-multiplication') {
+    return <ColumnMultiplicationApp onBack={() => setSelectedOp(null)} backLabel="Written Methods" isGoalMode={isGoalMode} />
+  }
+  if (selectedOp === 'column-division') {
+    return <ColumnDivisionApp onBack={() => setSelectedOp(null)} backLabel="Written Methods" isGoalMode={isGoalMode} />
+  }
+
+  return (
+    <div style={{ minHeight: '100vh', background: 'var(--clr-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', fontFamily: 'Inter, sans-serif' }}>
+      <div style={{ background: 'var(--clr-card)', border: '1.5px solid var(--clr-border)', borderRadius: '28px', boxShadow: '0 20px 40px rgba(0,0,0,.45)', padding: '48px 40px', maxWidth: '760px', width: '100%', textAlign: 'center', position: 'relative' }}>
+        <button onClick={onBack} style={{ position: 'absolute', top: '24px', left: '24px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '6px', padding: '6px 14px', color: 'var(--clr-text-soft)', fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer' }}>← Home</button>
+        <h1 style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontWeight: 700, fontSize: '44px', color: 'var(--clr-text)', margin: '0 0 12px', lineHeight: 1.1 }}>Written Methods</h1>
+        <p style={{ color: 'var(--clr-text-soft)', fontSize: '0.95rem', margin: '0 0 28px', fontFamily: 'Inter, sans-serif' }}>
+          Choose a column algorithm to practise step by step on paper-style grids
+        </p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', textAlign: 'left' }}>
+          {WRITTEN_METHOD_OPTIONS.map((op) => (
+            <button
+              key={op.key}
+              type="button"
+              onClick={() => setSelectedOp(op.key)}
+              style={{
+                background: 'var(--clr-surface)',
+                border: '1.5px solid var(--clr-border)',
+                borderRadius: '16px',
+                padding: '20px',
+                cursor: 'pointer',
+                color: 'var(--clr-text)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '6px',
+              }}
+            >
+              <span style={{ fontSize: '1.4rem', fontWeight: 700, color: 'var(--clr-accent)' }}>{op.symbol}</span>
+              <span style={{ fontSize: '1.05rem', fontWeight: 700 }}>{op.title}</span>
+              <span style={{ fontSize: '0.85rem', color: 'var(--clr-text-soft)', lineHeight: 1.4 }}>{op.subtitle}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 /**
  * ColumnAdditionApp Component
  * Vertical column addition with manual carry input.
  * Numbers are stacked like on paper; user fills answer digits + carry digits.
  */
-function ColumnAdditionApp({ onBack, initialDifficulty, initialNumQuestions, initialStarted, isGoalMode = false }) {
+function ColumnAdditionApp({ onBack, backLabel = 'Home', initialDifficulty, initialNumQuestions, initialStarted, isGoalMode = false }) {
   const [difficulty, setDifficulty] = useState(initialDifficulty || 'easy')
   const [numQuestions, setNumQuestions] = useState(initialNumQuestions || String(DEFAULT_TOTAL))
   const [started, setStarted] = useState(initialStarted || false)
@@ -48422,7 +48343,7 @@ function ColumnAdditionApp({ onBack, initialDifficulty, initialNumQuestions, ini
     return (
       <div style={{ minHeight: '100vh', background: 'var(--clr-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', fontFamily: 'Inter, sans-serif' }}>
         <div style={{ background: 'var(--clr-card)', border: '1.5px solid var(--clr-border)', borderRadius: '28px', boxShadow: '0 20px 40px rgba(0,0,0,.45)', padding: '48px 40px', maxWidth: '720px', width: '100%', textAlign: 'center', position: 'relative' }}>
-          <button onClick={onBack} style={{ position: 'absolute', top: '24px', left: '24px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '6px', padding: '6px 14px', color: 'var(--clr-text-soft)', fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer' }}>← Home</button>
+          <button onClick={onBack} style={{ position: 'absolute', top: '24px', left: '24px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '6px', padding: '6px 14px', color: 'var(--clr-text-soft)', fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer' }}>{backLabel.startsWith('←') ? backLabel : `← ${backLabel}`}</button>
           <h1 style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontWeight: 700, fontSize: '48px', color: 'var(--clr-text)', margin: '0 0 12px', lineHeight: 1.1 }}>Column Addition</h1>
           <p style={{ color: 'var(--clr-text-soft)', fontSize: '0.9rem', margin: '0 0 24px', fontFamily: 'Inter, sans-serif', fontWeight: 400 }}>Add numbers vertically with carrying</p>
           <div style={{ marginBottom: '24px' }}>
@@ -48447,7 +48368,7 @@ function ColumnAdditionApp({ onBack, initialDifficulty, initialNumQuestions, ini
   const opLen = question ? question.digits : 1
 
   return (
-    <QuizLayout title="Column Addition" onBack={onBack} timer={timer}>
+    <QuizLayout title="Column Addition" onBack={onBack} backLabel={backLabel} timer={timer}>
       {started && !finished && <>
         <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', marginBottom: '0.3rem' }}>
           <div className="progress-pill center">Question {questionNumber}/{totalQ}</div>
@@ -48547,7 +48468,7 @@ function ColumnAdditionApp({ onBack, initialDifficulty, initialNumQuestions, ini
   )
 }
 
-function ColumnMultiplicationApp({ onBack, initialDifficulty, initialNumQuestions, initialStarted, isGoalMode = false }) {
+function ColumnMultiplicationApp({ onBack, backLabel = 'Home', initialDifficulty, initialNumQuestions, initialStarted, isGoalMode = false }) {
   const [difficulty, setDifficulty] = useState(initialDifficulty || 'easy')
   const [numQuestions, setNumQuestions] = useState(initialNumQuestions || String(DEFAULT_TOTAL))
   const [started, setStarted] = useState(initialStarted || false)
@@ -49040,7 +48961,7 @@ function ColumnMultiplicationApp({ onBack, initialDifficulty, initialNumQuestion
     return (
       <div style={{ minHeight: '100vh', background: 'var(--clr-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', fontFamily: 'Inter, sans-serif' }}>
         <div style={{ background: 'var(--clr-card)', border: '1.5px solid var(--clr-border)', borderRadius: '28px', boxShadow: '0 20px 40px rgba(0,0,0,.45)', padding: '48px 40px', maxWidth: '720px', width: '100%', textAlign: 'center', position: 'relative' }}>
-          <button onClick={onBack} style={{ position: 'absolute', top: '24px', left: '24px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '6px', padding: '6px 14px', color: 'var(--clr-text-soft)', fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer' }}>← Home</button>
+          <button onClick={onBack} style={{ position: 'absolute', top: '24px', left: '24px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '6px', padding: '6px 14px', color: 'var(--clr-text-soft)', fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer' }}>{backLabel.startsWith('←') ? backLabel : `← ${backLabel}`}</button>
           <h1 style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontWeight: 700, fontSize: '48px', color: 'var(--clr-text)', margin: '0 0 12px', lineHeight: 1.1 }}>Column Multiplication</h1>
           <p style={{ color: 'var(--clr-text-soft)', fontSize: '0.9rem', margin: '0 0 24px', fontFamily: 'Inter, sans-serif', fontWeight: 400 }}>Multiply vertically with carrying</p>
 
@@ -49375,7 +49296,7 @@ function ColumnMultiplicationApp({ onBack, initialDifficulty, initialNumQuestion
   }
 
   return (
-    <QuizLayout title="Column Multiplication" onBack={onBack} timer={timer}>
+    <QuizLayout title="Column Multiplication" onBack={onBack} backLabel={backLabel} timer={timer}>
       {started && !finished && <>
         <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', marginBottom: '0.3rem' }}>
           <div className="progress-pill center">Question {questionNumber}/{totalQ}</div>
@@ -49422,7 +49343,7 @@ function ColumnMultiplicationApp({ onBack, initialDifficulty, initialNumQuestion
  * Paper-style long division: dividend ÷ divisor.
  * User fills quotient digits, products, and partial remainders step by step.
  */
-function ColumnDivisionApp({ onBack, initialDifficulty, initialNumQuestions, initialStarted, isGoalMode = false }) {
+function ColumnDivisionApp({ onBack, backLabel = 'Home', initialDifficulty, initialNumQuestions, initialStarted, isGoalMode = false }) {
   const [difficulty, setDifficulty] = useState(initialDifficulty || 'easy')
   const [numQuestions, setNumQuestions] = useState(initialNumQuestions || String(DEFAULT_TOTAL))
   const [started, setStarted] = useState(initialStarted || false)
@@ -49712,7 +49633,7 @@ function ColumnDivisionApp({ onBack, initialDifficulty, initialNumQuestions, ini
     return (
       <div style={{ minHeight: '100vh', background: 'var(--clr-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', fontFamily: 'Inter, sans-serif' }}>
         <div style={{ background: 'var(--clr-card)', border: '1.5px solid var(--clr-border)', borderRadius: '28px', boxShadow: '0 20px 40px rgba(0,0,0,.45)', padding: '48px 40px', maxWidth: '720px', width: '100%', textAlign: 'center', position: 'relative' }}>
-          <button onClick={onBack} style={{ position: 'absolute', top: '24px', left: '24px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '6px', padding: '6px 14px', color: 'var(--clr-text-soft)', fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer' }}>{'\u2190'} Home</button>
+          <button onClick={onBack} style={{ position: 'absolute', top: '24px', left: '24px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '6px', padding: '6px 14px', color: 'var(--clr-text-soft)', fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer' }}>{backLabel.startsWith('←') ? backLabel : `← ${backLabel}`}</button>
           <h1 style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontWeight: 700, fontSize: '48px', color: 'var(--clr-text)', margin: '0 0 12px', lineHeight: 1.1 }}>Column Division</h1>
           <p style={{ color: 'var(--clr-text-soft)', fontSize: '0.9rem', margin: '0 0 24px', fontFamily: 'Inter, sans-serif', fontWeight: 400 }}>Paper-style long division with step-by-step work</p>
 
@@ -49813,7 +49734,7 @@ function ColumnDivisionApp({ onBack, initialDifficulty, initialNumQuestions, ini
   }
 
   return (
-    <QuizLayout title="Column Division" onBack={onBack} timer={timer}>
+    <QuizLayout title="Column Division" onBack={onBack} backLabel={backLabel} timer={timer}>
       {started && !finished && <>
         <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', marginBottom: '0.3rem' }}>
           <div className="progress-pill center">Question {questionNumber}/{totalQ}</div>
@@ -50077,7 +49998,7 @@ function ColumnDivisionApp({ onBack, initialDifficulty, initialNumQuestions, ini
  * Vertical column subtraction: minuend − subtrahend.
  * User fills borrow boxes above each column + the difference digits below.
  */
-function ColumnSubtractionApp({ onBack, initialDifficulty, initialNumQuestions, initialStarted, isGoalMode = false }) {
+function ColumnSubtractionApp({ onBack, backLabel = 'Home', initialDifficulty, initialNumQuestions, initialStarted, isGoalMode = false }) {
   const [difficulty, setDifficulty] = useState(initialDifficulty || 'easy')
   const [numQuestions, setNumQuestions] = useState(initialNumQuestions || String(DEFAULT_TOTAL))
   const [started, setStarted] = useState(initialStarted || false)
@@ -50291,7 +50212,7 @@ function ColumnSubtractionApp({ onBack, initialDifficulty, initialNumQuestions, 
     return (
       <div style={{ minHeight: '100vh', background: 'var(--clr-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', fontFamily: 'Inter, sans-serif' }}>
         <div style={{ background: 'var(--clr-card)', border: '1.5px solid var(--clr-border)', borderRadius: '28px', boxShadow: '0 20px 40px rgba(0,0,0,.45)', padding: '48px 40px', maxWidth: '720px', width: '100%', textAlign: 'center', position: 'relative' }}>
-          <button onClick={onBack} style={{ position: 'absolute', top: '24px', left: '24px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '6px', padding: '6px 14px', color: 'var(--clr-text-soft)', fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer' }}>← Home</button>
+          <button onClick={onBack} style={{ position: 'absolute', top: '24px', left: '24px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '6px', padding: '6px 14px', color: 'var(--clr-text-soft)', fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer' }}>{backLabel.startsWith('←') ? backLabel : `← ${backLabel}`}</button>
           <h1 style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontWeight: 700, fontSize: '48px', color: 'var(--clr-text)', margin: '0 0 12px', lineHeight: 1.1 }}>Column Subtraction</h1>
           <p style={{ color: 'var(--clr-text-soft)', fontSize: '0.9rem', margin: '0 0 24px', fontFamily: 'Inter, sans-serif', fontWeight: 400 }}>Subtract vertically with borrowing</p>
 
@@ -50400,7 +50321,7 @@ function ColumnSubtractionApp({ onBack, initialDifficulty, initialNumQuestions, 
   const ansLen = question ? question.answerDigits.length : 1
 
   return (
-    <QuizLayout title="Column Subtraction" onBack={onBack} timer={timer}>
+    <QuizLayout title="Column Subtraction" onBack={onBack} backLabel={backLabel} timer={timer}>
       {started && !finished && <>
         <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', marginBottom: '0.3rem' }}>
           <div className="progress-pill center">Question {questionNumber}/{totalQ}</div>
@@ -54459,6 +54380,7 @@ const loadQuestion = async (excludeIds) => {
 function FractionsPage(props) {
   const [learningPhase, setLearningPhase] = useState('select'); // 'select', 'learn', 'test'
   const [showIdliVada, setShowIdliVada] = useState(false);
+  const [showFracGym, setShowFracGym] = useState(false);
 
   const [showQuizBelow, setShowQuizBelow] = useState(false);
   const quizRef = useRef(null);
@@ -54472,6 +54394,10 @@ function FractionsPage(props) {
 
   if (showIdliVada) {
     return <IdliVadaSambharApp onBack={() => setShowIdliVada(false)} />
+  }
+
+  if (showFracGym) {
+    return <FracAddGymApp onBack={() => setShowFracGym(false)} backLabel="Fractions" isGoalMode={props.isGoalMode} />
   }
 
   if (learningPhase === 'select') {
@@ -54507,6 +54433,12 @@ function FractionsPage(props) {
             padding: '12px 24px', color: 'var(--clr-text)', fontWeight: 600, fontSize: '0.95rem', cursor: 'pointer'
           }}>
             Idli Vada Sambhar — multiples & LCM game
+          </button>
+          <button type="button" onClick={() => setShowFracGym(true)} style={{
+            marginTop: '12px', marginLeft: '10px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '12px',
+            padding: '12px 24px', color: 'var(--clr-text)', fontWeight: 600, fontSize: '0.95rem', cursor: 'pointer'
+          }}>
+            Practice Gym — single-digit fractions (MCQ)
           </button>
         </div>
       </div>
@@ -54593,7 +54525,7 @@ const GYM_OPTION_LABEL = { A: '1', B: '2', C: '3', D: '4' }
  * question as a 4-button options grid instead of a free-form text input.
  */
 function makeMCQuizApp({ title, subtitle, apiPath, diffLabels, tip, adaptiveOnly, topicKey }) {
-  return function GeneratedMCQuizApp({ onBack, isGoalMode = false }) {
+  return function GeneratedMCQuizApp({ onBack, backLabel = 'Home', isGoalMode = false }) {
     const diffs = Object.keys(diffLabels)
     const [difficulty, setDifficulty] = useState(diffs[0])
     // When adaptiveOnly is set (used by all gym puzzles), the difficulty
@@ -54814,7 +54746,7 @@ function makeMCQuizApp({ title, subtitle, apiPath, diffLabels, tip, adaptiveOnly
     const curAdaptLevel = adaptiveLevel(adaptScore)
 
     return (
-      <QuizLayout title={title} subtitle={subtitle} onBack={onBack} timer={started && !finished && sessionGoal !== 'perfect' ? timer : null} sessionGoal={sessionGoal}>
+      <QuizLayout title={title} subtitle={subtitle} onBack={onBack} backLabel={backLabel} timer={started && !finished && sessionGoal !== 'perfect' ? timer : null} sessionGoal={sessionGoal}>
         {!started && !finished && <div className="welcome-box">
           <p className="welcome-text" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
             <span>Practice {title.toLowerCase()}!</span>
@@ -55286,41 +55218,73 @@ function TransferChallengeApp({ topicKey, onBack, completedTopics, goldMastery, 
   )
 }
 
+// Persist an in-progress makeQuizApp session in sessionStorage so a page
+// refresh resumes the quiz instead of dropping back to the setup screen.
+// sessionStorage is per-tab and survives reloads but not closing the tab.
+const QUIZ_SESSION_PREFIX = 'tenali-quiz-session:'
+function quizSessionLoad(key) {
+  try {
+    const raw = sessionStorage.getItem(QUIZ_SESSION_PREFIX + key)
+    const data = raw ? JSON.parse(raw) : null
+    return data && data.started && !data.finished ? data : null
+  } catch { return null }
+}
+function quizSessionSave(key, data) {
+  try { sessionStorage.setItem(QUIZ_SESSION_PREFIX + key, JSON.stringify(data)) } catch { /* quota/private mode: ignore */ }
+}
+function quizSessionClear(key) {
+  try { sessionStorage.removeItem(QUIZ_SESSION_PREFIX + key) } catch { /* ignore */ }
+}
+
 function makeQuizApp({ title, subtitle, apiPath, diffLabels, placeholders, tip, answerField, topicKey: customTopicKey }) {
   return function GeneratedQuizApp({ onBack, completedTopics = [], goldMastery = [], markTopicCompleted, markGoldMastery, updateCoins, setMode, setTransferTopic, initialDifficulty, initialNumQuestions, initialStarted, isGoalMode = false, extraStartButton }) {
     const diffs = Object.keys(diffLabels)
+    const sessionKey = customTopicKey || apiPath.replace('-api', '')
+    // Resume an in-progress quiz after a page refresh (read once on mount).
+    // Skipped when the caller explicitly starts the quiz via initialStarted.
+    const [saved] = useState(() => (initialStarted ? null : quizSessionLoad(sessionKey)))
     // Feature CR: a just-earned Road License pre-selects the earned difficulty (one-shot; student can change it)
-    const [difficulty, setDifficulty] = useState(() => initialDifficulty || cjTakeReco(customTopicKey || apiPath.replace('-api', ''), diffs) || diffs[0])
+    const [difficulty, setDifficulty] = useState(() => saved?.difficulty || initialDifficulty || cjTakeReco(customTopicKey || apiPath.replace('-api', ''), diffs) || diffs[0])
     const topicKey = customTopicKey || apiPath.replace('-api', '')
-    const [isAdaptive, setIsAdaptive] = useState(false)
-    const [adaptScore, setAdaptScore] = useState(0) // 0.0 (easy) → 3.0 (extrahard)
+    const [isAdaptive, setIsAdaptive] = useState(saved?.isAdaptive ?? false)
+    const [adaptScore, setAdaptScore] = useState(saved?.adaptScore ?? 0) // 0.0 (easy) → 3.0 (extrahard)
     const [reportAck, setReportAck] = useState('')
-    const [numQuestions, setNumQuestions] = useState(initialNumQuestions || String(DEFAULT_TOTAL))
-    const [started, setStarted] = useState(initialStarted || false)
+    const [numQuestions, setNumQuestions] = useState(saved?.numQuestions ?? (initialNumQuestions || String(DEFAULT_TOTAL)))
+    const [started, setStarted] = useState(saved ? true : (initialStarted || false))
     const [finished, setFinished] = useState(false)
-    const [question, setQuestion] = useState(null)
-    const [answer, setAnswer] = useState('')
-    const [score, setScore] = useState(0)
-    const [questionNumber, setQuestionNumber] = useState(initialStarted ? 1 : 0)
-    const [totalQ, setTotalQ] = useState(Number(initialNumQuestions) || DEFAULT_TOTAL)
-    const [feedback, setFeedback] = useState('')
-    const [isCorrect, setIsCorrect] = useState(null)
+    const [question, setQuestion] = useState(saved?.question ?? null)
+    const [answer, setAnswer] = useState(saved?.answer ?? '')
+    const [score, setScore] = useState(saved?.score ?? 0)
+    const [questionNumber, setQuestionNumber] = useState(saved?.questionNumber ?? (initialStarted ? 1 : 0))
+    const [totalQ, setTotalQ] = useState(saved?.totalQ ?? (Number(initialNumQuestions) || DEFAULT_TOTAL))
+    const [feedback, setFeedback] = useState(saved?.feedback ?? '')
+    const [isCorrect, setIsCorrect] = useState(saved?.isCorrect ?? null)
     const [loading, setLoading] = useState(false)
     const [loadError, setLoadError] = useState('')
-    const [revealed, setRevealed] = useState(false)
-    const [revealedCorrectAnswer, setRevealedCorrectAnswer] = useState('')
-  const [sessionGoal, setSessionGoal] = useState(isGoalMode ? 'speed' : 'standard')
+    const [revealed, setRevealed] = useState(saved?.revealed ?? false)
+    const [revealedCorrectAnswer, setRevealedCorrectAnswer] = useState(saved?.revealedCorrectAnswer ?? '')
+  const [sessionGoal, setSessionGoal] = useState(saved?.sessionGoal ?? (isGoalMode ? 'speed' : 'standard'))
   useEffect(() => {
     if (!isGoalMode) {
       setSessionGoal('standard');
     }
   }, [isGoalMode]);
-    const [results, setResults] = useState([])
+    const [results, setResults] = useState(saved?.results ?? [])
     const timer = useTimer()
   const { hintsUsedCount, xpBreakdown, bonusLoading } = useQuizHintsAndXp(apiPath.split('-')[0], finished, score, totalQ, typeof isCorrect !== 'undefined' ? (isCorrect || false) : false, results);
     const advanceFnRef = useRef(null)
     // Keep a ref for adaptive score so loadQuestion always sees latest
-    const adaptScoreRef = useRef(0)
+    const adaptScoreRef = useRef(saved?.adaptScore ?? 0)
+    // Question number whose question was restored from sessionStorage, so the
+    // load effect shows it instead of fetching a new one (0 = nothing restored).
+    const restoredQuestionRef = useRef(saved?.question && saved.questionFor === saved.questionNumber ? saved.questionNumber : 0)
+    // Which question number the current `question` was fetched for. Between
+    // advance() and the next fetch landing, questionNumber is already ahead.
+    const questionForRef = useRef(saved?.questionFor ?? 0)
+    // When the current question's timer started (ms epoch). Saved with the
+    // session so a refresh resumes the timer rather than restarting it, which
+    // would hand out extra time in speed mode.
+    const questionStartedAtRef = useRef(saved?.questionStartedAt ?? 0)
     // Guards against double-submit and double-advance race conditions
     const submittedRef = useRef(false)
     const advancedRef = useRef(false)
@@ -55331,6 +55295,22 @@ function makeQuizApp({ title, subtitle, apiPath, diffLabels, placeholders, tip, 
     // overwrite it, or a leftover fetch can setState after unmount.
     const questionAbortRef = useRef(null)
     useEffect(() => () => questionAbortRef.current?.abort(), [])
+
+    // Save the in-progress session on every change so a refresh can resume it.
+    // Finished or not-yet-started quizzes are cleared rather than saved, so
+    // completion side effects (topic marks, XP) never re-run after a reload.
+    useEffect(() => {
+      if (!started || finished) { quizSessionClear(sessionKey); return }
+      quizSessionSave(sessionKey, {
+        started, finished, difficulty, isAdaptive, adaptScore, numQuestions,
+        question, questionFor: questionForRef.current, questionStartedAt: questionStartedAtRef.current, answer, score, questionNumber, totalQ,
+        feedback, isCorrect, revealed, revealedCorrectAnswer, sessionGoal, results,
+      })
+    }, [started, finished, difficulty, isAdaptive, adaptScore, numQuestions, question, answer, score, questionNumber, totalQ, feedback, isCorrect, revealed, revealedCorrectAnswer, sessionGoal, results, sessionKey])
+    // Leaving the quiz (Back, switching topic) unmounts the component: drop the
+    // saved session so reopening the topic starts fresh. A page refresh does
+    // not run React cleanups, so the session survives a reload.
+    useEffect(() => () => quizSessionClear(sessionKey), [sessionKey])
 
     useEffect(() => {
       if (finished) {
@@ -55405,6 +55385,7 @@ function makeQuizApp({ title, subtitle, apiPath, diffLabels, placeholders, tip, 
         if (data.isConceptual && !data.prompt) {
           throw new Error('Conceptual question payload is missing a prompt')
         }
+        questionForRef.current = questionNumber
         setQuestion(data)
         setAnswer('')
         setFeedback('')
@@ -55413,6 +55394,7 @@ function makeQuizApp({ title, subtitle, apiPath, diffLabels, placeholders, tip, 
         setRevealedCorrectAnswer('')
         submittedRef.current = false
         advancedRef.current = false
+        questionStartedAtRef.current = Date.now()
         timer.start(sessionGoal, handleTimeout, getSpeedRunLimit(effectiveDifficulty ? effectiveDifficulty() : (difficulty || 'easy'), isAdaptive))
       } catch (e) {
         // A cancelled-on-purpose fetch (superseded by a newer loadQuestion()
@@ -55431,8 +55413,24 @@ function makeQuizApp({ title, subtitle, apiPath, diffLabels, placeholders, tip, 
       setAdaptScore(0); adaptScoreRef.current = 0
       submittedRef.current = false; advancedRef.current = false
       promotionTriggeredRef.current = false
+      restoredQuestionRef.current = 0
     }
-    useEffect(() => { if (started && !finished && questionNumber > 0) loadQuestion() }, [started, questionNumber])
+    useEffect(() => {
+      if (!(started && !finished && questionNumber > 0)) return
+      if (restoredQuestionRef.current === questionNumber) {
+        // Resumed after a refresh: keep the restored question and continue its
+        // timer from when the question first started (time spent reloading
+        // counts). If speed-mode time already ran out, it times out at once.
+        if (!revealed) {
+          const startedAt = questionStartedAtRef.current || Date.now()
+          const elapsedSecs = Math.floor((Date.now() - startedAt) / 1000)
+          timer.start(sessionGoal, handleTimeout, getSpeedRunLimit(effectiveDifficulty(), isAdaptive), elapsedSecs)
+        }
+        return
+      }
+      restoredQuestionRef.current = 0
+      loadQuestion()
+    }, [started, questionNumber])
     const advance = () => {
       if (advancedRef.current) return  // prevent double-advance (Enter + auto-advance race)
       advancedRef.current = true
@@ -55864,6 +55862,7 @@ function MatrixBox({ matrix, label }) {
 }
 
 function DotProdApp({ onBack, isGoalMode = false }) {
+  const [showGym, setShowGym] = useState(false)
   const DIFFS = ['easy', 'medium', 'hard', 'extrahard']
   const DIFF_LABELS_DP = { easy: 'Easy — 2D Dot', medium: 'Medium — 2D / 3D', hard: 'Hard — Matrix ×', extrahard: 'Extra Hard — Fill Blanks' }
 
@@ -56154,6 +56153,10 @@ const loadQuestion = async () => {
     return <div className="question-prompt" style={{ fontSize: '1.3rem', margin: '20px 0', lineHeight: '1.6' }}><GlossaryText text={question.prompt} /></div>
   }
 
+  if (showGym) {
+    return <DotProdGymApp onBack={() => setShowGym(false)} backLabel="Dot Products" isGoalMode={isGoalMode} />
+  }
+
   return (
     <QuizLayout title="Dot Products" subtitle="Vectors, matrix multiply, fill blanks" onBack={onBack} timer={started && !finished && sessionGoal !== 'perfect' ? timer : null} sessionGoal={sessionGoal}>
       {!started && !finished && <div className="welcome-box">
@@ -56216,6 +56219,12 @@ const loadQuestion = async () => {
           <input className="answer-input question-count-input" type="text" value={numQuestions} onChange={e => { const v = e.target.value; if (v === '' || (/^\d+$/.test(v) && Number(v) <= 100)) setNumQuestions(v) }} />
         </div>
         <div className="button-row"><button onClick={startQuiz}>Start Quiz</button></div>
+        <button type="button" onClick={() => setShowGym(true)} style={{
+          marginTop: '14px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '6px',
+          padding: '10px 24px', color: 'var(--clr-text-soft)', fontWeight: 600, fontSize: '0.9rem', cursor: 'pointer'
+        }}>
+          Practice Gym — 2D/3D dot products (MCQ)
+        </button>
       </div>}
       {started && !finished && <>
         <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.3rem' }}>
@@ -56416,17 +56425,69 @@ const SimilarityApp = makeQuizApp({
   placeholders: 'e.g. 24',
 })
 
-const LinearEqApp = makeQuizApp({
+const LinearEqQuizApp = makeQuizApp({
   title: 'Linear Equations', subtitle: 'Solve for x', apiPath: 'lineareq-api', topicKey: 'linear-equations',
   diffLabels: { easy: 'Easy — ax+b=c', medium: 'Medium — ax+b=cx+d', hard: 'Hard — a(bx+c)=d', extrahard: 'Extra Hard — (ax+b)/c=d' },
   placeholders: 'e.g. 3 or -2.5',
 })
 
-const DecimalsApp = makeQuizApp({
+function LinearEqApp(props) {
+  const [showGym, setShowGym] = useState(false)
+
+  if (showGym) {
+    return <LinEqGymApp onBack={() => setShowGym(false)} backLabel="Linear Equations" isGoalMode={props.isGoalMode} />
+  }
+
+  return (
+    <LinearEqQuizApp
+      {...props}
+      extraStartButton={
+        <button
+          type="button"
+          onClick={() => setShowGym(true)}
+          style={{
+            marginTop: '16px', background: 'transparent', border: '1px solid #5B5048', borderRadius: '6px',
+            padding: '10px 24px', color: '#A89C93', fontWeight: 600, fontSize: '0.9rem', cursor: 'pointer'
+          }}
+        >
+          Practice Gym — solve linear equations (MCQ)
+        </button>
+      }
+    />
+  )
+}
+
+const DecimalsQuizApp = makeQuizApp({
   title: 'Decimals', subtitle: 'Add, subtract, multiply, divide', apiPath: 'decimals-api', topicKey: 'decimals',
   diffLabels: { easy: 'Easy — Add', medium: 'Medium — Subtract', hard: 'Hard — Multiply', extrahard: 'Extra Hard — Divide' },
   placeholders: 'e.g. 6.1',
 })
+
+function DecimalsApp(props) {
+  const [showGym, setShowGym] = useState(false)
+
+  if (showGym) {
+    return <GymDecimalsApp onBack={() => setShowGym(false)} backLabel="Decimals" isGoalMode={props.isGoalMode} />
+  }
+
+  return (
+    <DecimalsQuizApp
+      {...props}
+      extraStartButton={
+        <button
+          type="button"
+          onClick={() => setShowGym(true)}
+          style={{
+            marginTop: '16px', background: 'transparent', border: '1px solid #5B5048', borderRadius: '6px',
+            padding: '10px 24px', color: '#A89C93', fontWeight: 600, fontSize: '0.9rem', cursor: 'pointer'
+          }}
+        >
+          Practice Gym — signed decimal × decimal (MCQ)
+        </button>
+      }
+    />
+  )
+}
 
 const PermCombApp = makeQuizApp({
   title: 'Perm. & Comb.', subtitle: 'Permutations & combinations', apiPath: 'permcomb-api', topicKey: 'permutations-and-combinations',
@@ -57662,184 +57723,7 @@ const loadQuestion = async () => {
   )
 }
 
-/* ── Guess the Number (Binary Magic) ─────────────────────────────── */
-// Classic binary card trick — user thinks of 0–31, we guess it in 5 cards
-// Each card holds numbers where a specific bit is set:
-//   Card 1 → bit 0 (1, 3, 5, 7, …)
-//   Card 2 → bit 1 (2, 3, 6, 7, 10, 11, …)
-//   Card 3 → bit 2 (4, 5, 6, 7, 12, 13, 14, 15, …)
-//   Card 4 → bit 3 (8–15, 24–31)
-//   Card 5 → bit 4 (16–31)
-function GuessNumberApp({ onBack, backLabel }) {
-  const [phase, setPhase] = useState('intro') // intro | playing | done
-  const [cardIndex, setCardIndex] = useState(0) // 0–4
-  const [guessedTotal, setGuessedTotal] = useState(0)
 
-  const TOTAL_CARDS = 5
-
-  // Build 5 binary cards (each number 0–31 appears in exactly the cards where its bit is set)
-  const binaryCards = Array.from({ length: TOTAL_CARDS }, (_, cardIdx) => {
-    const bit = cardIdx     // bit 0 → card 0, bit 1 → card 1, …
-    const mask = 1 << bit  // 1, 2, 4, 8, 16
-    return Array.from({ length: 32 }, (_, n) => n).filter(n => (n & mask) !== 0)
-  })
-
-  // Card label colors (rainbow gradient across 5 cards)
-  const CARD_COLORS = ['#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c', '#74c0fc']
-  const CARD_GLOW = ['#ff6b6b55', '#ffa94d55', '#ffd43b55', '#69db7c55', '#74c0fc55']
-
-  const handleYes = () => {
-    const newTotal = guessedTotal + (1 << cardIndex)
-    setGuessedTotal(newTotal)
-    if (cardIndex < TOTAL_CARDS - 1) {
-      setCardIndex(c => c + 1)
-    } else {
-      setPhase('done')
-    }
-  }
-
-  const handleNo = () => {
-    if (cardIndex < TOTAL_CARDS - 1) {
-      setCardIndex(c => c + 1)
-    } else {
-      setPhase('done')
-    }
-  }
-
-  const handlePlayAgain = () => {
-    setPhase('intro')
-    setCardIndex(0)
-    setGuessedTotal(0)
-  }
-
-  return (
-    <>
-      <div className="header-row">
-        <button className="back-button" onClick={onBack}>{backLabel ? (backLabel.startsWith('←') ? backLabel : `← ${backLabel}`) : '← Home'}</button>
-      </div>
-      <h1>Guess the Number</h1>
-      <p className="subtitle">Think of a number from 0 to 31 — I'll find it!</p>
-
-      {phase === 'intro' && (
-        <div className="welcome-box">
-          <div style={{ textAlign: 'center', marginBottom: 16 }}>
-            <div style={{ fontSize: '3.5rem', marginBottom: 8 }}>🧙‍♂️</div>
-            <p className="welcome-text">Think of any number between 0 and 31.</p>
-            <p style={{ fontSize: '0.9rem', color: 'var(--clr-dim)', marginTop: 6 }}>
-              I'll show you 5 cards — just tell me if your number is on each one.
-            </p>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
-            {binaryCards.map((card, i) => (
-              <div key={i} style={{
-                background: `linear-gradient(135deg, ${CARD_COLORS[i]}22, ${CARD_COLORS[i]}44)`,
-                border: `2px solid ${CARD_COLORS[i]}`,
-                borderRadius: 12,
-                padding: '6px 10px',
-                textAlign: 'center',
-              }}>
-                <div style={{ fontSize: '0.75rem', fontWeight: 700, color: CARD_COLORS[i] }}>Card {i + 1}</div>
-                <div style={{ fontSize: '0.7rem', color: '#fff8', marginTop: 2 }}>{card.length} numbers</div>
-              </div>
-            ))}
-          </div>
-          <div className="button-row"><button onClick={() => setPhase('playing')}>I'm Ready!</button></div>
-        </div>
-      )}
-
-      {phase === 'playing' && (
-        <div style={{ textAlign: 'center' }}>
-          {/* Progress dots */}
-          <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginBottom: 20 }}>
-            {Array.from({ length: TOTAL_CARDS }, (_, i) => (
-              <div key={i} style={{
-                width: 12, height: 12, borderRadius: '50%',
-                background: i < cardIndex ? '#69db7c' : i === cardIndex ? CARD_COLORS[i] : '#333',
-                border: `2px solid ${i < cardIndex ? '#69db7c' : CARD_COLORS[i]}`,
-                transition: 'all 0.3s ease',
-              }} />
-            ))}
-          </div>
-
-          <div style={{
-            background: `linear-gradient(135deg, ${CARD_COLORS[cardIndex]}18, ${CARD_COLORS[cardIndex]}30)`,
-            border: `2.5px solid ${CARD_COLORS[cardIndex]}`,
-            borderRadius: 20,
-            padding: '20px 16px',
-            marginBottom: 20,
-            boxShadow: `0 0 30px ${CARD_GLOW[cardIndex]}, 0 4px 20px rgba(0,0,0,0.3)`,
-          }}>
-            <div style={{ fontSize: '0.85rem', fontWeight: 700, color: CARD_COLORS[cardIndex], marginBottom: 12, textTransform: 'uppercase', letterSpacing: 2 }}>
-              Card {cardIndex + 1} of {TOTAL_CARDS}
-            </div>
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(46px, 1fr))',
-              gap: 6,
-              maxWidth: 340,
-              margin: '0 auto',
-            }}>
-              {binaryCards[cardIndex].map(num => (
-                <div key={num} style={{
-                  background: `${CARD_COLORS[cardIndex]}33`,
-                  border: `1.5px solid ${CARD_COLORS[cardIndex]}88`,
-                  borderRadius: 8,
-                  padding: '6px 0',
-                  fontWeight: 700,
-                  fontSize: '1rem',
-                  color: '#fff',
-                }}>{num}</div>
-              ))}
-            </div>
-          </div>
-
-          <p style={{ fontSize: '1.05rem', color: 'var(--clr-text)', marginBottom: 20 }}>
-            Is your number on this card?
-          </p>
-
-          <div style={{ display: 'flex', justifyContent: 'center', gap: 16 }}>
-            <button
-              onClick={handleNo}
-              style={{ background: '#333', color: '#fff', border: '2px solid #555', borderRadius: 12, padding: '12px 32px', fontSize: '1.1rem', fontWeight: 700, cursor: 'pointer', transition: 'transform 0.1s' }}
-            >
-              ✗ No
-            </button>
-            <button
-              onClick={handleYes}
-              style={{ background: `linear-gradient(135deg, ${CARD_COLORS[cardIndex]}, ${CARD_COLORS[(cardIndex + 1) % 5]})`, color: '#fff', border: 'none', borderRadius: 12, padding: '12px 32px', fontSize: '1.1rem', fontWeight: 700, cursor: 'pointer', boxShadow: `0 4px 15px ${CARD_GLOW[cardIndex]}`, transition: 'transform 0.1s' }}
-            >
-              ✓ Yes
-            </button>
-          </div>
-        </div>
-      )}
-
-      {phase === 'done' && (
-        <div className="welcome-box" style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: '4rem', marginBottom: 8 }}>🔮</div>
-          <p className="welcome-text">Your number is...</p>
-          <div style={{
-            fontSize: '5rem',
-            fontWeight: 900,
-            background: 'linear-gradient(135deg, #ff6b6b, #ffd43b, #69db7c, #74c0fc, #cc5de8)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            backgroundClip: 'text',
-            margin: '16px 0',
-            textShadow: 'none',
-            filter: 'drop-shadow(0 2px 8px rgba(255,107,107,0.4))',
-          }}>
-            {guessedTotal}
-          </div>
-          <p style={{ fontSize: '0.9rem', color: 'var(--clr-dim)', marginBottom: 24 }}>
-            Was that right? 😄
-          </p>
-          <button onClick={handlePlayAgain} style={{ fontSize: '1rem', padding: '12px 28px' }}>Play Again ↻</button>
-        </div>
-      )}
-    </>
-  )
-}
 
 /* ── Random Mix App ─────────────────────────────────── */
 // Adaptive cross-topic quiz: random topics, progressive difficulty, skip topics
@@ -60166,6 +60050,7 @@ function PercentApp({
  * For 'evaluate' questions: user enters a number or fraction (e.g. "8", "1/4")
  */
 function IndicesApp({ onBack, isGoalMode = false }) {
+  const [showGym, setShowGym] = useState(false)
   const [difficulty, setDifficulty] = useState('easy')
   const [isAdaptive, setIsAdaptive] = useState(false)
   const [adaptScore, setAdaptScore] = useState(0)
@@ -60328,6 +60213,10 @@ const loadQuestion = async () => {
 
   const curAdaptLevel = adaptiveLevel(adaptScore)
 
+  if (showGym) {
+    return <IndicesGymApp onBack={() => setShowGym(false)} backLabel="Indices" isGoalMode={isGoalMode} />
+  }
+
   return (
     <QuizLayout title="Indices" subtitle="Laws of exponents" onBack={onBack} timer={started && !finished && sessionGoal !== 'perfect' ? timer : null} sessionGoal={sessionGoal}>
       {!started && !finished && <div className="welcome-box">
@@ -60393,6 +60282,12 @@ const loadQuestion = async () => {
           <input className="answer-input question-count-input" type="text" value={numQuestions} onChange={e => { const v = e.target.value; if (v === '' || (/^\d+$/.test(v) && Number(v) <= 100)) setNumQuestions(v) }} />
         </div>
         <div className="button-row"><button onClick={startQuiz}>Start Quiz</button></div>
+        <button type="button" onClick={() => setShowGym(true)} style={{
+          marginTop: '14px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '6px',
+          padding: '10px 24px', color: 'var(--clr-text-soft)', fontWeight: 600, fontSize: '0.9rem', cursor: 'pointer'
+        }}>
+          Practice Gym — index laws (MCQ)
+        </button>
       </div>}
 
       {started && !finished && <>
@@ -62150,6 +62045,7 @@ function coeffsToPolyStr(coeffs) {
  * @param {Function} props.onBack - Callback to return to home menu
  */
 function PolyMulApp({ onBack, isGoalMode = false }) {
+  const [showGym, setShowGym] = useState(false)
   // Difficulty level: 'easy' | 'medium' | 'hard' | 'extrahard'
   const [difficulty, setDifficulty] = useState('easy')
   // Adaptive mode enabled?
@@ -62355,6 +62251,10 @@ const loadQuestion = async () => {
   const diffLabels = { easy: 'Easy — Small terms', medium: 'Medium — Moderate', hard: 'Hard — Large terms', extrahard: 'Extra Hard — Higher degree' }
   const curAdaptLevel = adaptiveLevel(adaptScore)
 
+  if (showGym) {
+    return <PolyGymApp onBack={() => setShowGym(false)} backLabel="Poly Multiply" isGoalMode={isGoalMode} />
+  }
+
   return (
     <QuizLayout title="Poly Multiply" subtitle="Multiply two polynomials and enter the coefficients" onBack={onBack} timer={started && !finished && sessionGoal !== 'perfect' ? timer : null} sessionGoal={sessionGoal}>
       {!started && !finished && <div className="welcome-box">
@@ -62420,6 +62320,12 @@ const loadQuestion = async () => {
           <input className="answer-input question-count-input" type="text" value={numQuestions} onChange={e => { const v = e.target.value; if (v === '' || (/^\d+$/.test(v) && Number(v) <= 100)) setNumQuestions(v) }} />
         </div>
         <div className="button-row"><button onClick={startQuiz}>Start Quiz</button></div>
+        <button type="button" onClick={() => setShowGym(true)} style={{
+          marginTop: '14px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '6px',
+          padding: '10px 24px', color: 'var(--clr-text-soft)', fontWeight: 600, fontSize: '0.9rem', cursor: 'pointer'
+        }}>
+          Practice Gym — arithmetic → monomial algebra (MCQ)
+        </button>
       </div>}
       {started && !finished && <>
         <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.3rem' }}>
@@ -63827,6 +63733,7 @@ const loadQuestion = async () => {
  * @param {Function} props.onBack - Callback to return to home menu
  */
 function FuncEvalApp({ onBack, isGoalMode = false }) {
+  const [showGym, setShowGym] = useState(false)
   // ─────── Quiz State Management ──────────────────────────────────
   // Difficulty level: 'easy' | 'medium' | 'hard' (number of variables)
   const [difficulty, setDifficulty] = useState('easy')
@@ -64010,6 +63917,10 @@ const loadQuestion = async () => {
   const diffLabels = { easy: 'Easy — f(x)', medium: 'Medium — f(x,y)', hard: 'Hard — f(x,y,z)', extrahard: 'Extra Hard — Nested' }
   const curAdaptLevel = adaptiveLevel(adaptScore)
 
+  if (showGym) {
+    return <FuncGymApp onBack={() => setShowGym(false)} backLabel="Functions" isGoalMode={isGoalMode} />
+  }
+
   return (
     <QuizLayout title="Functions" subtitle="Evaluate the function at the given values" onBack={onBack} timer={started && !finished && sessionGoal !== 'perfect' ? timer : null} sessionGoal={sessionGoal}>
       {!started && !finished && <div className="welcome-box">
@@ -64075,6 +63986,12 @@ const loadQuestion = async () => {
           <input className="answer-input question-count-input" type="text" value={numQuestions} onChange={e => { const v = e.target.value; if (v === '' || (/^\d+$/.test(v) && Number(v) <= 100)) setNumQuestions(v) }} />
         </div>
         <div className="button-row"><button onClick={startQuiz}>Start Quiz</button></div>
+        <button type="button" onClick={() => setShowGym(true)} style={{
+          marginTop: '14px', background: 'transparent', border: '1px solid var(--clr-border)', borderRadius: '6px',
+          padding: '10px 24px', color: 'var(--clr-text-soft)', fontWeight: 600, fontSize: '0.9rem', cursor: 'pointer'
+        }}>
+          Practice Gym — evaluate small polynomials (MCQ)
+        </button>
       </div>}
       {started && !finished && <>
         <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.3rem' }}>
@@ -64682,238 +64599,7 @@ export function getPromptForType(type, q) {
  */
 
 
-/* ── Extended Euclidean Algorithm App ──────────────── */
-/**
- * ExtendedEuclidApp Component
- * Interactive extended Euclidean algorithm visualization
- * Features:
- *   - Compute gcd(a, b) and coefficients x, y such that ax + by = gcd(a, b)
- *   - Step-by-step table showing r, s, t values and quotients
- *   - Division breakdown showing each step: r_i = q_i * r_(i+1) + r_(i+2)
- *   - Verification: shows ax + by = gcd result
- *
- * Algorithm (Extended Euclidean):
- *   1. Initialize r_0=a, r_1=b, s_0=1, s_1=0, t_0=0, t_1=1
- *   2. While r_1 ≠ 0:
- *        q = floor(r_0 / r_1)
- *        r_2 = r_0 - q*r_1
- *        s_2 = s_0 - q*s_1
- *        t_2 = t_0 - q*t_1
- *        Shift: r_0←r_1, r_1←r_2, s_0←s_1, s_1←s_2, t_0←t_1, t_1←t_2
- *   3. gcd = r_0, x = s_0, y = t_0
- *   Invariant: r_i = s_i*a + t_i*b (verified in table)
- */
-function ExtendedEuclidApp() {
-  // ─────── Input State ──────────────────────────────────
-  // First integer input (as string for input field)
-  const [a, setA] = useState('')
-  // Second integer input (as string for input field)
-  const [b, setB] = useState('')
-  // Computation results: {rows, gcd, x, y, a, b} or null if not computed
-  const [steps, setSteps] = useState(null)
-  // Theme preference: 'dark' or 'light'
-  const [theme, setTheme] = useState(() => {
-    try { return localStorage.getItem('tenali-theme') || 'dark' } catch { return 'dark' }
-  })
 
-  // ─────── Theme Persistence ──────────────────────────────────
-  // Sync theme to DOM and localStorage when changed
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme)
-    try { localStorage.setItem('tenali-theme', theme) } catch { }
-  }, [theme])
-
-  // Toggle between dark and light mode
-  const toggleTheme = () => setTheme(t => t === 'dark' ? 'light' : 'dark')
-
-  /**
-   * compute(): Run extended Euclidean algorithm using BigInt
-   * Supports arbitrarily large integers (20+ digits)
-   * Computes step-by-step table: rows with {r, s, t, q, step} (all as strings for React)
-   * Adjusts final x,y for negative inputs
-   */
-  const compute = () => {
-    const strA = a.trim(), strB = b.trim()
-    if (!strA || !strB || !/^-?\d+$/.test(strA) || !/^-?\d+$/.test(strB)) return
-    let na, nb
-    try { na = BigInt(strA); nb = BigInt(strB) } catch { return }
-    if (na === 0n && nb === 0n) return
-
-    // ─────── Initialize Algorithm (BigInt for precision)
-    const rows = []
-    let r0 = na < 0n ? -na : na
-    let r1 = nb < 0n ? -nb : nb
-    let s0 = 1n, s1 = 0n
-    let t0 = 0n, t1 = 1n
-
-    // Record initial rows (convert to strings for React rendering)
-    const S = v => String(v)
-    rows.push({ r: S(r0), s: S(s0), t: S(t0), q: null, step: 0 })
-    rows.push({ r: S(r1), s: S(s1), t: S(t1), q: null, step: 1 })
-
-    // ─────── Main Loop: Euclid's Algorithm
-    let i = 2
-    while (r1 !== 0n) {
-      const q = r0 / r1
-      const r2 = r0 - q * r1
-      const s2 = s0 - q * s1
-      const t2 = t0 - q * t1
-
-      rows.push({ r: S(r2), s: S(s2), t: S(t2), q: S(q), step: i })
-
-      r0 = r1; r1 = r2
-      s0 = s1; s1 = s2
-      t0 = t1; t1 = t2
-      i++
-    }
-
-    // ─────── Final Results
-    const signA = na >= 0n ? 1n : -1n
-    const signB = nb >= 0n ? 1n : -1n
-    const gcd = r0
-    const x = s0 * signA
-    const y = t0 * signB
-    const absA = na < 0n ? -na : na
-    const absB = nb < 0n ? -nb : nb
-
-    setSteps({
-      rows, gcd: S(gcd), x: S(x), y: S(y),
-      a: S(na), b: S(nb), absA: S(absA), absB: S(absB),
-      verification: S(x * na + y * nb)
-    })
-  }
-
-  /**
-   * loadExample(): Load predefined example (252, 198)
-   * gcd(252, 198) = 18
-   */
-  const loadExample = () => {
-    setA('252')
-    setB('198')
-    setSteps(null)
-  }
-
-  return (
-    <>
-      <button className="theme-toggle" onClick={toggleTheme} title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
-        {theme === 'dark' ? '☀️' : '🌙'}
-      </button>
-      <div className="app-shell">
-        <div className="card is-wide">
-          <h1>Extended Euclidean Algorithm</h1>
-          <p className="subtitle">
-            Enter two integers to see the step-by-step computation of gcd(a, b) and coefficients x, y such that ax + by = gcd(a, b)
-          </p>
-
-          <div className="is-algo-explain">
-            <strong>How it works:</strong> The algorithm repeatedly divides the larger number by the smaller and tracks coefficients.
-            At each step: r<sub>i</sub> = r<sub>i−2</sub> − q<sub>i</sub> · r<sub>i−1</sub>, and similarly for s<sub>i</sub> and t<sub>i</sub>. When the remainder reaches 0, the previous remainder is the GCD, and the coefficients give the linear combination.
-          </div>
-
-          <div className="ee-input-row">
-            <div className="ee-field">
-              <label className="ee-label">a</label>
-              <input
-                className="ee-input"
-                type="text"
-                inputMode="numeric"
-                value={a}
-                onChange={e => { const v = e.target.value; if (v === '' || v === '-' || /^-?\d+$/.test(v)) { setA(v); setSteps(null) } }}
-                placeholder="e.g. 12345678901234567890"
-                onKeyDown={e => e.key === 'Enter' && compute()}
-              />
-            </div>
-            <div className="ee-field">
-              <label className="ee-label">b</label>
-              <input
-                className="ee-input"
-                type="text"
-                inputMode="numeric"
-                value={b}
-                onChange={e => { const v = e.target.value; if (v === '' || v === '-' || /^-?\d+$/.test(v)) { setB(v); setSteps(null) } }}
-                placeholder="e.g. 98765432109876543210"
-                onKeyDown={e => e.key === 'Enter' && compute()}
-              />
-            </div>
-          </div>
-
-          <div className="is-controls">
-            <button className="is-btn" onClick={loadExample}>Load Example</button>
-            <button className="is-btn is-btn-primary" onClick={compute} disabled={!a || !b}>Compute</button>
-            <button className="is-btn" onClick={() => { setA(''); setB(''); setSteps(null) }}>Clear</button>
-          </div>
-
-          {steps && (
-            <>
-              {/* Result summary */}
-              <div className="is-result" style={{ marginTop: '24px', wordBreak: 'break-all' }}>
-                <strong>gcd({steps.a}, {steps.b}) = {steps.gcd}</strong>
-                <br />
-                <span style={{ fontSize: '1.05rem' }}>
-                  ({steps.x}) × {steps.a} + ({steps.y}) × {steps.b} = {steps.gcd}
-                </span>
-                <br />
-                <span className="is-result-note">
-                  Verification: {steps.x} × {steps.a} + {steps.y} × {steps.b} = {steps.verification}
-                </span>
-              </div>
-
-              {/* Step table */}
-              <div className="ee-table-wrap">
-                <table className="ee-table">
-                  <thead>
-                    <tr>
-                      <th>Step</th>
-                      <th>q<sub>i</sub></th>
-                      <th>r<sub>i</sub></th>
-                      <th>s<sub>i</sub></th>
-                      <th>t<sub>i</sub></th>
-                      <th>Equation</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {steps.rows.map((row, idx) => (
-                      <tr key={idx} className={row.r === '0' ? 'ee-row-zero' : idx === steps.rows.length - 2 ? 'ee-row-gcd' : ''}>
-                        <td>{row.step}</td>
-                        <td>{row.q !== null ? row.q : '—'}</td>
-                        <td><strong>{row.r}</strong></td>
-                        <td>{row.s}</td>
-                        <td>{row.t}</td>
-                        <td className="ee-eq">
-                          {row.r !== '0' ? (
-                            <span>{row.r} = ({row.s}) × {steps.absA} + ({row.t}) × {steps.absB}</span>
-                          ) : (
-                            <span className="is-result-note">remainder = 0, stop</span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Division steps breakdown */}
-              <div className="ee-divisions">
-                <h3>Division Steps</h3>
-                {steps.rows.slice(2).map((row, idx) => {
-                  const prev2 = steps.rows[idx]
-                  const prev1 = steps.rows[idx + 1]
-                  return (
-                    <div key={idx} className="ee-division-step">
-                      <span className="is-log-step">Step {idx + 1}:</span>
-                      {prev2.r} = {row.q} × {prev1.r} + {row.r}
-                      {row.r === '0' && <span className="is-result-note"> (done — gcd is {prev1.r})</span>}
-                    </div>
-                  )
-                })}
-              </div>
-            </>
-          )}
-        </div>
-      </div>
-    </>
-  )
-}
 
 /* ── Tatsavit1: IGCSE practice-question MCQ drill ──────────────────────
  * Fixed question bank of ~90 items transcribed from pages 67-147 of the
@@ -67250,7 +66936,7 @@ function TatsavitLineApp({ onBack, isGoalMode = false }) {
  * @param {Function} props.onBack - Callback when back button is clicked
  * @param {React.ReactNode} props.children - Quiz content to display
  */
-export function QuizLayout({ title, subtitle, onBack, children, timer, sessionGoal }) {
+export function QuizLayout({ title, subtitle, onBack, backLabel = 'Home', children, timer, sessionGoal }) {
   // Derive display values from the timer object
   const isSpeed   = timer && (timer.mode === 'speed'   || sessionGoal === 'speed')
   const isPerfect = sessionGoal === 'perfect'
@@ -67315,7 +67001,7 @@ export function QuizLayout({ title, subtitle, onBack, children, timer, sessionGo
   return (
     <>
       <div className="header-row">
-        <button className="back-button" onClick={onBack}>← Home</button>
+        <button className="back-button" onClick={onBack}>{backLabel.startsWith('←') ? backLabel : `← ${backLabel}`}</button>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {goalBadge}
           {timerDisplay}
@@ -68344,7 +68030,7 @@ function ProgressTrackerApp({ onBack }) {
 
 // Named export so main.jsx can render the global hamburger menu next to <App />
 
-function GenericLabApp({ title, subtitle, endpoint, onBack, backLabel = 'Home', renderQuestionCustom, customGenerate, initialDifficulty, initialNumQuestions, initialStarted }) {
+export function GenericLabApp({ title, subtitle, endpoint, onBack, backLabel = 'Home', renderQuestionCustom, customGenerate, initialDifficulty, initialNumQuestions, initialStarted }) {
   const [difficulty, setDifficulty] = useState(initialDifficulty || 'easy');
   const [numQuestions, setNumQuestions] = useState(initialNumQuestions || '5');
   const [started, setStarted] = useState(initialStarted || false);
@@ -68639,59 +68325,7 @@ function GenericLabApp({ title, subtitle, endpoint, onBack, backLabel = 'Home', 
   );
 }
 
-function BasicArithmeticLabApp({ onBack, backLabel }) {
-  const renderCustom = (q, ans, setAns, submitAns, revealed) => {
-    if (q.template === 'missing_number' || q.template === 'greater_smaller') {
-      const parts = q.prompt.split(' ');
-      return (
-        <div className="math-bubble-row">
-          {parts.map((p, i) => {
-            if (p === '?' || p === '__') {
-              return (
-                <input key={i} type="text" className="fun-input"
-                  value={ans} onChange={e => !revealed && setAns(e.target.value)}
-                  placeholder="?" disabled={revealed} autoFocus />
-              );
-            }
-            if (['×', '÷', '+', '-', '=', '>', '<'].includes(p)) {
-              return <span key={i} className="math-bubble op">{p}</span>;
-            }
-            return <span key={i} className="math-bubble">{p}</span>;
-          })}
-        </div>
-      );
-    }
-    if (q.template === 'true_false') {
-      const eq = q.prompt.replace('Is ', '').replace(' ?', '').split(' ');
-      return (
-        <div style={{ textAlign: 'center' }}>
-          <div className="math-bubble-row" style={{ marginBottom: '10px' }}>
-            {eq.map((p, i) => {
-              if (['×', '÷', '+', '-', '='].includes(p)) return <span key={i} className="math-bubble op">{p}</span>;
-              return <span key={i} className="math-bubble">{p}</span>;
-            })}
-          </div>
-          <p style={{ fontSize: '2rem', fontFamily: 'Quicksand, sans-serif', color: 'var(--kid-secondary)' }}>True or False?</p>
-          <div className="emoji-container" style={{ gap: '20px' }}>
-            <button className={`kid-btn-choice ${ans === 'True' ? 'selected' : ''}`} onClick={() => !revealed && setAns('True')} disabled={revealed} style={{ fontSize: '2rem' }}>👍 True</button>
-            <button className={`kid-btn-choice ${ans === 'False' ? 'selected' : ''}`} onClick={() => !revealed && setAns('False')} disabled={revealed} style={{ fontSize: '2rem' }}>👎 False</button>
-          </div>
-        </div>
-      );
-    }
-    return (
-      <div style={{ textAlign: 'center', marginBottom: '30px' }}>
-        <p style={{ fontSize: '2.5rem', fontFamily: 'Quicksand, sans-serif', color: 'var(--kid-secondary)', lineHeight: 1.4 }}>{q.prompt}</p>
-        {!q.options && (
-          <input type="text" className="fun-input"
-            value={ans} onChange={e => !revealed && setAns(e.target.value)}
-            placeholder="?" disabled={revealed} autoFocus />
-        )}
-      </div>
-    );
-  };
-  return <GenericLabApp title="Origin" subtitle="Mixed multiplication & division templates" endpoint="/api/basic-arithmetic-lab" onBack={onBack} backLabel={backLabel} renderQuestionCustom={renderCustom} />;
-}
+
 
 
 function MensurationLabApp({ onBack, initialDifficulty, initialNumQuestions, initialStarted }) {

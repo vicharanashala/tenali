@@ -152,7 +152,7 @@ export default function WarmupModal({
           try { return JSON.parse(localStorage.getItem('tenali-spacing-ladder') || '{}'); } catch { return {}; }
         })();
 
-        const token = localStorage.getItem('tenali-token') || '';
+        const token = localStorage.getItem('tenali-auth-token') || '';
         const res = await fetch(`${apiBase}/api/review/daily-warmup/complete`, {
           method: 'POST',
           headers: {
@@ -186,11 +186,11 @@ export default function WarmupModal({
             onWarmupCompleted(data.weeklyHabit);
           }
         } else {
-          setCompletionResult({ xpAwarded: 15, message: '🎉 Warmup completed!' });
+          setCompletionResult({ xpAwarded: 0, message: '🎉 Warmup completed!' });
         }
       } catch (err) {
         console.warn('Warmup completion offline fallback:', err?.message || err);
-        setCompletionResult({ xpAwarded: 15, message: '🎉 Warmup completed offline!' });
+        setCompletionResult({ xpAwarded: 0, message: '🎉 Warmup completed offline!' });
       } finally {
         setIsFinishing(false);
       }
@@ -326,7 +326,9 @@ export default function WarmupModal({
                 </div>
               </div>
 
-              {/* XP Pill */}
+              {/* XP Pill: only when the server actually awarded XP (guests and
+                  repeat same-day warmups get none) */}
+              {completionResult.xpAwarded > 0 && (
               <div style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -339,8 +341,9 @@ export default function WarmupModal({
                 fontWeight: 'bold',
                 fontSize: '0.85rem'
               }}>
-                <span>⭐</span> +{completionResult.xpAwarded || 15} XP
+                <span>⭐</span> +{completionResult.xpAwarded} XP
               </div>
+              )}
             </div>
 
             {/* 1. Question-by-Question Review */}
