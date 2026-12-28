@@ -44815,6 +44815,34 @@ function App() {
     setWarningMessage(null)
   }
 
+  // The Focus Mode bar, on every topic screen including the Learn/Test ones
+  // below, which return before the main layout.
+  const focusBar = focusActive && mode !== null && (
+    <>
+      <div className="focus-bar-spacer" aria-hidden="true" />
+      <FocusSessionBar
+        mode={mode}
+        onGo={(id) => {
+          // Enter the next topic the same way the home grid does, after
+          // clearing the per-topic Learn/Test state of the current one.
+          setLearningPhase(null);
+          setRevealedBlocks(1);
+          setBlockStartTime(Date.now());
+          setWarningMessage(null);
+          setIsGoalMode(false);
+          if (id === 'angles') handleSelectMode(id);
+          else setMode(id);
+        }}
+        onBoard={() => {
+          setLearningPhase(null);
+          setMode(null);
+          setCurrentView('puzzles');
+          try { window.history.replaceState({}, '', `${BASE}/?view=puzzles`); } catch { /* history unavailable */ }
+        }}
+      />
+    </>
+  )
+
   if (mode && learningPhase === 'select') {
     const topicName = getModeLabel(mode)
     return (
@@ -44854,6 +44882,7 @@ function App() {
             </p>
           </div>
         </div>
+        {focusBar}
       </div>
     )
   }
@@ -44868,6 +44897,7 @@ function App() {
           onStartTest={() => setLearningPhase('test')}
           onBack={handleBackToHome}
         />
+        {focusBar}
       </div>
     )
   }
@@ -45340,30 +45370,7 @@ function App() {
         )}
       </div>
       {renderCelebrationModal()}
-      {focusActive && mode !== null && (
-        <>
-          <div className="focus-bar-spacer" aria-hidden="true" />
-          <FocusSessionBar
-            mode={mode}
-            onGo={(id) => {
-              // Enter the next topic the same way the home grid does, after
-              // clearing the per-topic Learn/Test state of the current one.
-              setLearningPhase(null);
-              setRevealedBlocks(1);
-              setBlockStartTime(Date.now());
-              setWarningMessage(null);
-              setIsGoalMode(false);
-              if (id === 'angles') handleSelectMode(id);
-              else setMode(id);
-            }}
-            onBoard={() => {
-              setMode(null);
-              setCurrentView('puzzles');
-              try { window.history.replaceState({}, '', `${BASE}/?view=puzzles`); } catch { /* history unavailable */ }
-            }}
-          />
-        </>
-      )}
+      {focusBar}
       {/* Misconception Monsters — toast overlay (portals to body) + Hall modal. Spec §6. */}
       <MonsterToast
         onOpenHall={() => setHallOpen(true)}

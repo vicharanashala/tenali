@@ -5,7 +5,9 @@
  *    Focus switch and the study timer still work for the session.
  * 2. FocusSessionBar: position, Next, the last topic, off-list topics.
  * 3. computeGoalPath: prerequisites always come before what they unlock.
- * 4. FocusHome: picker with no topics, board with topics, refresh on sign-in.
+ * 4. FocusHome: picker with no topics, board with topics, refresh on sign-in,
+ *    and no stale progress when a refresh fails.
+ * 5. The bar also shows on the Angles Learn/Test screens.
  */
 
 import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -146,4 +148,48 @@ describe('FocusHome', () => {
     act(() => { window.dispatchEvent(new Event('tenali-auth-change')); });
     await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
   });
+
+  test("if the next student's progress can't load, the last student's is not shown", async () => {
+    window.localStorage.setItem('tenali-auth-token', 'student-a');
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ mastery: [{ topicId: 'ratio', isMastered: true }] }) }));
+    await renderHome(['ratio', 'percent']);
+    await screen.findByText(/1 of 2 done/);
+    fetch.mockRejectedValue(new Error('offline'));
+    window.localStorage.setItem('tenali-auth-token', 'student-b');
+    act(() => { window.dispatchEvent(new Event('tenali-auth-change')); });
+    await screen.findByText(/Couldn't load your progress/);
+    expect(screen.queryByText(/1 of 2 done/)).toBeNull();
+  });
+
+  test('a failed load after signing in says so, instead of asking to sign in', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+    await renderHome(['ratio']);
+    await screen.findByText(/Sign in to track progress/);
+    window.localStorage.setItem('tenali-auth-token', 'student-a');
+    act(() => { window.dispatchEvent(new Event('tenali-auth-change')); });
+    await screen.findByText(/Couldn't load your progress/);
+  });
+});
+
+describe('the Focus bar on the Angles Learn/Test screens', () => {
+  test('shows on the chooser and on Learn, and Next opens the next topic', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+    window.localStorage.setItem('tenali_tour_seen', 'true');
+    window.localStorage.setItem('tenali-study-mode', 'focus');
+    window.localStorage.setItem('tenali-focus-topics', JSON.stringify(['angles', 'ratio']));
+    window.history.replaceState({}, '', '/?mode=angles');
+    const { default: App } = await import('./App.jsx');
+    const { I18nProvider } = await import('./lib/i18n.jsx');
+    const { AccessibilityProvider } = await import('./lib/AccessibilityProvider.jsx');
+    const { ProctorProvider } = await import('./proctor/ProctorContext');
+    await act(async () => { render(<I18nProvider><AccessibilityProvider><ProctorProvider><App /></ProctorProvider></AccessibilityProvider></I18nProvider>); });
+    expect(screen.getByText(/How would you like to proceed/)).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Focus session' })).toHaveTextContent('1 of 2');
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /Understand the concepts/ })); });
+    expect(screen.getByRole('region', { name: 'Focus session' })).toBeInTheDocument();
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /^Next/ })); });
+    expect(screen.queryByText(/How would you like to proceed/)).toBeNull();
+    expect(screen.getByRole('region', { name: 'Focus session' })).toHaveTextContent('2 of 2');
+    window.history.replaceState({}, '', '/');
+  }, 30000);
 });

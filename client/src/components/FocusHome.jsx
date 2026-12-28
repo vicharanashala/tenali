@@ -430,7 +430,13 @@ export default function FocusHome({ onSelect }) {
         setSignedOut(set === null)
         setMasteryError(false)
       })
-      .catch(() => { if (!cancelled) setMasteryError(true) })
+      .catch(() => {
+        if (cancelled) return
+        // Whatever was loaded before may belong to another student.
+        setMastered(null)
+        setSignedOut(false)
+        setMasteryError(true)
+      })
     return () => { cancelled = true }
   }, [focusTopics, authVersion])
 
