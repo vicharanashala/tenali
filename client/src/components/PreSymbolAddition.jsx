@@ -3,6 +3,7 @@ import './PreSymbolAddition.css';
 import LearningContainer from './LearningContainer';
 import { CHARACTER_COMPONENTS } from './tryItCharacterMaps';
 import { getRandomIncorrectFeedback } from '../services/feedback';
+import { classifyMisconception } from '../lib/addition/misconceptions';
 
 const CORRECT_ENCOURAGEMENTS = [
   "🌟 Great counting!",
@@ -16,14 +17,6 @@ const CORRECT_ENCOURAGEMENTS = [
 // Module-level picker — called from event handlers, not during render.
 function pickCorrectMsg() {
   return CORRECT_ENCOURAGEMENTS[Math.floor(Math.random() * CORRECT_ENCOURAGEMENTS.length)];
-}
-
-function classifyMisconception(leftCount, rightCount, answer) {
-  const concat1 = parseInt(`${leftCount}${rightCount}`, 10);
-  const concat2 = parseInt(`${rightCount}${leftCount}`, 10);
-  if (answer === concat1 || answer === concat2) return 'concatenation';
-  if (Math.abs(answer - (leftCount + rightCount)) <= 2) return 'counting-error';
-  return 'symbol-misunderstanding';
 }
 
 function generateBoxGridItems(quantity) {

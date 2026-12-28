@@ -38,6 +38,7 @@ import CrossSectionApp from './CrossSectionApp';
 import DailyWarmupCard from './components/DailyWarmupCard';
 import IntervalSchedulingApp from './apps/IntervalSchedulingApp'
 import ExtendedEuclidApp from './apps/ExtendedEuclidApp'
+import { resolveAdaptiveRedirect } from './lib/addition/misconceptions'
 
 window.React = React;
 console.log("React version:", React.version);
@@ -50588,17 +50589,7 @@ function AdditionApp({ onBack, completedTopics = [], goldMastery = [], markTopic
   const [isRemediationFlow, setIsRemediationFlow] = useState(false)
   const [returnMission, setReturnMission] = useState(null)
 
-  useEffect(() => {
-    if (finished) {
-      setPhase('finished')
-    }
-  }, [finished])
-
-  useEffect(() => {
-    if (!started && !finished && phase === 'finished') {
-      setPhase('choose-mode')
-    }
-  }, [started, finished, phase])
+  const shownPhase = finished ? 'finished' : (phase === 'finished' ? 'choose-mode' : phase)
   // Current question object: {a, b, prompt}
   const [question, setQuestion] = useState(null)
   // User's text input (numeric answer)
@@ -50968,7 +50959,7 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
     return <ComicAdditionApp onBack={() => setShowComicAddition(false)} />
   }
 
-  if (!started && !finished && phase === 'welcome') {
+  if (!started && !finished && shownPhase === 'welcome') {
     return (
       <div style={{ minHeight: '100vh', background: '#181512', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', fontFamily: 'Inter, sans-serif' }}>
         <div style={{
@@ -51074,30 +51065,9 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
     )
   }
 
-  // Adaptive Remediation: determine redirect target from misconception list
-  const resolveAdaptiveRedirect = (misconceptions, currentPhase) => {
-    if (!misconceptions || misconceptions.length === 0) return null
-    const counts = {}
-    misconceptions.forEach(m => { counts[m] = (counts[m] || 0) + 1 })
-    let majorityType = null
-    let majorityCount = 0
-    for (const [type, count] of Object.entries(counts)) {
-      if (count > majorityCount) { majorityType = type; majorityCount = count }
-    }
-    if (majorityCount < 2) return null // no majority — fallback
-    const redirectMap = {
-      'counting-error':           'try-it',
-      'concatenation':            'pre-symbol-addition',
-      'symbol-misunderstanding':  'numeral-discovery',
-    }
-    const target = redirectMap[majorityType]
-    if (!target || target === currentPhase) return null // avoid redirecting to self
-    return target
-  }
-
   return (
-    <QuizLayout title="Addition" subtitle="Choose a level and solve addition questions" onBack={onBack} timer={phase === 'playing' ? timer : null}>
-      {phase === 'welcome' && <div className="welcome-box">
+    <QuizLayout title="Addition" subtitle="Choose a level and solve addition questions" onBack={onBack} timer={shownPhase === 'playing' ? timer : null}>
+      {shownPhase === 'welcome' && <div className="welcome-box">
         <p className="welcome-text">Practice addition!</p>
         <div className="diff-card-grid">
           {[
@@ -51156,7 +51126,7 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
         </div>
       </div>}
 
-      {phase === 'choose-mode' && (
+      {shownPhase === 'choose-mode' && (
         <ChooseModeScreen
           learningCompleted={learningCompleted}
           onChooseLearning={() => {
@@ -51168,7 +51138,7 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
         />
       )}
 
-      {phase === 'learning-level-selection' && (
+      {shownPhase === 'learning-level-selection' && (
         <LearningLevelSelection
           onChooseLevel={(levelKey) => {
             if (levelKey === 'single-digit') {
@@ -51180,7 +51150,7 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
         />
       )}
 
-      {phase === 'mission-card' && (
+      {shownPhase === 'mission-card' && (
         <MissionCard
           title="Today's Mission"
           items={[
@@ -51204,7 +51174,7 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
         />
       )}
 
-      {phase === 'try-it' && (
+      {shownPhase === 'try-it' && (
         <TryItAssessment
           initialCharacter={failedCharacterType}
           onFinished={(charType) => {
@@ -51223,7 +51193,7 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
         />
       )}
 
-      {phase === 'pre-symbol-addition' && (
+      {shownPhase === 'pre-symbol-addition' && (
         <PreSymbolAddition
           initialCharacter={lastCharacterType}
           startAtStageB={preSymbolStartStageB}
@@ -51252,13 +51222,13 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
         />
       )}
 
-      {phase === 'numeral-discovery' && (
+      {shownPhase === 'numeral-discovery' && (
         <NumeralDiscovery
           initialCharacter={lastCharacterType}
           onFinished={() => {
             setMissionCompleted(prev => { const n = [...prev]; n[2] = true; return n; })
             setLearningCompleted(true)
-            try { localStorage.setItem('addition-learning-completed', 'true') } catch {}
+            try { localStorage.setItem('addition-learning-completed', 'true') } catch { /* storage unavailable */ }
             if (isRemediationFlow) {
               setIsRemediationFlow(false)
               setReturnMission(null)
@@ -51280,7 +51250,7 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
         />
       )}
 
-      {phase === 'prediction-placeholder' && (
+      {shownPhase === 'prediction-placeholder' && (
         <LearningContainer>
           <div className="tlf-story-card" style={{ padding: '2.5rem 2rem', maxWidth: '580px', margin: '0 auto' }}>
             <div className="tlf-mission-badge" style={{ backgroundColor: 'rgba(92, 184, 122, 0.12)', color: 'var(--clr-correct)', borderColor: 'rgba(92, 184, 122, 0.2)' }}>PART 2 PREVIEW</div>
@@ -51340,7 +51310,7 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
         </LearningContainer>
       )}
 
-      {phase === 'playing' && <>
+      {shownPhase === 'playing' && <>
         <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.3rem' }}>
           <div className="progress-pill center">Question {questionNumber}/{totalQ}</div>
           {isAdaptive && additionMode === 'standard' && <div className="progress-pill" style={{ background: ADAPT_COLORS[curAdaptLevel], color: '#fff' }}>{ADAPT_LABELS[curAdaptLevel]}</div>}
@@ -51537,7 +51507,7 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
         {results.length > 0 && <ResultsTable results={results} />}
       </>}
 
-      {phase === 'finished' && <div className="welcome-box">
+      {shownPhase === 'finished' && <div className="welcome-box">
         <p className="welcome-text">Quiz complete.</p>
         <p className="final-score">Final score: {score}/{totalQ}</p>
         {isAdaptive && additionMode === 'standard' && <p style={{ fontSize: '0.9rem', color: 'var(--clr-dim)' }}>Reached level: <strong style={{ color: ADAPT_COLORS[curAdaptLevel] }}>{ADAPT_LABELS[curAdaptLevel]}</strong></p>}
