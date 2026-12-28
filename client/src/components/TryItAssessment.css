@@ -132,7 +132,7 @@
   border-radius: 18px;
   border: 2px solid var(--clr-border);
   background-color: var(--clr-surface);
-  color: #F4EDE4;
+  color: var(--clr-text);
   font-family: 'Baloo 2', 'Nunito', sans-serif;
   font-size: 26px;
   font-weight: 700;
