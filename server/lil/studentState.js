@@ -2,10 +2,10 @@ const { User } = require('../auth');
 
 /**
  * Updates a student's gamification state (coins earned and XP gained).
- * 
- * @param {String} userId 
- * @param {Boolean} isCorrect 
- * @param {String} sessionGoal 
+ *
+ * @param {String} userId
+ * @param {Boolean} isCorrect
+ * @param {String} sessionGoal
  * @returns {Promise<Object>} Summary of coins and XP increments
  */
 async function update(userId, isCorrect, sessionGoal = 'standard') {
@@ -29,11 +29,11 @@ async function update(userId, isCorrect, sessionGoal = 'standard') {
 
   const user = await User.findById(userId);
   if (user) {
-    user.coinBalance = (user.coinBalance || 0) + coinsEarned;
-    user.xpScore = (user.xpScore || 0) + xpEarned;
+    user.coins = (user.coins || 0) + coinsEarned;
+    user.xp = (user.xp || 0) + xpEarned;
     await user.save();
-    totalCoins = user.coinBalance;
-    totalXP = user.xpScore;
+    totalCoins = user.coins;
+    totalXP = user.xp;
   }
 
   return {
