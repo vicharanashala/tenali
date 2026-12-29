@@ -25,7 +25,7 @@
       "count": 62
     },
     "react-hooks/refs": {
-      "count": 77
+      "count": 76
     },
     "react-hooks/rules-of-hooks": {
       "count": 6
@@ -101,6 +101,11 @@
       "count": 1
     }
   },
+  "src/apps/ComicAdditionApp.jsx": {
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
   "src/apps/CustomApp.jsx": {
     "no-empty": {
       "count": 4
@@ -125,11 +130,6 @@
   },
   "src/components/HintSystem/HintModal.jsx": {
     "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
-  "src/components/HintSystem/useHints.jsx": {
-    "no-undef": {
       "count": 1
     }
   },
