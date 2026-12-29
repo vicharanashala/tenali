@@ -51366,8 +51366,6 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
           )}
         </div>
         {results.length > 0 && <ResultsTable results={results} />}
-
-        {results.length > 0 && <ResultsTable results={results} />}
       </>}
 
       {shownPhase === 'finished' && <div className="welcome-box">
