@@ -20,7 +20,7 @@ These are what CI actually runs on every PR (see `.github/workflows/test.yml`) �
 - **Client tests:** `cd client && npm test` (see [Frontend Testing](#frontend-testing) below).
 - **Client lint:** `cd client && npm run lint` (blocking in CI — every PR must pass lint; please fix any lint errors you introduce).
 - **Server tests:** `cd server && npm test`.
-- **BKT unit check:** `node server/lib/bkt.test.js`.
+- **BKT unit check:** `cd server && npm run test:bkt` (also runs in `cd server && npm test`).
 - If you fix existing lint issues, run `npx eslint . --prune-suppressions` to remove obsolete entries from `eslint-suppressions.json`.
 
 There is no `npm run format` or root-level `npm run build`/`npm run test` in this repo — don't rely on tooling docs that assume a single unified script at the root; `client/` and `server/` are separate npm packages with their own scripts.
