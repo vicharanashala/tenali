@@ -59,7 +59,6 @@ import LandingPage from './components/LandingPage/LandingPage.jsx'
 import LandingNavbar from './components/LandingPage/LandingNavbar.jsx'
 import { createDynamicWeightBank } from './balanceScaleBank.js';
 import ChooseModeScreen from './components/ChooseModeScreen'
-import LearningContainer from './components/LearningContainer'
 import MissionCard from './components/MissionCard'
 import TryItAssessment from './components/TryItAssessment'
 import PreSymbolAddition from './components/PreSymbolAddition'
@@ -50928,65 +50927,6 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
 
   return (
     <QuizLayout title="Addition" subtitle="Choose a level and solve addition questions" onBack={onBack} timer={shownPhase === 'playing' ? timer : null}>
-      {shownPhase === 'welcome' && <div className="welcome-box">
-        <p className="welcome-text">Practice addition!</p>
-        <div className="diff-card-grid">
-          {[
-            { key: 'easy', name: 'Easy', sub: '1-digit addition' },
-            { key: 'medium', name: 'Medium', sub: '2-digit addition' },
-            { key: 'hard', name: 'Hard', sub: '3-digit addition' },
-            { key: 'extrahard', name: 'Extra Hard', sub: '4-digit addition' },
-            { key: 'adaptive', name: 'Adaptive', sub: 'Dynamic difficulty' },
-          ].map((d) => {
-            const selected = d.key === 'adaptive' ? isAdaptive : (!isAdaptive && difficulty === d.key)
-            return (
-              <div
-                key={d.key}
-                className={`diff-card${selected ? ' selected' : ''}`}
-                onClick={() => {
-                  if (d.key === 'adaptive') {
-                    setIsAdaptive(true)
-                  } else {
-                    setDifficulty(d.key)
-                    setIsAdaptive(false)
-                  }
-                }}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault()
-                    if (d.key === 'adaptive') {
-                      setIsAdaptive(true)
-                    } else {
-                      setDifficulty(d.key)
-                      setIsAdaptive(false)
-                    }
-                  }
-                }}
-              >
-                <span className="diff-card-name">{d.name}</span>
-                <span className="diff-card-sub">{d.sub}</span>
-              </div>
-            )
-          })}
-        </div>
-        <div style={{ marginTop: '12px' }}>
-          <label className="question-count-label">How many questions?</label>
-          <input className="answer-input question-count-input" type="text" value={numQuestions} onChange={(e) => { const v = e.target.value; if (v === '' || /^\d+$/.test(v)) setNumQuestions(v) }} placeholder={String(DEFAULT_TOTAL)} />
-        </div>
-        <div className="button-row" style={{ marginTop: '12px' }}>
-          <button
-            onClick={() => {
-              startQuiz()
-              setPhase('playing')
-            }}
-          >
-            Start Quiz
-          </button>
-        </div>
-      </div>}
-
       {shownPhase === 'choose-mode' && (
         <ChooseModeScreen
           learningCompleted={learningCompleted}
@@ -51111,66 +51051,6 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
             setPhase(adaptiveTarget || 'pre-symbol-addition');
           }}
         />
-      )}
-
-      {shownPhase === 'prediction-placeholder' && (
-        <LearningContainer>
-          <div className="tlf-story-card" style={{ padding: '2.5rem 2rem', maxWidth: '580px', margin: '0 auto' }}>
-            <div className="tlf-mission-badge" style={{ backgroundColor: 'rgba(92, 184, 122, 0.12)', color: 'var(--clr-correct)', borderColor: 'rgba(92, 184, 122, 0.2)' }}>PART 2 PREVIEW</div>
-            <h2 className="tlf-mission-title" style={{ color: 'var(--clr-correct)', fontSize: '1.8rem', marginBottom: '1rem' }}>Coming Soon</h2>
-            <p className="tlf-mission-desc" style={{ maxWidth: '460px', marginBottom: '2rem' }}>
-              Prediction screen will be implemented in Part 2.
-            </p>
-            {window.location.search.includes('debug') && (
-              <div style={{
-                width: '100%',
-                backgroundColor: 'rgba(0, 0, 0, 0.15)',
-                border: '1px dashed var(--clr-border)',
-                borderRadius: '16px',
-                padding: '1.5rem',
-                marginBottom: '2rem',
-                boxSizing: 'border-box',
-                textAlign: 'left'
-              }}>
-                <h4 style={{ margin: '0 0 1rem 0', fontFamily: 'Fredoka, sans-serif', color: 'var(--clr-text)', fontSize: '1.1rem' }}>Milestone Simulator</h4>
-                <p style={{ margin: '0 0 1.25rem 0', color: 'var(--clr-text-soft)', fontSize: '0.88rem', lineHeight: '1.4' }}>
-                  Simulate completing activity blocks to verify that checkmarks animate correctly upon returning to the Mission Card milestone:
-                </p>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                  <button
-                    onClick={() => { setMissionCompleted([false, false, false]); setPhase('mission-card'); }}
-                    style={{ width: '100%', padding: '0.65rem', borderRadius: '8px', fontSize: '0.9rem', cursor: 'pointer', border: '1px solid var(--clr-border)', background: 'transparent', color: 'var(--clr-text)', textAlign: 'left' }}
-                  >
-                    Reset Lesson (All Unchecked)
-                  </button>
-                  <button
-                    onClick={() => { setMissionCompleted([true, false, false]); setPhase('mission-card'); }}
-                    style={{ width: '100%', padding: '0.65rem', borderRadius: '8px', fontSize: '0.9rem', cursor: 'pointer', border: '1px solid var(--clr-accent-soft)', background: 'rgba(232, 134, 74, 0.05)', color: 'var(--clr-text)', textAlign: 'left' }}
-                  >
-                    Completed Block 1: "Let's count"
-                  </button>
-                  <button
-                    onClick={() => { setMissionCompleted([true, true, false]); setPhase('mission-card'); }}
-                    style={{ width: '100%', padding: '0.65rem', borderRadius: '8px', fontSize: '0.9rem', cursor: 'pointer', border: '1px solid var(--clr-accent-soft)', background: 'rgba(232, 134, 74, 0.05)', color: 'var(--clr-text)', textAlign: 'left' }}
-                  >
-                    Completed Block 2: "Put two groups together"
-                  </button>
-                  <button
-                    onClick={() => { setMissionCompleted([true, true, true]); setPhase('mission-card'); }}
-                    style={{ width: '100%', padding: '0.65rem', borderRadius: '8px', fontSize: '0.9rem', cursor: 'pointer', border: '1px solid var(--clr-correct)', background: 'rgba(92, 184, 122, 0.05)', color: 'var(--clr-text)', textAlign: 'left' }}
-                  >
-                    Completed Block 3: "Discover + and =" (All Done)
-                  </button>
-                </div>
-              </div>
-            )}
-            <div className="tlf-story-navigation" style={{ maxWidth: '200px', margin: '0 auto' }}>
-              <button className="tlf-story-btn tlf-story-btn-back" onClick={() => setPhase('mission-card')}>
-                ← Back
-              </button>
-            </div>
-          </div>
-        </LearningContainer>
       )}
 
       {shownPhase === 'playing' && <>
