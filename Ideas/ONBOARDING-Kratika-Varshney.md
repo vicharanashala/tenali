@@ -4,18 +4,18 @@
 
 - **Contributor:** Kratika Varshney (`@Kratikavarshney-16`)
 - **Co-Contributor:** Tanishka Sharma (`@Tanishkaasharmaa`)
-- **Target Repository:** `vicharanashala/tenali` (`main` branch)
-- **Collaborative Feature:** Read Tenali's Mind (`#595`, follow-up to `#101` / `#371`)
+- **Target Repository:** `vicharanashala/tenali`
+- **Primary Feature Contribution:** Read Tenali's Mind (PR [#595](https://github.com/vicharanashala/tenali/pull/595), follow-up to #101 / #371)
 
 ---
 
 ## 1. What is Tenali?
 
-Tenali is an open-source adaptive mathematics learning platform built around interactive puzzles, conceptual learning, multiplayer challenges, and step-by-step explanations. It aims to make mathematics more engaging by moving learners beyond static worksheets and repetitive practice.
+Tenali is an open-source adaptive mathematics learning platform built around interactive puzzles, conceptual learning, multiplayer challenges, and step-by-step explanations. Named after Tenali Raman, a figure remembered for wit and logical reasoning, the platform aims to make mathematics more engaging by moving learners beyond static worksheets and rote memorization.
 
-It primarily serves students looking for engaging, self-paced mathematics practice, educators interested in structured curriculum coverage, and student developers contributing to an open-source educational platform.
+Tenali primarily serves learners looking for engaging, self-paced mathematics practice. It aims to make mathematics more interactive through adaptive questions, visual concept labs, multiplayer challenges, and supplementary learning activities.
 
-Rather than relying entirely on fixed question sets, Tenali generates many mathematics questions dynamically and adjusts difficulty according to the learner's performance. It also provides supplementary activities and interactive learning experiences.
+Rather than relying entirely on fixed question sets, Tenali adapts question difficulty according to each learner's answers. It also provides step-by-step explanations when learners get stuck, visual learning experiences covering topics from arithmetic to linear algebra and calculus, and game-like elements such as live 1-vs-1 duels, badges, and streaks.
 
 ---
 
@@ -25,7 +25,7 @@ As a full-stack system, Tenali connects students, educators, administrators, and
 
 Students can access learning activities as guests or through authenticated accounts. Educators and administrators can work with learning progress and optional proctoring features, while contributors maintain and extend the platform.
 
-The core architecture consists of a Node.js/Express backend (`server/index.js`) and a React 19 + Vite 8 frontend (`client/`).
+The core architecture consists of a Node.js and Express backend (`server/index.js`) and a React 19 + Vite 8 frontend (`client/`).
 
 The major components and their interactions are as follows:
 
@@ -35,17 +35,19 @@ The major components and their interactions are as follows:
 
 - **Adaptive Difficulty and Progress:** The system adjusts quiz difficulty according to the learner's recent performance. This allows learners to progress through questions suited to their current understanding.
 
-- **Database and Persistence:** MongoDB, accessed through Mongoose models, stores information such as user accounts, progress, statistics, and other application data. The system also supports in-memory fallback behaviour in certain situations where MongoDB is unavailable.
+- **Database and Persistence:** MongoDB, accessed through Mongoose, supports application data persistence. MongoDB is optional for local development; when it is unavailable, certain functionality can use in-memory storage. However, data maintained in memory is not preserved between server restarts.
 
 - **Authentication and Sessions:** JWT-based authentication and password hashing support user accounts and protected application functionality. Session and user-state management connect individual interactions with the wider learning experience.
 
-- **Real-Time and Auxiliary Features:** Socket.IO supports multiplayer experiences such as the Battle Arena. The platform also includes a Code Playground and optional proctoring functionality.
+- **Real-Time and Auxiliary Features:** Socket.IO supports multiplayer experiences such as the Battle Arena. The platform also includes a Code Playground, optional proctoring functionality, and interactive deduction games such as Read Tenali's Mind.
 
-- **Deployment:** Contributor changes are integrated into the `main` branch, which deploys to `tenali.fun/summership/`. The bare root domain is served separately through the `tenali-root` branch.
+- **Deployment:** The repository documentation describes `main` as deploying to `tenali.fun/summership/`. The bare root domain is served separately through the `tenali-root` branch, which maintainers update from tested releases.
 
 Overall, Tenali works as an interconnected system: the frontend manages user interactions, the backend processes requests and application logic, the database maintains relevant information, and supporting services provide authentication, real-time communication, and other learning capabilities.
 
 ---
+
+
 
 ## 3. Current State of the Repository — What Has Been Done So Far
 
@@ -83,184 +85,213 @@ The repository already contains a broad range of educational features and suppor
 | Backend | `server/index.js` | Express server and API integration |
 | Backend routes | `server/routes/` | Modular route handling |
 | Database | MongoDB and Mongoose models | Application data persistence |
-| Tests | `server/test/` and frontend test files | Automated testing |
+| Tests | `server/__tests__/`, `server/routes/__tests__/`, `server/hints/__tests__/`, `server/lib/__tests__/`, and frontend test files | Automated testing |
 
 The repository has an established full-stack structure, with different learning activities integrated into a common application. Its existing infrastructure provides a foundation for adding new features and improving the maintainability of the platform.
 
----
 
 ## 4. Gaps Observed in the Code
 
-The following are potential improvement areas identified from the available repository snapshots. They should be checked against the latest `main` branch before being treated as confirmed current issues.
+While reviewing the Tenali repository, I identified several areas where the existing architecture and implementation could be improved. These observations cover the overall platform, including its frontend, backend, database handling, application navigation, and reliability.
 
-### 4.1 In-memory session management
+### 4.1 Frontend Architecture and Component Complexity
 
-**Where:** `server/index.js`
+**Where:** `client/src/App.jsx` and related frontend modules.
 
-**What:** Some application session information is maintained using in-memory JavaScript Maps, including `guessMindSessions` and `reverseSessions`.
+**What:** The main frontend application contains a substantial amount of application-level logic and feature integration. Although the repository has started separating functionality into modules under `client/src/apps/`, some responsibilities remain concentrated in the main application component.
 
-**Why it matters:** Session information can be lost when the server restarts and may not be shared across multiple server instances. Persistent session management would improve reliability and support future scaling.
+**Why it matters:** As Tenali continues to grow and introduce more learning activities, maintaining a large central component can make debugging, testing, and integrating new features more difficult. Better separation of responsibilities would improve maintainability and make individual features easier to work on.
 
-### 4.2 Limited frontend test coverage
+### 4.2 Backend Architecture and Route Organization
 
-**Where:**
-- `client/src/MindReaderApp2.jsx`
-- `client/src/MindReaderApp.jsx`
-- `client/src/ScratchCardModal.jsx`
+**Where:** `server/index.js` and `server/routes/`
 
-**What:** The available implementation includes backend tests, but there appear to be opportunities to expand automated frontend interaction testing.
+**What:** The backend already has modular route files for different application features. However, the main server file still handles several responsibilities, including server configuration, application integration, and endpoints that could be organized into more focused modules.
 
-**Why it matters:** Tests for user interactions, loading states, navigation, and error handling would help prevent regressions when the application is updated.
+**Why it matters:** Keeping too much application logic in the main server file can make the backend harder to navigate and maintain. Separating routes, business logic, and supporting services would improve code organization and make individual features easier to test.
 
-### 4.3 Knowledge-base consistency
+### 4.3 Database Reliability and Persistence
 
-**Where:**
-- `server/data/concepts.json`
-- `server/data/levels.json`
-- `server/data/worlds.json`
-- `server/mindReaderKB.js`
+**Where:** Backend database connection and fallback logic.
 
-**What:** The knowledge base depends on consistently structured concepts, clues, and hints. Missing or inconsistent data can affect the behaviour of the functionality that uses it.
+**What:** MongoDB is optional in the local development setup, and certain functionality can use in-memory storage when the database is unavailable. However, data maintained in memory is not preserved after a server restart.
 
-**Why it matters:** Data consistency is important for correctness and for maintaining a reliable learning experience.
+**Why it matters:** This behaviour is useful during local development, but it can create limitations when functionality depends on persistent data. Developers also need clear visibility into whether the application is using database-backed storage or an in-memory fallback.
 
-### 4.4 Frontend component complexity
+### 4.4 Application Navigation and State Management
 
-**Where:**
-- `client/src/App.jsx`
-- `client/src/MindReaderApp2.jsx`
+**Where:** `client/src/App.jsx`, `client/src/lib/router.js`, and related frontend modules.
 
-**What:** Some frontend responsibilities are concentrated in large components.
+**What:** Tenali uses a mix of full-page navigation, React state, custom events, and browser History API methods instead of a consistent routing approach. Additionally, `handlePopState` does not restore all state required by Learning Journey and Transfer views. The main `App()` component also remains over 3,300 lines long, with significant application-level state and navigation logic.
 
-**Why it matters:** This can make debugging, testing, and future feature development more difficult. Separating reusable UI elements and independent logic would improve maintainability.
+**Why it matters:** These inconsistencies can make browser Back/Forward behaviour unpredictable and increase complexity when maintaining or integrating new features.
 
-### 4.5 Backend route organization
+### 4.5 Error Handling and Observability
 
-**Where:** `server/index.js`
+**Where:** `server/lib/logger.js`, `server/index.js`, `server/routes/`, and `client/src/`.
 
-**What:** Some API integration is handled within the main server file rather than being fully separated into dedicated route modules.
+**What:** Tenali already has backend logging, global Express error middleware, and a health-check endpoint. However, error handling remains inconsistent: some backend errors bypass the central logger or expose raw error messages, while empty frontend `catch` blocks can silently discard failures. The application also lacks external production monitoring and log rotation.
 
-**Why it matters:** Moving related endpoints into dedicated routers would improve code organization, simplify testing, and make future changes easier.
+**Why it matters:** Consistent error handling and better monitoring would make failures easier to identify, simplify debugging, and improve reliability in production.
 
 ---
 
 ## 5. Ideas for the Project
 
-### 5.1 Persistent session management
+The following ideas are proposed improvements based on the repository-wide gaps identified above. They are possible future enhancements, not claims that these changes have already been implemented.
 
-**What:** Introduce persistent session storage instead of relying entirely on in-memory Maps.
+### 5.1 Gradual Frontend Modularization
 
-**Why:** Prevent session loss after server restarts and support multiple backend instances.
+**What:** Gradually separate the main frontend application into smaller, focused components and modules.
 
-**How:** Evaluate MongoDB-backed session storage and introduce suitable expiry and cleanup rules.
+**Why:** Improve maintainability and make individual learning activities easier to develop, test, and debug.
 
-### 5.2 Automated knowledge-base validation
+**How:** Identify independent responsibilities in `App.jsx`, extract reusable components and shared logic, and introduce clear boundaries between application-level navigation and individual feature implementations.
 
-**What:** Introduce schema validation for structured knowledge-base data.
+### 5.2 Improved Backend Modularization
 
-**Why:** Prevent missing fields, duplicate identifiers, and inconsistent references from affecting application functionality.
+**What:** Continue separating backend responsibilities into dedicated route and service modules.
 
-**How:** Define schemas and run validation during testing or builds.
+**Why:** Reduce the complexity of the main server file and make the backend easier to maintain as the platform grows.
 
-### 5.3 Improved automated testing
+**How:** Move feature-specific endpoints into dedicated routers under `server/routes/` and separate business logic into service modules where appropriate. Keep server initialization and configuration separate from feature-level implementation.
 
-**What:** Expand automated frontend and integration tests.
+### 5.3 Improved Database Reliability
 
-**Why:** Protect important user flows from regressions and improve confidence when introducing new functionality.
+**What:** Improve database fallback handling and make persistence limitations more visible.
 
-**How:** Add component and integration tests for user interactions, navigation, loading states, error handling, and API responses.
+**Why:** Help developers identify database connectivity problems and reduce unexpected data loss.
 
-### 5.4 Better debugging and evaluation
+**How:** Introduce structured database-fallback warnings, consistent error handling, and clear separation between temporary in-memory data and persistent database-backed data. Evaluate persistent storage for functionality that requires data to survive restarts.
 
-**What:** Improve the availability of structured diagnostic information for complex application logic.
+### 5.4 Consistent Navigation and State Management
 
-**Why:** Developers should be able to understand why a particular result or behaviour occurred.
+**What:** Establish more consistent navigation and state-management practices across the platform.
 
-**How:** Introduce structured logs and evaluation metrics where appropriate, while keeping development diagnostics separate from user-facing output.
+**Why:** Provide predictable behaviour when users move between different learning activities and application screens.
 
-### 5.5 Modular application architecture
+**How:** Review browser-history handling, identify shared navigation responsibilities, and separate complex feature-specific state from application-level state. Introduce reusable approaches for common navigation and state transitions.
 
-**What:** Gradually separate frontend and backend responsibilities into smaller modules.
+### 5.5 Better Error Handling and Monitoring
 
-**Why:** Improve maintainability as the platform grows.
+**What:** Improve consistency in application-level error handling and extend production observability using the existing logging infrastructure.
 
-**How:** Identify reusable components, move independent logic into dedicated modules, and introduce focused API route files.
+**Why:** Make it easier to identify failures and improve the user experience when APIs, databases, or other services become unavailable.
 
-### 5.6 Improved application reliability
-
-**What:** Strengthen error handling and state management across the platform.
-
-**Why:** Unexpected API responses, network failures, or server interruptions should not unnecessarily disrupt the learner's experience.
-
-**How:** Introduce consistent API error responses, appropriate frontend fallback states, and improved session handling.
-
----
-
+**How:** Standardize API error responses, ensure backend errors consistently use the existing logger, provide appropriate frontend fallback states, and evaluate log rotation, remote log shipping, and external monitoring for production environments.
 ## 6. My Contribution
 
-I am contributing to the collaborative development of the **Read Tenali's Mind** feature alongside Tanishka Sharma.
+I am contributing to the collaborative development of **Read Tenali's Mind** alongside Tanishka Sharma.
 
 We are working on the same feature and share the overall objective of improving its functionality, reliability, and user experience. Our work covers interconnected parts of the implementation rather than two separate versions.
 
-### Contributions made by me
+### 6.1 Mind Reader Inference Engine Improvements
 
-**1. Mind Reader inference engine improvements**
-
-Relevant files:
+**Relevant files:**
 - `server/mindReaderEngine.js`
 - `server/mindReaderKB.js`
-- `server/test_mindreader.js`
+- `server/__tests__/mindReaderEngine.test.js`
 
 My contributions include:
 
-- Improving probability-based candidate updates.
-- Implementing hybrid question scoring using Information Gain and Expected Remaining Candidates.
-- Improving tie-breaking for candidates with similar probabilities.
+- Extracting and improving the Mind Reader inference engine.
+- Implementing hybrid question scoring using Information Gain (IG) and Expected Remaining Candidates (ERC).
+- Improving candidate probability updates and tie-breaking when candidates have similar probabilities.
 - Improving confidence calculations based on answer consistency and contradictions.
 - Adding prediction conditions to avoid premature guesses.
 - Handling similar concepts and missed-question scenarios.
+- Adding automated engine tests covering inference and question-selection behaviour.
 
-**2. You Guess challenge mode**
+The initial knowledge-base work was started by Tanishka, and I built upon that work while improving the inference and question-selection logic.
 
-Relevant files:
-- `server/challengeConfig.js`
-- `server/challengeService.js`
-- `server/mindReaderEvents.js`
-- `server/test_challenge.js`
+### 6.2 You Guess Challenge Mode Backend
 
-My contributions include the backend functionality for the You Guess challenge mode, its configuration, service logic, event handling, and associated tests.
+**Relevant files from the earlier implementation:**
 
-**3. Concept tracking and level progression**
+server/challengeConfig.js
 
-Relevant file:
-- `client/src/MindReaderApp2.jsx`
+server/challengeService.js
 
-My contributions include changes to concept tracking and level progression, including passing previous concept information when starting or retrying levels to help avoid immediate repetition.
+server/mindReaderEvents.js
 
-**4. Knowledge-base and curriculum improvements**
+server/index.js
 
-Relevant files:
+I initially worked on the backend implementation of the You Guess challenge mode, including its configuration, service logic, and event-handling structure through separate challenge modules.
+
+However, the current You Guess implementation in PR #595 uses routes integrated directly into server/index.js. The three earlier modules (challengeConfig.js, challengeService.js, and mindReaderEvents.js) are not loaded by the current implementation and were removed from my reconciled review branch during integration.
+
+### 6.3 Concept Tracking and Level Progression
+
+**Relevant files:**
+- `server/index.js`
+- `client/src/MindReaderApp2.jsx` — PR #595
+
+My contributions included changes to concept tracking and level progression.
+
+- Added server-side tracking to help avoid immediately repeating the last concept selected within a level.
+- Improved the concept-selection fallback logic.
+- Initially worked on passing previous concept information during level starts and retries.
+
+During subsequent review, the client-side concept ID forwarding was disabled to avoid exposing answer-related information. The current non-repetition behaviour relies on server-side tracking rather than exposing the concept ID to the client.
+
+### 6.4 Knowledge-Base and Curriculum Improvements
+
+**Relevant files:**
 - `server/data/concepts.json`
 - `server/data/levels.json`
 - `server/data/worlds.json`
+- `server/mindReaderKB.js`
 
-I contributed updates to concept and curriculum data, including clues, hints, and progression-related information.
+I contributed to the collaborative development and expansion of the Mind Reader curriculum.
 
-**5. Level-selection and feature integration**
+My work included:
 
-Relevant file:
-- `client/src/MindReaderApp2.jsx`
+- Updating concept data and associated educational information.
+- Improving clues and hints for concepts.
+- Contributing to level and world progression data.
+- Supporting consistency between concepts, levels, and their associated curriculum structure.
 
-I also contributed to the initial level-selection interface and related feature integration.
+These files were developed collaboratively. Tanishka created the initial curriculum structure and also made substantial subsequent expansions.
 
-**Co-Contributor Credit — Tanishka Sharma (@Tanishkaasharmaa)**
+### 6.5 Level-Selection and Feature Integration
 
-Built the core Mind Reader and Reverse Mind Reader gameplay experiences, including animations, Risk Meter, results screens, and backend APIs.
+**Relevant file:**
+- `client/src/MindReaderApp2.jsx` — PR #595
 
-Developed the Guess Mind frontend, level map, clue progression, XP system, and interactive avatar components (MindReaderApp2.jsx, MindReader2.css).
+I contributed to the early level-selection integration logic and related state updates within the Mind Reader frontend.
 
-Expanded the curriculum to 84 levels across 7 kingdoms and added educational hints for 152 concepts.
+This included work on connecting level-selection information with the gameplay flow and supporting the progression-related interface. The level map and its later UI refinements were developed further through Tanishka's subsequent work.
 
-Created reusable UI components, integrated illustrated avatars, and implemented sound effects using the Web Audio API.
+### 6.6 Testing and Review Improvements
 
-Improved authentication, backend integration, and code modularity during PR review.
+**Relevant files:**
+- `server/__tests__/mindReaderEngine.test.js`
+- `server/__tests__/mindreader.test.js`
+- `server/index.js`
+
+As part of the review and integration work, I:
+
+- Added 24 automated tests for the Mind Reader inference engine.
+- Extended the Mind Reader route test suite with 5 additional route and authentication tests while retaining the existing tests.
+- Added `.unref()` to the session-pruning timers so they do not unnecessarily keep the Node.js process alive.
+- Reviewed the backend implementation and removed unused challenge modules from my reconciled review branch.
+
+The additional test and cleanup work is present on my `pr-review-fix` branch and is intended for integration into PR #595.
+
+### Co-Contributor Credit — Tanishka Sharma (`@Tanishkaasharmaa`)
+
+Tanishka has made major contributions to the Read Tenali's Mind feature, including:
+
+- Built the core Mind Reader and Reverse Mind Reader gameplay experiences, including animations, Risk Meter, results screens, and backend APIs.
+- Developed the Guess Mind frontend, level map, clue progression, XP system, and interactive avatar components.
+- Created and expanded the curriculum to **84 levels across 7 kingdoms**.
+- Added educational hints for 152 concepts, with the curriculum subsequently expanded to 420 total concepts.
+- Created reusable UI components, integrated illustrated avatars, and implemented sound effects using the Web Audio API.
+- Improved authentication, backend integration, and code modularity during PR review.
+
+
+
+---
+
+
+
