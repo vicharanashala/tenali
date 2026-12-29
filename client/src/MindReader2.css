@@ -1833,7 +1833,9 @@
 
 /* ─── ROYAL MYSTERY ARENA SOLID COLOR THEME (NO GRADIENTS) ─────────────────────────── */
 .royal-mystery-arena {
-  background-color: var(--clr-bg, #302723) !important;
+  --mr-bg: #302723;
+  --mr-card: #302723;
+  background-color: var(--mr-bg) !important;
   color: var(--clr-text, #ede8e3) !important;
   min-height: auto;
   width: 100%;
@@ -2640,6 +2642,147 @@
 @keyframes scratchPromptPulse {
   0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.9; }
   50% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+}
+
+/* ─── SCOPED LIGHT-MODE OVERRIDES FOR READ TENALI'S MIND ─────────────────── */
+[data-theme="light"] .card:has(> .royal-mystery-arena) {
+  background-color: var(--clr-card, #fffdf9) !important;
+}
+
+[data-theme="light"] .royal-mystery-arena {
+  --mr-bg: var(--clr-card, #fffdf9);
+  --mr-card: var(--clr-card, #fffdf9);
+  --tmr-panel: #f5f0eb;
+  --tmr-bubble-bg: #fffdf9;
+  --tmr-surface: #f5f0eb;
+  --tmr-line: rgba(31, 25, 20, 0.18);
+  --tmr-line-soft: rgba(31, 25, 20, 0.12);
+  --tmr-text: #1f1914;
+  --tmr-dim: #5c5047;
+  --tmr-accent: #c86428;
+  background-color: var(--mr-bg) !important;
+  color: #1f1914 !important;
+}
+
+/* Headings & titles */
+[data-theme="light"] .royal-mystery-arena .kingdom-select-title,
+[data-theme="light"] .royal-mystery-arena .kingdom-title-text,
+[data-theme="light"] .royal-mystery-arena .tmr-level-title,
+[data-theme="light"] .royal-mystery-arena .tmr-final-heading {
+  color: #1f1914 !important;
+}
+
+/* Kingdom selection cards */
+[data-theme="light"] .royal-mystery-arena .kingdom-card-outer {
+  background: #f5f0eb !important;
+  border-color: rgba(31, 25, 20, 0.16) !important;
+}
+
+[data-theme="light"] .royal-mystery-arena .kingdom-card-outer:hover {
+  border-color: #c86428 !important;
+}
+
+[data-theme="light"] .royal-mystery-arena .kingdom-title-box {
+  background: #fffdf9 !important;
+}
+
+[data-theme="light"] .royal-mystery-arena .kingdom-subtext-started {
+  color: #c2410c !important;
+}
+
+[data-theme="light"] .royal-mystery-arena .kingdom-subtext-unstarted {
+  color: #5c5047 !important;
+}
+
+/* Cards, speech bubbles, HUD */
+[data-theme="light"] .royal-mystery-arena .mr2-card,
+[data-theme="light"] .royal-mystery-arena .mr2-speech-bubble {
+  background: #fffdf9;
+  border-color: rgba(31, 25, 20, 0.16);
+  color: #1f1914;
+}
+
+[data-theme="light"] .royal-mystery-arena .mr2-hud-pill {
+  background: rgba(31, 25, 20, 0.05);
+  border-color: rgba(31, 25, 20, 0.12);
+  color: #1f1914;
+}
+
+/* Top bar pills (Quit / Back / Hint) & round stepper */
+[data-theme="light"] .royal-mystery-arena .tmr-pill,
+[data-theme="light"] .royal-mystery-arena .tmr-pill-quit {
+  background: #f5f0eb;
+  border-color: rgba(31, 25, 20, 0.2);
+  color: #1f1914;
+}
+
+[data-theme="light"] .royal-mystery-arena .tmr-pill-quit:hover {
+  background: #ebe2d8;
+  border-color: #c86428;
+  color: #1f1914;
+}
+
+[data-theme="light"] .royal-mystery-arena .tmr-step {
+  background: #f5f0eb;
+  border-color: rgba(31, 25, 20, 0.18);
+  color: #4a3f37;
+}
+
+[data-theme="light"] .royal-mystery-arena .tmr-step.is-active {
+  background: rgba(200, 100, 40, 0.12);
+  border-color: #c86428;
+  color: #1f1914;
+}
+
+[data-theme="light"] .royal-mystery-arena .tmr-step.is-done {
+  color: #1f1914;
+}
+
+[data-theme="light"] .royal-mystery-arena .tmr-step-line {
+  background: rgba(31, 25, 20, 0.18);
+}
+
+/* Level cards & nodes */
+[data-theme="light"] .royal-mystery-arena .gm-level-card {
+  background: #f5f0eb;
+  border-color: rgba(31, 25, 20, 0.16);
+  color: #1f1914;
+}
+
+[data-theme="light"] .royal-mystery-arena .gm-level-subtitle {
+  color: #4a3f37;
+}
+
+[data-theme="light"] .royal-mystery-arena .gm-level-node.active-node {
+  color: #1f1914;
+  border-color: #c86428;
+}
+
+/* Candidate choices, hint note, final guess cards */
+[data-theme="light"] .royal-mystery-arena .candidate-quiz-card,
+[data-theme="light"] .royal-mystery-arena .tmr-final-card {
+  background: #f5f0eb;
+  border-color: rgba(31, 25, 20, 0.18);
+  color: #1f1914;
+}
+
+[data-theme="light"] .royal-mystery-arena .candidate-quiz-card:hover,
+[data-theme="light"] .royal-mystery-arena .candidate-quiz-card.card-state-selected,
+[data-theme="light"] .royal-mystery-arena .tmr-final-card:hover {
+  background: rgba(200, 100, 40, 0.12);
+  border-color: #c86428;
+  color: #1f1914;
+}
+
+[data-theme="light"] .royal-mystery-arena .tmr-hint-note {
+  background: rgba(200, 100, 40, 0.1);
+  border-color: rgba(200, 100, 40, 0.35);
+  color: #4a2a12;
+}
+
+[data-theme="light"] .royal-mystery-arena .tmr-circular-hint-btn:disabled {
+  border-color: rgba(31, 25, 20, 0.2);
+  color: #7a6e64;
 }
 
 

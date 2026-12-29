@@ -1262,12 +1262,31 @@ app.get('/api/mindreader/profile', async (req, res) => {
   }
 });
 
+const SKIN_ID_TO_NAME = {
+  classic: 'Classic Tenali',
+  royal: 'Royal Robes',
+  scholar: 'Sage Scholar',
+};
+
 app.post('/api/mindreader/equip', express.json(), async (req, res) => {
   const { skin, title } = req.body;
   try {
     const user = await getOptionalUser(req);
     if (user) {
-      if (skin) user.equippedSkin = skin;
+      if (skin) {
+        const unlocked = Array.isArray(user.unlockedSkins) && user.unlockedSkins.length > 0
+          ? user.unlockedSkins
+          : ['Classic Tenali'];
+        const skinName = SKIN_ID_TO_NAME[skin];
+        if (!skinName && !unlocked.includes(skin)) {
+          return res.status(400).json({ error: 'Unknown skin' });
+        }
+        const resolvedName = skinName || skin;
+        if (!unlocked.includes(resolvedName)) {
+          return res.status(403).json({ error: 'Skin is not unlocked yet' });
+        }
+        user.equippedSkin = skin;
+      }
       if (title) user.equippedTitle = title;
 
       if (!user.isInMemory) {
@@ -1308,14 +1327,8 @@ app.post('/api/mindreader/end', express.json(), async (req, res) => {
         user.lastMindReaderGameDate = todayStr;
       }
 
-      if (cheated) {
-        // No rating change for trickery!
-        user.mrr = user.mrr || 1000;
-      } else if (outcome === 'win') {
-        user.mrr = (user.mrr || 1000) + 20;
-      } else {
-        user.mrr = Math.max(1000, (user.mrr || 1000) - 5);
-      }
+      // Self-reported mode: do not modify MRR rating from client-supplied outcome
+      user.mrr = user.mrr || 1000;
 
       updateUnlockedSkins(user);
 
@@ -1331,10 +1344,8 @@ app.post('/api/mindreader/end', express.json(), async (req, res) => {
       finalGamesToday = user.mindReaderGamesToday;
       finalSkins = user.unlockedSkins;
     } else {
-      // Guest local calculation fallback base
-      const localMrr = 1000;
-      const diff = cheated ? 0 : (outcome === 'win' ? 20 : -5);
-      finalMrr = Math.max(1000, localMrr + diff);
+      // Guest fallback: do not inflate rating from client-supplied outcome
+      finalMrr = 1000;
     }
 
     const mongoose = require('mongoose');
@@ -1817,7 +1828,7 @@ app.get('/api/mindreader/worlds', async (req, res) => {
 
     // Map worlds and add aggregate star counts & kingdom progress
     const worlds = worldsConfig.map((w, idx) => {
-      const isUnlocked = true; // Force unlock every kingdom
+      const isUnlocked = idx === 0 || xp >= (w.requiredUnlockXP || 0) || unlockedWorlds.includes(w.worldId);
 
       // levels in this world
       const levelsInWorld = activeLevelsConfig.filter(lvl => lvl.worldId === w.worldId);
@@ -1919,8 +1930,10 @@ app.post('/api/mindreader/start', express.json(), async (req, res) => {
 
       // Sequential: level N requires level N-1 to be completed in this world
       if (parseInt(levelNum, 10) > 1) {
-        const completedPrev = user.levelProgress.find(
-          lp => lp.levelNum === parseInt(levelNum, 10) - 1 && lp.starsEarned > 0
+        const completedPrev = (user.levelProgress || []).find(
+          lp => lp.levelNum === parseInt(levelNum, 10) - 1 &&
+            lp.starsEarned > 0 &&
+            (lp.worldId ? lp.worldId === targetWorldId : targetWorldId === 'number_kingdom')
         );
         if (!completedPrev) {
           return res.status(403).json({ error: 'Previous level not completed.' });
@@ -1990,7 +2003,6 @@ app.post('/api/mindreader/start', express.json(), async (req, res) => {
       gameId,
       levelNum: parseInt(levelNum, 10),
       levelName,
-      conceptId: selectedConceptId,
       options: levelOptions,
       worldId: targetWorldId,
       clue: firstClue,

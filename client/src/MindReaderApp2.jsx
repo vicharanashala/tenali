@@ -343,10 +343,7 @@ export default function MindReaderApp2({ onBack }) {
           syncGlobalXp(loadedXp);
         }
 
-        let resolvedWorlds = (data.worlds || []).map(w => ({
-          ...w,
-          unlocked: true // Force unlock every kingdom
-        }));
+        let resolvedWorlds = (data.worlds || []);
         setWorlds(resolvedWorlds);
 
         // Determine first uncompleted level
@@ -701,7 +698,7 @@ export default function MindReaderApp2({ onBack }) {
         setGameId(data.gameId);
         setLevelNum(data.levelNum);
         if (data.conceptId) {
-          setCurrentConceptId(data.conceptId);
+          setCurrentConceptId(null);
         }
         setDifficultyTier(data.difficultyTier || 'easy');
         if (data.worldId) {
@@ -1094,7 +1091,7 @@ export default function MindReaderApp2({ onBack }) {
             )}
             {phase === 'worlds' && (
               <>
-                <button style={outlineBtnStyle} onClick={() => setPhase('setup')}>
+                <button style={outlineBtnStyle} onClick={() => { setErrorMsg(''); setPhase('setup'); }}>
                   Setup
                 </button>
                 {onBack && (
@@ -1106,7 +1103,7 @@ export default function MindReaderApp2({ onBack }) {
             )}
             {phase === 'levels' && (
               <>
-                <button style={outlineBtnStyle} onClick={() => setPhase('worlds')}>
+                <button style={outlineBtnStyle} onClick={() => { setErrorMsg(''); setPhase('worlds'); }}>
                   Worlds
                 </button>
                 {onBack && (
@@ -1118,7 +1115,7 @@ export default function MindReaderApp2({ onBack }) {
             )}
             {phase === 'gameover' && (
               <>
-                <button style={outlineBtnStyle} onClick={() => setPhase('levels')}>
+                <button style={outlineBtnStyle} onClick={() => { setErrorMsg(''); setPhase('levels'); }}>
                   Map
                 </button>
                 {onBack && (
@@ -1212,11 +1209,17 @@ export default function MindReaderApp2({ onBack }) {
                       justifyContent: 'space-between',
                       textAlign: 'center',
                       height: '150px',
-                      cursor: 'pointer',
+                      opacity: w.unlocked ? 1 : 0.65,
+                      cursor: w.unlocked ? 'pointer' : 'not-allowed',
                       transition: 'transform 0.2s, border-color 0.2s, box-shadow 0.2s',
                       boxSizing: 'border-box'
                     }}
                     onClick={() => {
+                      if (!w.unlocked) {
+                        setErrorMsg(`World locked. Requires ${w.requiredUnlockXP || 0} XP.`);
+                        return;
+                      }
+                      setErrorMsg('');
                       setActiveWorldIndex(idx);
                       setActiveWorldId(w.worldId);
                       setPhase('levels');
@@ -1247,14 +1250,20 @@ export default function MindReaderApp2({ onBack }) {
 
                     {/* Progress Metrics: X / 12 Levels & ⭐ Stars */}
                     <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', color: 'var(--clr-text-soft)', width: '100%' }}>
-                        <span style={{ color: 'var(--clr-accent)', fontWeight: '700' }}>
-                          {completedLevels} / {totalLevels} Levels
-                        </span>
-                        <span style={{ color: '#f1c40f', fontWeight: '700' }}>
-                          ⭐ {starsCount} / 36
-                        </span>
-                      </div>
+                      {w.unlocked ? (
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', color: 'var(--clr-text-soft)', width: '100%' }}>
+                          <span style={{ color: 'var(--clr-accent)', fontWeight: '700' }}>
+                            {completedLevels} / {totalLevels} Levels
+                          </span>
+                          <span style={{ color: '#f1c40f', fontWeight: '700' }}>
+                            ⭐ {starsCount} / 36
+                          </span>
+                        </div>
+                      ) : (
+                        <div style={{ fontSize: '0.78rem', color: 'var(--clr-text-soft)', fontWeight: '600', textAlign: 'center' }}>
+                          🔒 Requires {w.requiredUnlockXP || 0} XP
+                        </div>
+                      )}
 
                       {/* Animated Kingdom Progress Bar */}
                       <div style={{ width: '100%', height: '8px', background: 'rgba(255, 255, 255, 0.1)', borderRadius: '4px', overflow: 'hidden' }}>

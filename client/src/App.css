@@ -997,8 +997,8 @@
   --font-body: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;  /* Sans-serif for body copy and UI */
 
   /* PRIMARY BACKGROUND COLORS - Dark theme palette */
-  --clr-bg: #302723;           /* Main page background (lighter warm brown) */
-  --clr-card: #302723;          /* Card/modal background (dark brown, matching main bg) */
+  --clr-bg: #1a1614;           /* Main page background (very dark brown) */
+  --clr-card: #2c2622;          /* Card/modal background (dark brown, slightly lighter) */
   --clr-surface: #362f2a;       /* Surface containers, panels (medium dark brown) */
   --clr-input: #3e3631;         /* Input field background (darker brown with slight warmth) */
 

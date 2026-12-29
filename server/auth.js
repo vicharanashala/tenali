@@ -58,6 +58,7 @@ const UserSchema = new mongoose.Schema({
     unlocked: { type: Boolean, default: false }
   }],
   levelProgress: [{
+    worldId: { type: String },
     levelNum: { type: Number, required: true },
     conceptId: { type: String, required: true },
     starsEarned: { type: Number, default: 0 }, // 0 to 3 stars
