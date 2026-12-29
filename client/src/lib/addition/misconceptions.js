@@ -26,6 +26,7 @@ export function resolveAdaptiveRedirect(misconceptions, currentPhase) {
     'symbol-misunderstanding': 'numeral-discovery',
   };
   const target = redirectMap[majorityType];
-  if (!target || target === currentPhase) return null; // avoid redirecting to self
+  const order = ['try-it', 'pre-symbol-addition', 'numeral-discovery'];
+  if (!target || order.indexOf(target) >= order.indexOf(currentPhase)) return null;
   return target;
 }

@@ -69,13 +69,22 @@ describe('resolveAdaptiveRedirect', () => {
     ).toBe('pre-symbol-addition');
   });
 
-  it('redirects symbol-misunderstanding majority to numeral-discovery', () => {
+  it('returns null when symbol-misunderstanding majority would redirect forward from pre-symbol-addition', () => {
     expect(
       resolveAdaptiveRedirect(
         ['symbol-misunderstanding', 'symbol-misunderstanding', 'counting-error'],
         'pre-symbol-addition',
       ),
-    ).toBe('numeral-discovery');
+    ).toBeNull();
+  });
+
+  it('returns null when concatenation majority would redirect forward from try-it', () => {
+    expect(
+      resolveAdaptiveRedirect(
+        ['concatenation', 'concatenation', 'counting-error'],
+        'try-it',
+      ),
+    ).toBeNull();
   });
 
   it('returns null when the majority misconception is not in redirectMap', () => {
