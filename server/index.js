@@ -1481,7 +1481,7 @@ setInterval(() => {
       console.log(`[GuessMind] Evicted expired session: ${gameId}`);
     }
   }
-}, 10 * 60 * 1000);
+}, 10 * 60 * 1000).unref();
 
 
 // In-memory reverse mind reader sessions
@@ -1512,7 +1512,7 @@ setInterval(() => {
       console.log(`[ReverseMindReader] Evicted expired session: ${gameId}`);
     }
   }
-}, 10 * 60 * 1000);
+}, 10 * 60 * 1000).unref();
 
 app.post('/api/game/start', express.json(), async (req, res) => {
   try {
