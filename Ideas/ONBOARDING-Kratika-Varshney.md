@@ -190,7 +190,6 @@ We are working on the same feature and share the overall objective of improving 
 **Relevant files:**
 - `server/mindReaderEngine.js`
 - `server/mindReaderKB.js`
-- `server/__tests__/mindReaderEngine.test.js`
 
 My contributions include:
 
@@ -200,7 +199,6 @@ My contributions include:
 - Improving confidence calculations based on answer consistency and contradictions.
 - Adding prediction conditions to avoid premature guesses.
 - Handling similar concepts and missed-question scenarios.
-- Adding automated engine tests covering inference and question-selection behaviour.
 
 The initial knowledge-base work was started by Tanishka, and I built upon that work while improving the inference and question-selection logic.
 
@@ -261,22 +259,6 @@ These files were developed collaboratively. Tanishka created the initial curricu
 I contributed to the early level-selection integration logic and related state updates within the Mind Reader frontend.
 
 This included work on connecting level-selection information with the gameplay flow and supporting the progression-related interface. The level map and its later UI refinements were developed further through Tanishka's subsequent work.
-
-### 6.6 Testing and Review Improvements
-
-**Relevant files:**
-- `server/__tests__/mindReaderEngine.test.js`
-- `server/__tests__/mindreader.test.js`
-- `server/index.js`
-
-As part of the review and integration work, I:
-
-- Added 24 automated tests for the Mind Reader inference engine.
-- Extended the Mind Reader route test suite with 5 additional route and authentication tests while retaining the existing tests.
-- Added `.unref()` to the session-pruning timers so they do not unnecessarily keep the Node.js process alive.
-- Reviewed the backend implementation and removed unused challenge modules from my reconciled review branch.
-
-The additional test and cleanup work is present on my `pr-review-fix` branch and is intended for integration into PR #595.
 
 ### Co-Contributor Credit — Tanishka Sharma (`@Tanishkaasharmaa`)
 
