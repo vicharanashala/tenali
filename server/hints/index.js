@@ -335,10 +335,10 @@ router.post('/unlock', async (req, res) => {
       const updatedUser = await auth.User.findOneAndUpdate(
         { _id: caller.id, coins: { $gte: cost } },
         {
-          $inc: { xp: -cost, coins: -cost, coinBalance: -cost, xpScore: -cost },
+          $inc: { xp: -cost, coins: -cost },
           $push: { hintLogs: { concept, questionId, level: levelNum, unlockedAt: new Date() } }
         },
-        { new: true, select: 'xp coins coinBalance xpScore' }
+        { new: true, select: 'xp coins' }
       );
 
       const balance = updatedUser ? updatedUser.xp : Math.max(0, user.xp - cost);
