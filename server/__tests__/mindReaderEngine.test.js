@@ -1,5 +1,7 @@
 'use strict';
 
+import { describe, it, expect } from 'vitest';
+
 // Independent unit tests for server/mindReaderEngine.js
 
 const { QUESTIONS, CONCEPTS } = require('../mindReaderKB');

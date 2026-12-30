@@ -1,5 +1,7 @@
 'use strict';
 
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+
 // Regression & security tests for Read Tenali's Mind API routes:
 //   - POST /api/mindreader/start   (no conceptId leak, locked world, worldId-scoped level unlock)
 //   - GET  /api/mindreader/worlds  (unlocked reflects user XP)
