@@ -99,6 +99,31 @@ function playConfettiSound() {
   }
 }
 
+const playLevelFailSound = () => {
+  try {
+    if (typeof window === 'undefined') return;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    [440, 392, 330].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + i * 0.11);
+      gain.gain.setValueAtTime(0.16, now + i * 0.11);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.18);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + i * 0.11);
+      osc.stop(now + i * 0.11 + 0.2);
+    });
+  } catch {
+    // Ignore audio playback errors (e.g., blocked autoplay or jsdom)
+  }
+};
+
 /* ─── Inline icons (kept local so the board has no icon-font dependency) ─── */
 
 function ChevronLeftIcon() {
@@ -168,6 +193,18 @@ const STUDENT_REACTION = {
   confident:     'determined'
 };
 
+export const FAILURE_TITLES = [
+  "So Close!",
+  "Almost Had It!",
+  "Stumped!",
+  "Plot Twist!",
+  "Nice Try!",
+  "Tricky One, Huh?",
+  "The Secret Escapes!",
+  "Tenali Keeps His Secret!",
+  "Good Guess, Wrong Secret!",
+];
+
 export default function MindReaderApp2({ onBack }) {
   // Game Phase: 'setup' | 'worlds' | 'levels' | 'playing' | 'gameover'
   const [phase, setPhase] = useState('setup');
@@ -227,6 +264,7 @@ export default function MindReaderApp2({ onBack }) {
   const [xpBreakdown, setXpBreakdown] = useState(null);
   const [xpStep, setXpStep] = useState(0);
   const [starTip, setStarTip] = useState('');
+  const [failureTitle, setFailureTitle] = useState(FAILURE_TITLES[0]);
   const [isHoveringNextLevel, setIsHoveringNextLevel] = useState(false);
 
   // Clues history navigation & review
@@ -882,6 +920,17 @@ export default function MindReaderApp2({ onBack }) {
           let nextXp = xp;
           if (data.reward && data.reward.authenticated && typeof data.reward.xp === 'number') {
             nextXp = data.reward.xp;
+          } else if (prevStars > 0) {
+            // Guest replay of a previously beaten level within this session awards 0 XP
+            nextXp = xp;
+            setXpEarned(0);
+            setXpBreakdown({
+              baseXp: 0,
+              noHintBonus: 0,
+              streakBonus: 0,
+              streak: 0,
+              isReplay: true
+            });
           } else if (data.xpEarned) {
             nextXp = xp + data.xpEarned;
           }
@@ -912,6 +961,8 @@ export default function MindReaderApp2({ onBack }) {
             setWrongGuessFeedback("❌ Not quite! That's not the secret concept. Try reading another clue or guessing again!");
           } else {
             setActualConcept('');
+            setFailureTitle(FAILURE_TITLES[Math.floor(Math.random() * FAILURE_TITLES.length)]);
+            playLevelFailSound();
             setTenaliSpeech("All 5 clues are completed. Review the educational revision card below!");
             setPhase('gameover');
           }
@@ -1665,7 +1716,7 @@ export default function MindReaderApp2({ onBack }) {
         <div className="gm-container" style={{ minHeight: 'auto', gap: '8px', width: '100%', maxWidth: '440px', padding: '10px 15px' }}>
           {/* Centered Display Heading */}
           <h2 style={{ fontFamily: 'var(--font-display)', color: 'var(--clr-text)', fontSize: '2.2rem', margin: '15px 0 2px 0', textAlign: 'center', fontWeight: 'bold' }}>
-            {isCorrectGuess ? '🎉 Victory!' : 'Level Complete'}
+            {isCorrectGuess ? '🎉 Victory!' : failureTitle}
           </h2>
           {isCorrectGuess && actualConcept && (
             <p style={{ fontSize: '0.95rem', color: 'var(--clr-text-soft)', margin: '0 0 8px 0', textAlign: 'center' }}>
@@ -1727,7 +1778,7 @@ export default function MindReaderApp2({ onBack }) {
               {/* Step 1: Base XP */}
               {xpStep >= 1 && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', animation: 'gm-fade-in 0.3s ease-out' }}>
-                  <span style={{ color: 'var(--clr-text-soft)' }}>🪙 {xpBreakdown.isReplay ? 'Replay Base XP (30%):' : 'Base XP:'}</span>
+                  <span style={{ color: 'var(--clr-text-soft)' }}>🪙 {xpBreakdown.isReplay ? 'Replay Base XP:' : 'Base XP:'}</span>
                   <span style={{ fontWeight: 'bold', color: 'var(--clr-text)' }}>+{xpBreakdown.baseXp} XP</span>
                 </div>
               )}
@@ -1760,69 +1811,71 @@ export default function MindReaderApp2({ onBack }) {
 
           {/* Side-by-Side Action Buttons Flow */}
           <div style={{ display: 'flex', gap: '12px', marginTop: '15px', width: '100%' }}>
-            <button
-              style={{
-                flex: 1,
-                background: 'rgba(255, 255, 255, 0.06)',
-                color: 'var(--clr-text)',
-                borderRadius: '12px',
-                border: '1px solid var(--clr-border)',
-                padding: '12px 16px',
-                fontSize: '0.92rem',
-                fontWeight: '700',
-                cursor: 'pointer',
-                boxSizing: 'border-box'
-              }}
-              onClick={() => {
-                handleStartLevel(levelNum, currentConceptId);
-              }}
-            >
-              Retry
-            </button>
-
             {isCorrectGuess ? (
-              <div style={{ flex: 1, position: 'relative' }}>
-                {starsEarned < 3 && isHoveringNextLevel && (
-                  <div className="mr2-star-tooltip">
-                    <strong>How to get 3 stars:</strong><br />
-                    {starTip || "Select the secret concept in candidate choices across all 5 rounds!"}
-                  </div>
-                )}
+              <>
                 <button
                   style={{
-                    width: '100%',
-                    background: 'var(--clr-accent)',
+                    flex: 1,
+                    background: 'rgba(255, 255, 255, 0.06)',
                     color: 'var(--clr-text)',
                     borderRadius: '12px',
-                    border: 'none',
+                    border: '1px solid var(--clr-border)',
                     padding: '12px 16px',
                     fontSize: '0.92rem',
                     fontWeight: '700',
                     cursor: 'pointer',
-                    boxSizing: 'border-box',
-                    boxShadow: '0 4px 14px rgba(232, 134, 74, 0.3)'
+                    boxSizing: 'border-box'
                   }}
-                  onMouseEnter={() => setIsHoveringNextLevel(true)}
-                  onMouseLeave={() => setIsHoveringNextLevel(false)}
                   onClick={() => {
-                    const completedLvl = levelNum;
-                    const nextLvl = levelNum + 1;
-                    setAnimatingFrom(completedLvl);
-                    setAnimatingTo(nextLvl);
-                    setLevelNum(nextLvl);
-                    setPhase('levels');
-                    playSound('plane');
+                    handleStartLevel(levelNum, currentConceptId);
                   }}
                 >
-                  Next Level
+                  Retry
                 </button>
-              </div>
+
+                <div style={{ flex: 1, position: 'relative' }}>
+                  {starsEarned < 3 && isHoveringNextLevel && (
+                    <div className="mr2-star-tooltip">
+                      <strong>How to get 3 stars:</strong><br />
+                      {starTip || "Select the secret concept in candidate choices across all 5 rounds!"}
+                    </div>
+                  )}
+                  <button
+                    style={{
+                      width: '100%',
+                      background: 'var(--clr-accent)',
+                      color: 'var(--clr-text)',
+                      borderRadius: '12px',
+                      border: 'none',
+                      padding: '12px 16px',
+                      fontSize: '0.92rem',
+                      fontWeight: '700',
+                      cursor: 'pointer',
+                      boxSizing: 'border-box',
+                      boxShadow: '0 4px 14px rgba(232, 134, 74, 0.3)'
+                    }}
+                    onMouseEnter={() => setIsHoveringNextLevel(true)}
+                    onMouseLeave={() => setIsHoveringNextLevel(false)}
+                    onClick={() => {
+                      const completedLvl = levelNum;
+                      const nextLvl = levelNum + 1;
+                      setAnimatingFrom(completedLvl);
+                      setAnimatingTo(nextLvl);
+                      setLevelNum(nextLvl);
+                      setPhase('levels');
+                      playSound('plane');
+                    }}
+                  >
+                    Next Level
+                  </button>
+                </div>
+              </>
             ) : (
               <button
                 style={{
                   flex: 1,
                   background: 'var(--clr-accent)',
-                  color: 'var(--clr-text)',
+                  color: '#fff',
                   borderRadius: '12px',
                   border: 'none',
                   padding: '12px 16px',

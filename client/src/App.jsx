@@ -95,7 +95,6 @@ import { Line } from 'react-chartjs-2'
 import './App.css'
 import { TenaliAvatar } from './TenaliAvatar'
 import MindReaderApp2 from './MindReaderApp2'
-import { MindReaderApp } from './MindReaderApp'
 import TreasureHuntApp from './treasurehunt/TreasureHuntApp.jsx'
 import EnhancedMathDetectiveApp from './detective-app'
 import GlossaryText from './components/GlossaryText'
@@ -41335,11 +41334,7 @@ function TenthApp({ onBack }) {
 }
 
 function MindReaderWrapper({ onBack }) {
-  const [subMode, setSubMode] = useState('you'); // 'you' | 'tenali'
-  if (subMode === 'tenali') {
-    return <MindReaderApp onBack={() => setSubMode('you')} />;
-  }
-  return <MindReaderApp2 onBack={onBack} onSwitchMode={() => setSubMode('tenali')} />;
+  return <MindReaderApp2 onBack={onBack} />;
 }
 
 
@@ -44571,8 +44566,7 @@ function App() {
     language: LanguageDashboard,   // Language Puzzles Dashboard
     randommix: RandomMixApp,       // Random Mix (adaptive)
     custom: ExtractedCustomApp,    // Custom lesson builder
-    mindreader: MindReaderWrapper,     // Tenali Mind Reader wrapper
-    mindreader_tenali: MindReaderApp, // Tenali guesses
+    mindreader: MindReaderWrapper,     // Read Tenali's Mind
     mindreader_you: MindReaderApp2,   // You guess
     gym: GymApp,                   // Unified adaptive Gym — bundles all 7 below
     curiosity: CuriosityApp,       // Curiosity Mode — experiment with "what if" variations

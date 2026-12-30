@@ -314,7 +314,7 @@ describe('Mind Reader security & progression regressions', () => {
     expect(advRes.body.worldId).toBe('advanced_mathematics');
   });
   describe('POST /api/mindreader/submit-guess (XP flow)', () => {
-    it('awards and persists XP for authenticated first-time wins and applies 30% base XP on replays', async () => {
+    it('awards and persists XP for authenticated first-time wins and strictly 0 XP on replays', async () => {
       const user = makeFakeUser({
         username: 'mr_xp_flow_user',
         xp: 400,
@@ -343,6 +343,7 @@ describe('Mind Reader security & progression regressions', () => {
 
       expect(win1.status).toBe(200);
       expect(win1.body.correct).toBe(true);
+      expect(win1.body.starsEarned).toBe(3);
       expect(win1.body.reward.authenticated).toBe(true);
       // 100 base + 30 no-hint bonus = 130 XP -> 400 + 130 = 530 XP (unlocks arithmetic_kingdom at 500 XP)
       expect(win1.body.xpEarned).toBe(130);
@@ -351,7 +352,7 @@ describe('Mind Reader security & progression regressions', () => {
       expect(user.save).toHaveBeenCalledTimes(1);
       expect(user.worldProgress.some(wp => wp.worldId === 'arithmetic_kingdom' && wp.unlocked)).toBe(true);
 
-      // Replay of same level with a fresh concept selection awards 30% base XP (30) + no-hint (30) + streak bonus (20) = 80 XP
+      // Replay of same previously beaten level must award strictly 0 XP
       const replayUser = makeFakeUser({
         username: 'mr_xp_replay_user',
         xp: 530,
@@ -379,9 +380,226 @@ describe('Mind Reader security & progression regressions', () => {
       expect(win2.status).toBe(200);
       expect(win2.body.correct).toBe(true);
       expect(win2.body.reward.xpBreakdown.isReplay).toBe(true);
-      expect(win2.body.reward.xpBreakdown.baseXp).toBe(30);
-      expect(win2.body.reward.xp).toBe(610); // 530 + 30 base + 30 no-hint + 20 streak
+      expect(win2.body.reward.xpBreakdown.baseXp).toBe(0);
+      expect(win2.body.xpEarned).toBe(0);
+      expect(win2.body.reward.xp).toBe(530);
       expect(replayUser.save).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps user.xp identical when the same authenticated user beats Level 1 twice in a row via the real route', async () => {
+      const user = makeFakeUser({
+        username: 'mr_two_run_replay_user',
+        xp: 0,
+        guessMindWinStreak: 0,
+        levelProgress: [],
+      });
+      vi.spyOn(auth.User, 'findById').mockResolvedValue(user);
+      vi.spyOn(auth.MindReaderAnalytic, 'create').mockResolvedValue({});
+      const token = makeToken(user._id, user.username);
+
+      // Run 1: fresh Level 1 clear (concept pool starts at "Whole Numbers")
+      const start1 = await request(app)
+        .post('/api/mindreader/start')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ worldId: 'number_kingdom', levelNum: 1 });
+      expect(start1.status).toBe(200);
+
+      const win1 = await request(app)
+        .post('/api/mindreader/submit-guess')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ gameId: start1.body.gameId, guess: 'Whole Numbers' });
+      expect(win1.status).toBe(200);
+      expect(win1.body.correct).toBe(true);
+      expect(win1.body.xpEarned).toBe(130);
+      const xpAfterFirstWin = user.xp;
+      expect(xpAfterFirstWin).toBe(130);
+      expect(user.levelProgress).toHaveLength(1);
+      expect(user.levelProgress[0]).toMatchObject({
+        worldId: 'number_kingdom',
+        levelNum: 1,
+        starsEarned: 3,
+      });
+
+      // Run 2: replay Level 1 as the exact same user (concept pool advances to "Integer")
+      const start2 = await request(app)
+        .post('/api/mindreader/start')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ worldId: 'number_kingdom', levelNum: 1 });
+      expect(start2.status).toBe(200);
+
+      const win2 = await request(app)
+        .post('/api/mindreader/submit-guess')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ gameId: start2.body.gameId, guess: 'Integers' });
+      expect(win2.status).toBe(200);
+      expect(win2.body.correct).toBe(true);
+      expect(win2.body.reward.xpBreakdown.isReplay).toBe(true);
+      expect(win2.body.xpEarned).toBe(0);
+      expect(user.xp).toBe(xpAfterFirstWin);
+    });
+
+    it('calculates stars strictly from server session state when roundSelections is omitted (0 hints=3, 1 hint=2, 2 hints=1)', async () => {
+      vi.spyOn(auth.MindReaderAnalytic, 'create').mockResolvedValue({});
+
+      // Case A: 0 hints, 0 wrong guesses, no roundSelections -> 3 stars
+      const userA = makeFakeUser({ username: 'mr_stars_0hint', xp: 0, levelProgress: [] });
+      vi.spyOn(auth.User, 'findById').mockResolvedValueOnce(userA).mockResolvedValueOnce(userA);
+      const tokenA = makeToken(userA._id, userA.username);
+      const startA = await request(app)
+        .post('/api/mindreader/start')
+        .set('Authorization', `Bearer ${tokenA}`)
+        .send({ worldId: 'number_kingdom', levelNum: 1 });
+      const winA = await request(app)
+        .post('/api/mindreader/submit-guess')
+        .set('Authorization', `Bearer ${tokenA}`)
+        .send({ gameId: startA.body.gameId, guess: 'Whole Numbers' });
+      expect(winA.status).toBe(200);
+      expect(winA.body.correct).toBe(true);
+      expect(winA.body.starsEarned).toBe(3);
+
+      // Case B: 1 hint used, no roundSelections -> 2 stars (NOT 3)
+      const userB = makeFakeUser({ username: 'mr_stars_1hint', xp: 0, levelProgress: [] });
+      vi.spyOn(auth.User, 'findById').mockResolvedValueOnce(userB).mockResolvedValueOnce(userB);
+      const tokenB = makeToken(userB._id, userB.username);
+      const startB = await request(app)
+        .post('/api/mindreader/start')
+        .set('Authorization', `Bearer ${tokenB}`)
+        .send({ worldId: 'number_kingdom', levelNum: 1 });
+      await request(app).post('/api/mindreader/use-hint').send({ gameId: startB.body.gameId });
+      const winB = await request(app)
+        .post('/api/mindreader/submit-guess')
+        .set('Authorization', `Bearer ${tokenB}`)
+        .send({ gameId: startB.body.gameId, guess: 'Whole Numbers' });
+      expect(winB.status).toBe(200);
+      expect(winB.body.correct).toBe(true);
+      expect(winB.body.starsEarned).toBe(2);
+
+      // Case C: 2 hints used, no roundSelections -> 1 star (NOT 3)
+      const userC = makeFakeUser({ username: 'mr_stars_2hint', xp: 0, levelProgress: [] });
+      vi.spyOn(auth.User, 'findById').mockResolvedValueOnce(userC).mockResolvedValueOnce(userC);
+      const tokenC = makeToken(userC._id, userC.username);
+      const startC = await request(app)
+        .post('/api/mindreader/start')
+        .set('Authorization', `Bearer ${tokenC}`)
+        .send({ worldId: 'number_kingdom', levelNum: 1 });
+      await request(app).post('/api/mindreader/use-hint').send({ gameId: startC.body.gameId });
+      await request(app).post('/api/mindreader/use-hint').send({ gameId: startC.body.gameId });
+      const winC = await request(app)
+        .post('/api/mindreader/submit-guess')
+        .set('Authorization', `Bearer ${tokenC}`)
+        .send({ gameId: startC.body.gameId, guess: 'Whole Numbers' });
+      expect(winC.status).toBe(200);
+      expect(winC.body.correct).toBe(true);
+      expect(winC.body.starsEarned).toBe(1);
+    });
+
+    it('rejects concurrent duplicate submit-guess requests with 409 Conflict and releases lock on wrong guess', async () => {
+      const user = makeFakeUser({
+        username: 'mr_race_lock_user',
+        xp: 0,
+        guessMindWinStreak: 0,
+        levelProgress: [],
+      });
+      const findSpy = vi.spyOn(auth.User, 'findById').mockResolvedValue(user);
+      vi.spyOn(auth.MindReaderAnalytic, 'create').mockResolvedValue({});
+      const token = makeToken(user._id, user.username);
+
+      const startRes = await request(app)
+        .post('/api/mindreader/start')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ worldId: 'number_kingdom', levelNum: 1 });
+      expect(startRes.status).toBe(200);
+      const gameId = startRes.body.gameId;
+
+      // Gate only the first submit-guess findById call so the concurrent request hits isScoring === true
+      let releaseLookup;
+      const lookupGate = new Promise(resolve => { releaseLookup = resolve; });
+      findSpy.mockImplementationOnce(async () => {
+        await lookupGate;
+        return user;
+      });
+
+      // Fire first wrong guess immediately (supertest starts the HTTP call when .then is invoked)
+      const firstPromise = new Promise((resolve, reject) => {
+        request(app)
+          .post('/api/mindreader/submit-guess')
+          .set('Authorization', `Bearer ${token}`)
+          .send({ gameId, guess: 'Wrong Answer' })
+          .end((err, res) => (err ? reject(err) : resolve(res)));
+      });
+
+      // Give event loop a tick so first request acquires isScoring lock and awaits findById
+      await new Promise(resolve => setTimeout(resolve, 25));
+
+      // Concurrent second request must get 409 Conflict
+      const concurrentRes = await request(app)
+        .post('/api/mindreader/submit-guess')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ gameId, guess: 'Whole Numbers' });
+      expect(concurrentRes.status).toBe(409);
+
+      // Release first request (wrong guess with clues remaining -> lock must be released)
+      releaseLookup();
+      const firstRes = await firstPromise;
+      expect(firstRes.status).toBe(200);
+      expect(firstRes.body.correct).toBe(false);
+      expect(firstRes.body.cluesRemaining).toBe(true);
+
+      // Subsequent winning guess succeeds and gets fewer than 3 stars due to the prior wrong guess
+      const followUpRes = await request(app)
+        .post('/api/mindreader/submit-guess')
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          gameId,
+          guess: 'Whole Numbers',
+          // Even forged roundSelections with all 5 rounds must NOT grant 3 stars
+          roundSelections: { 0: ['Whole Numbers'], 1: ['Whole Numbers'], 2: ['Whole Numbers'], 3: ['Whole Numbers'], 4: ['Whole Numbers'] },
+        });
+      expect(followUpRes.status).toBe(200);
+      expect(followUpRes.body.correct).toBe(true);
+      expect(followUpRes.body.starsEarned).toBe(2);
+    });
+
+    it('awards XP only once when 3 simultaneous correct guesses fire via Promise.all and rejects duplicates with 409', async () => {
+      const user = makeFakeUser({
+        username: 'mr_promise_all_user',
+        xp: 0,
+        guessMindWinStreak: 0,
+        levelProgress: [],
+      });
+      const findSpy = vi.spyOn(auth.User, 'findById').mockResolvedValue(user);
+      vi.spyOn(auth.MindReaderAnalytic, 'create').mockResolvedValue({});
+      const token = makeToken(user._id, user.username);
+
+      const startRes = await request(app)
+        .post('/api/mindreader/start')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ worldId: 'number_kingdom', levelNum: 1 });
+      expect(startRes.status).toBe(200);
+      const gameId = startRes.body.gameId;
+
+      // Delay DB lookup on the winning request so all 3 requests overlap in flight
+      findSpy.mockImplementation(async () => {
+        await new Promise(resolve => setTimeout(resolve, 40));
+        return user;
+      });
+
+      const sendGuess = () =>
+        request(app)
+          .post('/api/mindreader/submit-guess')
+          .set('Authorization', `Bearer ${token}`)
+          .send({ gameId, guess: 'Whole Numbers' });
+
+      const results = await Promise.all([sendGuess(), sendGuess(), sendGuess()]);
+      const okResults = results.filter(r => r.status === 200);
+      const conflictResults = results.filter(r => r.status === 409);
+
+      expect(okResults).toHaveLength(1);
+      expect(conflictResults).toHaveLength(2);
+      expect(okResults[0].body.correct).toBe(true);
+      expect(okResults[0].body.xpEarned).toBe(130);
+      expect(user.xp).toBe(130);
+      expect(user.save).toHaveBeenCalledTimes(1);
     });
 
     it('returns xpEarned with reward.authenticated: false for guest wins', async () => {

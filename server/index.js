@@ -1470,7 +1470,9 @@ class GuessMindSession {
     this.clueIndex = 0; // starts at Clue 1 (index 0)
     this.hintsRemaining = 3;
     this.hintsUsed = 0;
+    this.incorrectGuesses = 0;
     this.guessed = false;
+    this.isScoring = false;
     this.createdAt = new Date();
   }
 }
@@ -2091,207 +2093,230 @@ app.post('/api/mindreader/submit-guess', express.json(), async (req, res) => {
     return res.status(404).json({ error: 'Game session not found or expired' });
   }
 
-  const concept = session.selectedConcept;
-  
-  const flexNormalize = (str) => {
-    if (!str) return '';
-    return str
-      .toLowerCase()
-      .replace(/\([^)]*\)/g, '')
-      .replace(/[^a-z0-9]/g, '')
-      .replace(/s$/, '');
-  };
+  // Acquire atomic lock synchronously before the first await to prevent double-XP races
+  if (session.isScoring) {
+    return res.status(409).json({ error: 'Guess is already being processed.' });
+  }
+  session.isScoring = true;
 
-  const normalizedGuess = flexNormalize(guess);
-  const normalizedConceptName = flexNormalize(concept.name);
-
-  const isCorrect = normalizedGuess === normalizedConceptName;
-  const cluesRemaining = session.clueIndex < 4;
-  
-  let starsEarned = 0;
-  let mrrChange = -5;
-  let xpEarned = 0;
-  let xpBreakdown = null;
-  let starTip = '';
-  let user = null;
-
+  let shouldDeleteSession = false;
   try {
-    user = await getOptionalUser(req);
-  } catch (err) {
-    console.error('[GuessMind] Error loading user profile:', err);
-  }
-
-  if (isCorrect) {
-    // Option 1 Star Evaluation: candidate selection consistency across all 5 rounds (R1-R5)
-    let targetCount = 0;
-    const { roundSelections } = req.body;
-    if (roundSelections && typeof roundSelections === 'object') {
-      for (let rIdx = 0; rIdx < 5; rIdx++) {
-        const picks = roundSelections[rIdx] || roundSelections[rIdx.toString()] || [];
-        if (Array.isArray(picks) && picks.some(p => flexNormalize(p) === normalizedConceptName)) {
-          targetCount++;
-        }
-      }
-    } else {
-      targetCount = 5; // fallback
-    }
-
-    if (targetCount >= 5) {
-      starsEarned = 3;
-    } else if (targetCount >= 3) {
-      starsEarned = 2;
-    } else {
-      starsEarned = 1;
-    }
-
-    if (starsEarned < 3) {
-      starTip = "To get 3 stars, select the secret concept in candidate choices across all 5 rounds!";
-    }
-
-    // Calculate MRR
-    mrrChange = Math.max(5, 10 + (2 * targetCount) - (3 * session.hintsUsed));
-
-    // Calculate dynamic XP based on World/Kingdom Difficulty
-    let baseXp = 100;
-    const targetWorldId = session.worldId || 'number_kingdom';
-    switch (targetWorldId) {
-      case 'number_kingdom': baseXp = 100; break;
-      case 'arithmetic_kingdom': baseXp = 120; break;
-      case 'geometry_kingdom': baseXp = 140; break;
-      case 'algebra_kingdom': baseXp = 160; break;
-      case 'advanced_mathematics': baseXp = 180; break;
-      case 'coordinate_calculus': baseXp = 200; break;
-      case 'data_logic': baseXp = 220; break;
-      default: baseXp = 100; break;
-    }
-
-    const isReplay = user && user.levelProgress.some(lp => (lp.worldId ? lp.worldId === targetWorldId : targetWorldId === 'number_kingdom') && lp.levelNum === session.levelNum);
-    const resolvedBaseXp = isReplay ? Math.round(baseXp * 0.3) : baseXp;
-
-    // No-Hint bonus
-    const noHintBonus = session.hintsUsed === 0 ? 30 : 0;
-
-    // Win Streak logic
-    let streakBonus = 0;
-    let currentStreak = 0;
-    if (user) {
-      user.guessMindWinStreak = (user.guessMindWinStreak || 0) + 1;
-      currentStreak = user.guessMindWinStreak;
-      if (currentStreak >= 5) {
-        streakBonus = 50;
-      } else if (currentStreak === 4) {
-        streakBonus = 40;
-      } else if (currentStreak === 3) {
-        streakBonus = 30;
-      } else if (currentStreak === 2) {
-        streakBonus = 20;
-      }
-    } else {
-      currentStreak = 1; // Fallback for guest users
-    }
-
-    xpEarned = resolvedBaseXp + noHintBonus + streakBonus;
-
-    xpBreakdown = {
-      baseXp: resolvedBaseXp,
-      noHintBonus,
-      streakBonus,
-      streak: currentStreak,
-      isReplay
+    const concept = session.selectedConcept;
+    
+    const flexNormalize = (str) => {
+      if (!str) return '';
+      return str
+        .toLowerCase()
+        .replace(/\([^)]*\)/g, '')
+        .replace(/[^a-z0-9]/g, '')
+        .replace(/s$/, '');
     };
-  }
 
-  let finalMrr = 1000;
-  let finalXp = 0;
-  let authenticated = false;
+    const normalizedGuess = flexNormalize(guess);
+    const normalizedConceptName = flexNormalize(concept.name);
 
-  if (user) {
-    authenticated = true;
-    if (!isCorrect && !cluesRemaining) {
-      user.guessMindWinStreak = 0; // Reset streak on level failure
+    const isCorrect = normalizedGuess === normalizedConceptName;
+    const cluesRemaining = session.clueIndex < 4;
+    if (!isCorrect) {
+      session.incorrectGuesses = (session.incorrectGuesses || 0) + 1;
     }
-    user.mrr = Math.max(1000, (user.mrr || 1000) + mrrChange);
-    user.xp = (user.xp || 0) + xpEarned;
+    
+    let starsEarned = 0;
+    let mrrChange = -5;
+    let xpEarned = 0;
+    let xpBreakdown = null;
+    let starTip = '';
+    let user = null;
 
-    // Update levelProgress with worldId scope
-    const targetWorldId = session.worldId || 'number_kingdom';
-    const prevRecord = user.levelProgress.find(lp => {
-      if (lp.worldId) return lp.worldId === targetWorldId && lp.levelNum === session.levelNum;
-      return targetWorldId === 'number_kingdom' && lp.levelNum === session.levelNum;
-    });
-    if (prevRecord) {
-      if (starsEarned > prevRecord.starsEarned) {
-        prevRecord.starsEarned = starsEarned;
+    try {
+      user = await getOptionalUser(req);
+    } catch (err) {
+      console.error('[GuessMind] Error loading user profile:', err);
+    }
+
+    if (isCorrect) {
+      // Server-side star calculation strictly from stored session state (never trust client roundSelections)
+      if (session.hintsUsed === 0 && (session.incorrectGuesses || 0) === 0) {
+        starsEarned = 3;
+      } else if (session.hintsUsed <= 1 && (session.incorrectGuesses || 0) <= 1) {
+        starsEarned = 2;
+      } else {
+        starsEarned = 1;
       }
-      prevRecord.worldId = targetWorldId;
-      prevRecord.completedAt = new Date();
-    } else {
-      user.levelProgress.push({
-        worldId: targetWorldId,
-        levelNum: session.levelNum,
-        conceptId: concept.conceptId,
-        starsEarned
-      });
+
+      if (starsEarned < 3) {
+        starTip = "To get 3 stars, solve the concept with no hints and no wrong guesses!";
+      }
+
+      // Calculate MRR strictly from server-tracked session state
+      mrrChange = Math.max(5, 10 + (2 * starsEarned) - (3 * session.hintsUsed));
+
+      // Calculate dynamic XP based on World/Kingdom Difficulty
+      let baseXp = 100;
+      const targetWorldId = session.worldId || 'number_kingdom';
+      switch (targetWorldId) {
+        case 'number_kingdom': baseXp = 100; break;
+        case 'arithmetic_kingdom': baseXp = 120; break;
+        case 'geometry_kingdom': baseXp = 140; break;
+        case 'algebra_kingdom': baseXp = 160; break;
+        case 'advanced_mathematics': baseXp = 180; break;
+        case 'coordinate_calculus': baseXp = 200; break;
+        case 'data_logic': baseXp = 220; break;
+        default: baseXp = 100; break;
+      }
+
+      const isReplay = Boolean(
+        user &&
+        (user.levelProgress || []).some(
+          lp =>
+            (lp.worldId ? lp.worldId === targetWorldId : targetWorldId === 'number_kingdom') &&
+            Number(lp.levelNum) === Number(session.levelNum) &&
+            Number(lp.starsEarned || 0) > 0
+        )
+      );
+
+      if (isReplay) {
+        // Replaying a previously beaten level awards strictly 0 XP to prevent farming
+        xpEarned = 0;
+        xpBreakdown = {
+          baseXp: 0,
+          noHintBonus: 0,
+          streakBonus: 0,
+          streak: user ? (user.guessMindWinStreak || 0) : 0,
+          isReplay: true
+        };
+      } else {
+        // No-Hint bonus
+        const noHintBonus = session.hintsUsed === 0 ? 30 : 0;
+
+        // Win Streak logic
+        let streakBonus = 0;
+        let currentStreak = 0;
+        if (user) {
+          user.guessMindWinStreak = (user.guessMindWinStreak || 0) + 1;
+          currentStreak = user.guessMindWinStreak;
+          if (currentStreak >= 5) {
+            streakBonus = 50;
+          } else if (currentStreak === 4) {
+            streakBonus = 40;
+          } else if (currentStreak === 3) {
+            streakBonus = 30;
+          } else if (currentStreak === 2) {
+            streakBonus = 20;
+          }
+        } else {
+          currentStreak = 1; // Fallback for guest users
+        }
+
+        xpEarned = baseXp + noHintBonus + streakBonus;
+
+        xpBreakdown = {
+          baseXp,
+          noHintBonus,
+          streakBonus,
+          streak: currentStreak,
+          isReplay: false
+        };
+      }
     }
 
-    // Recalculate and update worldProgress unlocks
-    for (const w of worldsConfig) {
-      if (user.xp >= w.requiredUnlockXP) {
-        const exists = user.worldProgress.find(wp => wp.worldId === w.worldId);
-        if (!exists) {
-          user.worldProgress.push({ worldId: w.worldId, unlocked: true });
+    let finalMrr = 1000;
+    let finalXp = 0;
+    let authenticated = false;
+
+    if (user) {
+      authenticated = true;
+      if (!isCorrect && !cluesRemaining) {
+        user.guessMindWinStreak = 0; // Reset streak on level failure
+      }
+      user.mrr = Math.max(1000, (user.mrr || 1000) + mrrChange);
+      user.xp = (user.xp || 0) + xpEarned;
+
+      // Update levelProgress with worldId scope
+      const targetWorldId = session.worldId || 'number_kingdom';
+      const prevRecord = user.levelProgress.find(lp => {
+        if (lp.worldId) return lp.worldId === targetWorldId && Number(lp.levelNum) === Number(session.levelNum);
+        return targetWorldId === 'number_kingdom' && Number(lp.levelNum) === Number(session.levelNum);
+      });
+      if (prevRecord) {
+        if (starsEarned > prevRecord.starsEarned) {
+          prevRecord.starsEarned = starsEarned;
+        }
+        prevRecord.worldId = targetWorldId;
+        prevRecord.completedAt = new Date();
+      } else {
+        user.levelProgress.push({
+          worldId: targetWorldId,
+          levelNum: Number(session.levelNum),
+          conceptId: concept.conceptId || concept.id || 'unknown',
+          starsEarned: Number(starsEarned) || 0
+        });
+      }
+
+      // Recalculate and update worldProgress unlocks
+      for (const w of worldsConfig) {
+        if (user.xp >= w.requiredUnlockXP) {
+          const exists = user.worldProgress.find(wp => wp.worldId === w.worldId);
+          if (!exists) {
+            user.worldProgress.push({ worldId: w.worldId, unlocked: true });
+          }
         }
       }
+
+      if (!user.isInMemory) {
+        await user.save();
+      } else {
+        inMemoryProfiles[user.username.toLowerCase()] = user;
+      }
+
+      finalMrr = user.mrr;
+      finalXp = user.xp;
     }
 
-    if (!user.isInMemory) {
-      await user.save();
-    } else {
-      inMemoryProfiles[user.username.toLowerCase()] = user;
+    // Save telemetry event
+    const mongoose = require('mongoose');
+    if (mongoose.connection.readyState === 1) {
+      await auth.MindReaderAnalytic.create({
+        outcome: isCorrect ? 'win' : 'loss',
+        concept: concept.name,
+        questionsCount: session.clueIndex + 1, // Number of clues revealed
+        scope: 'guess_mind',
+        predictionsMade: [guess],
+        questionsAsked: [], // Not applicable here
+        hintsRequested: session.hintsUsed,
+        completionTime: Math.round((new Date() - session.createdAt) / 1000),
+        incorrectGuessesCount: isCorrect ? 0 : 1
+      }).catch(err => console.error('[GuessMind] Failed to save analytic:', err));
     }
 
-    finalMrr = user.mrr;
-    finalXp = user.xp;
+    shouldDeleteSession = isCorrect || !cluesRemaining;
+    if (shouldDeleteSession) {
+      guessMindSessions.delete(gameId);
+    }
+
+    console.log(`[GuessMind] Session ${gameId} guess: "${guess}" | Secret: "${concept.name}" | Correct: ${isCorrect} | Stars: ${starsEarned} | XP: ${xpEarned}`);
+
+    res.json({
+      correct: isCorrect,
+      actualConcept: isCorrect ? concept.name : null,
+      cluesRemaining,
+      starsEarned,
+      xpEarned,
+      starTip: isCorrect ? starTip : '',
+      reward: {
+        mrrChange,
+        mrr: finalMrr,
+        xp: finalXp,
+        authenticated,
+        xpBreakdown
+      },
+      educationalInfo: concept.educationalInfo
+    });
+  } finally {
+    if (!shouldDeleteSession && guessMindSessions.has(gameId)) {
+      session.isScoring = false;
+    }
   }
-
-  // Save telemetry event
-  const mongoose = require('mongoose');
-  if (mongoose.connection.readyState === 1) {
-    await auth.MindReaderAnalytic.create({
-      outcome: isCorrect ? 'win' : 'loss',
-      concept: concept.name,
-      questionsCount: session.clueIndex + 1, // Number of clues revealed
-      scope: 'guess_mind',
-      predictionsMade: [guess],
-      questionsAsked: [], // Not applicable here
-      hintsRequested: session.hintsUsed,
-      completionTime: Math.round((new Date() - session.createdAt) / 1000),
-      incorrectGuessesCount: isCorrect ? 0 : 1
-    }).catch(err => console.error('[GuessMind] Failed to save analytic:', err));
-  }
-
-  if (isCorrect || !cluesRemaining) {
-    guessMindSessions.delete(gameId);
-  }
-
-  console.log(`[GuessMind] Session ${gameId} guess: "${guess}" | Secret: "${concept.name}" | Correct: ${isCorrect} | Stars: ${starsEarned} | XP: ${xpEarned}`);
-
-  res.json({
-    correct: isCorrect,
-    actualConcept: isCorrect ? concept.name : null,
-    cluesRemaining,
-    starsEarned,
-    xpEarned,
-    starTip: isCorrect ? starTip : '',
-    reward: {
-      mrrChange,
-      mrr: finalMrr,
-      xp: finalXp,
-      authenticated,
-      xpBreakdown
-    },
-    educationalInfo: concept.educationalInfo
-  });
 });
 
 // LEARNING JOURNEY ENDPOINTS
