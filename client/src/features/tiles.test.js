@@ -30,6 +30,7 @@ describe('Written Methods tile fold (#206)', () => {
 });
 
 describe('Visual Math Lab Redux ship decision (#248)', () => {
+  const mathLabHubSource = fs.readFileSync(path.resolve(featuresDir, '..', 'apps', 'MathLabHubApp.jsx'), 'utf8');
   const reduxSource = fs.readFileSync(path.resolve(featuresDir, '..', 'VisualMathLabRedux.jsx'), 'utf8');
 
   it('exposes exactly one visual-math-lab-redux tile under number-foundations alongside math-lab', () => {
@@ -49,12 +50,12 @@ describe('Visual Math Lab Redux ship decision (#248)', () => {
 
   it('keeps visual-math-lab-redux registered in modeMap and preserved in MathLabHubApp', () => {
     expect(appSource).toMatch(/'visual-math-lab-redux':\s*VisualMathLabRedux/);
-    expect(appSource).toMatch(/key:\s*'visual-math-lab-redux'/);
+    expect(mathLabHubSource).toMatch(/key:\s*'visual-math-lab-redux'/);
     expect(appSource).toMatch(/'visual-math-lab-redux':\s*`\/api\/visual-math-lab-redux`/);
   });
 
   it('labels Visual Math Lab Redux distinctly from VisualMathApp (#218)', () => {
-    expect(appSource).toMatch(/key:\s*'visual-math-lab-redux'[\s\S]*?name:\s*'Visual Math Lab Redux'/);
+    expect(mathLabHubSource).toMatch(/key:\s*'visual-math-lab-redux'[\s\S]*?name:\s*'Visual Math Lab Redux'/);
     expect(reduxSource).toContain('>Visual Math Lab Redux</h1>');
     expect(reduxSource).not.toContain('>Multiplication &amp; division</h1>');
   });
