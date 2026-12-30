@@ -684,7 +684,6 @@ export function GlobalXpPanel() {
   const isMindReader =
     activeMode === 'mindreader' ||
     activeMode === 'mindreader_you' ||
-    activeMode === 'mindreader_tenali' ||
     (typeof window !== 'undefined' && window.location.pathname === '/mindreader');
   if (!activeMode || isMindReader) {
     return null;
