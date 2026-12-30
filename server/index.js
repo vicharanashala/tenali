@@ -1474,7 +1474,7 @@ class GuessMindSession {
     this.incorrectGuesses = 0;
     this.maxAttempts = GUESS_MIND_MAX_ATTEMPTS;
     this.guessed = false;
-    this.isSubmitting = false;
+    this.isScoring = false;
     this.createdAt = new Date();
   }
 }
@@ -2087,7 +2087,7 @@ app.post('/api/mindreader/use-hint', express.json(), (req, res) => {
 });
 
 app.post('/api/mindreader/submit-guess', express.json(), async (req, res) => {
-  const { gameId, guess, roundSelections } = req.body || {};
+  const { gameId, guess } = req.body || {};
   if (!gameId || typeof guess !== 'string' || !guess.trim()) {
     return res.status(400).json({ error: 'Missing gameId or guess' });
   }
@@ -2097,11 +2097,13 @@ app.post('/api/mindreader/submit-guess', express.json(), async (req, res) => {
     return res.status(404).json({ error: 'Game session not found or expired' });
   }
 
-  if (session.isSubmitting) {
-    return res.status(409).json({ error: 'Guess submission already in progress' });
+  // Acquire atomic lock synchronously before the first await to prevent double-XP races
+  if (session.isScoring) {
+    return res.status(409).json({ error: 'Guess is already being processed.' });
   }
+  session.isScoring = true;
 
-  session.isSubmitting = true;
+  let gameOver = false;
   try {
     const concept = session.selectedConcept;
 
@@ -2127,16 +2129,9 @@ app.post('/api/mindreader/submit-guess', express.json(), async (req, res) => {
     const rawAttemptsRemaining = Math.max(0, maxAttempts - session.incorrectGuesses);
     const hasRemainingClues = session.clueIndex < 4;
     const attemptsExhausted = !isCorrect && rawAttemptsRemaining <= 0;
-    const gameOver = isCorrect || attemptsExhausted || !hasRemainingClues;
+    gameOver = isCorrect || attemptsExhausted || !hasRemainingClues;
     const cluesRemaining = !gameOver && hasRemainingClues;
     const attemptsRemaining = (gameOver && !isCorrect) ? 0 : rawAttemptsRemaining;
-
-    // Close and delete the session before any await so concurrent/repeated submissions
-    // cannot replay an ended game or award duplicate rewards.
-    if (gameOver) {
-      session.guessed = true;
-      guessMindSessions.delete(gameId);
-    }
 
     let starsEarned = 0;
     let mrrChange = -5;
@@ -2152,38 +2147,21 @@ app.post('/api/mindreader/submit-guess', express.json(), async (req, res) => {
     }
 
     if (isCorrect) {
-      // Option 1 Star Evaluation: candidate selection consistency across all 5 rounds (R1-R5)
-      let targetCount = 0;
-      if (roundSelections && typeof roundSelections === 'object') {
-        for (let rIdx = 0; rIdx < 5; rIdx++) {
-          const picks = roundSelections[rIdx] || roundSelections[rIdx.toString()] || [];
-          if (Array.isArray(picks) && picks.some(p => flexNormalize(p) === normalizedConceptName)) {
-            targetCount++;
-          }
-        }
+      // Server-side star calculation strictly from stored session state (never trust client roundSelections)
+      if (session.hintsUsed === 0 && priorIncorrectGuesses === 0) {
+        starsEarned = 3;
+      } else if (session.hintsUsed <= 1 && priorIncorrectGuesses <= 1) {
+        starsEarned = 2;
       } else {
-        targetCount = 5; // fallback
+        starsEarned = 1;
       }
 
-      let baseStars = 1;
-      if (targetCount >= 5) {
-        baseStars = 3;
-      } else if (targetCount >= 3) {
-        baseStars = 2;
+      if (starsEarned < 3) {
+        starTip = "To get 3 stars, solve the concept with no hints and no wrong guesses!";
       }
 
-      // Reduce achievable stars per prior wrong guess (3 -> 2 -> 1) so guessing cannot yield 3 stars.
-      starsEarned = Math.max(1, baseStars - priorIncorrectGuesses);
-
-      if (priorIncorrectGuesses > 0) {
-        starTip = "To get 3 stars, guess correctly on your first attempt and select the secret concept across all 5 rounds!";
-      } else if (starsEarned < 3) {
-        starTip = "To get 3 stars, select the secret concept in candidate choices across all 5 rounds!";
-      }
-
-      // Calculate MRR (penalized for hints and prior wrong guesses)
-      const baseMrrFloor = priorIncorrectGuesses > 0 ? 1 : 5;
-      mrrChange = Math.max(baseMrrFloor, 10 + (2 * targetCount) - (3 * session.hintsUsed) - (5 * priorIncorrectGuesses));
+      // Calculate MRR strictly from server-tracked session state
+      mrrChange = Math.max(5, 10 + (2 * starsEarned) - (3 * session.hintsUsed));
 
       // Calculate dynamic XP based on World/Kingdom Difficulty
       let baseXp = 100;
@@ -2200,49 +2178,64 @@ app.post('/api/mindreader/submit-guess', express.json(), async (req, res) => {
       }
 
       const levelProgList = user && Array.isArray(user.levelProgress) ? user.levelProgress : [];
-      const isReplay = levelProgList.some(
-        lp => (lp.worldId ? lp.worldId === targetWorldId : targetWorldId === 'number_kingdom')
-          && lp.levelNum === session.levelNum
-          && (lp.starsEarned || 0) > 0
+      const isReplay = Boolean(
+        levelProgList.some(
+          lp =>
+            (lp.worldId ? lp.worldId === targetWorldId : targetWorldId === 'number_kingdom') &&
+            Number(lp.levelNum) === Number(session.levelNum) &&
+            Number(lp.starsEarned || 0) > 0
+        )
       );
-      const rawBaseXp = isReplay ? Math.round(baseXp * 0.3) : baseXp;
 
-      // Penalize XP by 30% per prior wrong attempt (floored at 40% for a valid win)
-      const attemptFactor = Math.max(0.4, 1 - 0.3 * priorIncorrectGuesses);
-      const resolvedBaseXp = Math.round(rawBaseXp * attemptFactor);
-
-      // No-Hint bonus (scaled by attempt accuracy)
-      const noHintBonus = session.hintsUsed === 0 ? Math.round(30 * attemptFactor) : 0;
-
-      // Win Streak logic
-      let streakBonus = 0;
-      let currentStreak = 0;
-      if (user) {
-        user.guessMindWinStreak = (user.guessMindWinStreak || 0) + 1;
-        currentStreak = user.guessMindWinStreak;
-        if (currentStreak >= 5) {
-          streakBonus = 50;
-        } else if (currentStreak === 4) {
-          streakBonus = 40;
-        } else if (currentStreak === 3) {
-          streakBonus = 30;
-        } else if (currentStreak === 2) {
-          streakBonus = 20;
-        }
+      if (isReplay) {
+        // Replaying a previously beaten level awards strictly 0 XP to prevent farming
+        xpEarned = 0;
+        xpBreakdown = {
+          baseXp: 0,
+          noHintBonus: 0,
+          streakBonus: 0,
+          streak: user ? (user.guessMindWinStreak || 0) : 0,
+          isReplay: true,
+          incorrectAttempts: priorIncorrectGuesses
+        };
       } else {
-        currentStreak = 1; // Fallback for guest users
+        // Penalize XP by 30% per prior wrong attempt (floored at 40% for a valid win)
+        const attemptFactor = Math.max(0.4, 1 - 0.3 * priorIncorrectGuesses);
+        const resolvedBaseXp = Math.round(baseXp * attemptFactor);
+
+        // No-Hint bonus (scaled by attempt accuracy)
+        const noHintBonus = session.hintsUsed === 0 ? Math.round(30 * attemptFactor) : 0;
+
+        // Win Streak logic
+        let streakBonus = 0;
+        let currentStreak = 0;
+        if (user) {
+          user.guessMindWinStreak = (user.guessMindWinStreak || 0) + 1;
+          currentStreak = user.guessMindWinStreak;
+          if (currentStreak >= 5) {
+            streakBonus = 50;
+          } else if (currentStreak === 4) {
+            streakBonus = 40;
+          } else if (currentStreak === 3) {
+            streakBonus = 30;
+          } else if (currentStreak === 2) {
+            streakBonus = 20;
+          }
+        } else {
+          currentStreak = 1; // Fallback for guest users
+        }
+
+        xpEarned = resolvedBaseXp + noHintBonus + streakBonus;
+
+        xpBreakdown = {
+          baseXp: resolvedBaseXp,
+          noHintBonus,
+          streakBonus,
+          streak: currentStreak,
+          isReplay: false,
+          incorrectAttempts: priorIncorrectGuesses
+        };
       }
-
-      xpEarned = resolvedBaseXp + noHintBonus + streakBonus;
-
-      xpBreakdown = {
-        baseXp: resolvedBaseXp,
-        noHintBonus,
-        streakBonus,
-        streak: currentStreak,
-        isReplay,
-        incorrectAttempts: priorIncorrectGuesses
-      };
     }
 
     let finalMrr = 1000;
@@ -2264,8 +2257,8 @@ app.post('/api/mindreader/submit-guess', express.json(), async (req, res) => {
         // Update levelProgress with worldId scope only when the level is won
         const targetWorldId = session.worldId || 'number_kingdom';
         const prevRecord = user.levelProgress.find(lp => {
-          if (lp.worldId) return lp.worldId === targetWorldId && lp.levelNum === session.levelNum;
-          return targetWorldId === 'number_kingdom' && lp.levelNum === session.levelNum;
+          if (lp.worldId) return lp.worldId === targetWorldId && Number(lp.levelNum) === Number(session.levelNum);
+          return targetWorldId === 'number_kingdom' && Number(lp.levelNum) === Number(session.levelNum);
         });
         if (prevRecord) {
           if (starsEarned > prevRecord.starsEarned) {
@@ -2276,9 +2269,9 @@ app.post('/api/mindreader/submit-guess', express.json(), async (req, res) => {
         } else {
           user.levelProgress.push({
             worldId: targetWorldId,
-            levelNum: session.levelNum,
-            conceptId: concept.conceptId,
-            starsEarned
+            levelNum: Number(session.levelNum),
+            conceptId: concept.conceptId || concept.id || 'unknown',
+            starsEarned: Number(starsEarned) || 0
           });
         }
 
@@ -2319,6 +2312,11 @@ app.post('/api/mindreader/submit-guess', express.json(), async (req, res) => {
       }).catch(err => console.error('[GuessMind] Failed to save analytic:', err));
     }
 
+    if (gameOver) {
+      session.guessed = true;
+      guessMindSessions.delete(gameId);
+    }
+
     console.log(`[GuessMind] Session ${gameId} guess: "${guess}" | Secret: "${concept.name}" | Correct: ${isCorrect} | Stars: ${starsEarned} | XP: ${xpEarned} | AttemptsLeft: ${attemptsRemaining}`);
 
     const responsePayload = {
@@ -2348,7 +2346,9 @@ app.post('/api/mindreader/submit-guess', express.json(), async (req, res) => {
 
     res.json(responsePayload);
   } finally {
-    session.isSubmitting = false;
+    if (!session.guessed && guessMindSessions.has(gameId)) {
+      session.isScoring = false;
+    }
   }
 });
 
