@@ -85,7 +85,7 @@ The repository already contains a broad range of educational features and suppor
 | Backend | `server/index.js` | Express server and API integration |
 | Backend routes | `server/routes/` | Modular route handling |
 | Database | MongoDB and Mongoose models | Application data persistence |
-| Tests | `server/__tests__/`, `server/routes/__tests__/`, `server/hints/__tests__/`, `server/lib/__tests__/`, and frontend test files | Automated testing |
+| Tests | `server/__tests__/`, `server/routes/__tests__/`, `server/hints/__tests__/`, `server/lib/__tests__/`, `server/tests/`, and frontend test files | Automated testing |
 
 The repository has an established full-stack structure, with different learning activities integrated into a common application. Its existing infrastructure provides a foundation for adding new features and improving the maintainability of the platform.
 
@@ -206,17 +206,14 @@ The initial knowledge-base work was started by Tanishka, and I built upon that w
 
 **Relevant files from the earlier implementation:**
 
-server/challengeConfig.js
-
-server/challengeService.js
-
-server/mindReaderEvents.js
-
-server/index.js
+- `server/challengeConfig.js`
+- `server/challengeService.js`
+- `server/mindReaderEvents.js`
+- `server/index.js`
 
 I initially worked on the backend implementation of the You Guess challenge mode, including its configuration, service logic, and event-handling structure through separate challenge modules.
 
-However, the current You Guess implementation in PR #595 uses routes integrated directly into server/index.js. The three earlier modules (challengeConfig.js, challengeService.js, and mindReaderEvents.js) are not loaded by the current implementation and were removed from my reconciled review branch during integration.
+During the review and integration process, these three modules were identified as unused by the running application and were removed from PR #595. The current You Guess implementation uses routes integrated directly into server/index.js.
 
 ### 6.3 Concept Tracking and Level Progression
 
@@ -259,6 +256,30 @@ These files were developed collaboratively. Tanishka created the initial curricu
 I contributed to the early level-selection integration logic and related state updates within the Mind Reader frontend.
 
 This included work on connecting level-selection information with the gameplay flow and supporting the progression-related interface. The level map and its later UI refinements were developed further through Tanishka's subsequent work.
+
+### 6.6 Testing and Review Improvements
+
+**Relevant file:**
+
+- `server/__tests__/mindReaderEngine.test.js`
+- `server/__tests__/mindreader.test.js`
+- `server/index.js`
+
+As part of the review and integration work for PR #595, I:
+
+- Added 24 automated tests for the Mind Reader inference engine, covering entropy, likelihood calculations, information gain, candidate selection, confidence thresholds, and inference convergence.
+- Extended the Mind Reader route test suite with 5 additional route and authentication tests while retaining the existing tests.
+- Added explicit Vitest imports to ensure the test files execute correctly when running Vitest from the repository root.
+- Added .unref() to the session-pruning timers so they do not unnecessarily keep the Node.js process alive.
+- Reviewed the backend implementation and removed unused challenge modules from PR #595.
+
+Testing results:
+
+- Mind Reader inference engine: 24 tests passed.
+- Mind Reader route and authentication suite: 13 tests passed.
+- Total: 37 targeted tests passed across both test suites.
+
+These testing and review improvements have been incorporated into PR #595.
 
 ### Co-Contributor Credit — Tanishka Sharma (`@Tanishkaasharmaa`)
 
