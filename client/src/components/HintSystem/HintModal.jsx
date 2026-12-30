@@ -679,8 +679,14 @@ export function GlobalXpPanel() {
     };
   }, [xp]);
 
-  // Only render during an active quiz session, never on landing page or main home menu
-  if (!activeMode) {
+  // Only render during an active quiz session, never on landing page, main home menu,
+  // or Mind Reader screens (which use their own free hint counter and XP display).
+  const isMindReader =
+    activeMode === 'mindreader' ||
+    activeMode === 'mindreader_you' ||
+    activeMode === 'mindreader_tenali' ||
+    (typeof window !== 'undefined' && window.location.pathname === '/mindreader');
+  if (!activeMode || isMindReader) {
     return null;
   }
 

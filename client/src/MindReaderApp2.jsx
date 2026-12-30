@@ -1086,22 +1086,13 @@ export default function MindReaderApp2({ onBack }) {
     margin: 0
   };
 
-  // Arena height is content-driven: a hard 100vh left a tall empty panel below
-  // the short screens (setup, round board).
+  // Arena height and outer padding are standardized in MindReader2.css
+  // (.card:has(> .royal-mystery-arena) and .royal-mystery-arena).
   return (
-    <div className="royal-mystery-arena" style={{ background: 'var(--clr-bg, #302723)', color: 'var(--clr-text, #ede8e3)', padding: '20px 15px', minHeight: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', boxSizing: 'border-box' }}>
+    <div className="royal-mystery-arena" style={{ background: 'var(--clr-bg, #302723)', color: 'var(--clr-text, #ede8e3)' }}>
       {/* Global Navigation Header at the top */}
       {phase !== 'playing' && (
-        <div style={{
-          width: '100%',
-          maxWidth: '500px',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: '15px',
-          paddingBottom: '10px',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)'
-        }}>
+        <div className="mr2-page-header">
           <div style={{ display: 'flex', gap: '8px' }}>
             {phase === 'setup' && onBack && (
               <button style={outlineBtnStyle} onClick={onBack}>
@@ -1146,7 +1137,7 @@ export default function MindReaderApp2({ onBack }) {
             )}
           </div>
 
-          <div style={{ fontSize: '0.88rem', color: 'var(--clr-text)', fontWeight: '600', background: 'rgba(255, 255, 255, 0.04)', padding: '6px 14px', borderRadius: '20px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+          <div className="mr2-xp-pill">
             🏆 XP: <strong style={{ color: 'var(--clr-accent)' }}>{xp}</strong>
           </div>
         </div>
@@ -1159,7 +1150,7 @@ export default function MindReaderApp2({ onBack }) {
 
       {/* ─── PHASE 1: SETUP LOBBY SCREEN (MINIMAL TEXT) ────────────────────────── */}
       {phase === 'setup' && (
-        <div className="gm-container" style={{ minHeight: 'auto', gap: '15px' }}>
+        <div className="gm-container mr2-setup-stage" style={{ gap: '15px' }}>
           <h2 style={{ margin: '10px 0 0 0', fontFamily: 'var(--font-display)', color: 'var(--clr-text)', fontSize: '2rem' }}>Read Tenali's Mind</h2>
 
           <div className="mr2-char-hub-vertical" style={{ margin: '10px 0', gap: '10px' }}>
@@ -1192,19 +1183,10 @@ export default function MindReaderApp2({ onBack }) {
 
       {/* ─── PHASE 2: WORLD SELECT CAROUSEL ───────────────────────────────────── */}
       {phase === 'worlds' && (
-        <div className="gm-container" style={{ minHeight: 'auto', gap: '10px' }}>
-          <h3 style={{ margin: '0 0 10px 0', color: 'var(--clr-text)', fontSize: '1.25rem', fontFamily: 'var(--font-display)' }}>Select a Kingdom</h3>
+        <div className="gm-container mr2-worlds-stage" style={{ gap: '10px' }}>
+          <h3 style={{ margin: '0 0 10px 0', color: 'var(--clr-text)', fontSize: '1.35rem', fontFamily: 'var(--font-display)' }}>Select a Kingdom</h3>
           {worlds.length > 0 ? (
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-              gap: '14px',
-              width: '100%',
-              maxWidth: '800px',
-              margin: '10px auto',
-              boxSizing: 'border-box',
-              padding: '0 10px'
-            }}>
+            <div className="mr2-worlds-grid">
               {worlds.map((w, idx) => {
                 const isUnlocked = resolveWorldUnlocked(w, idx, xp);
                 const clientStars = getKingdomStarsCount(w);
@@ -1310,7 +1292,7 @@ export default function MindReaderApp2({ onBack }) {
 
       {/* ─── PHASE 3: LEVEL SELECTION TRACK (CANDY CRUSH STYLE) ──────────────────── */}
       {phase === 'levels' && (
-        <div className="gm-container" style={{ minHeight: 'auto', gap: '15px', width: '100%', maxWidth: '560px', margin: '0 auto', overflow: 'visible' }}>
+        <div className="gm-container mr2-levels-stage" style={{ gap: '15px', overflow: 'visible' }}>
           {(() => {
             const activeW = worlds[activeWorldIndex];
             const clientStars = activeW ? getKingdomStarsCount(activeW) : 0;

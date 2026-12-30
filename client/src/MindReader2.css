@@ -803,12 +803,70 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   width: 100%;
-  max-width: 650px;
+  max-width: 960px;
   margin: 0 auto;
-  min-height: 520px;
+  min-height: auto;
+  flex: 1;
+  box-sizing: border-box;
   animation: gm-fade-in 0.3s ease-out;
+}
+
+.mr2-page-header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-sizing: border-box;
+}
+
+[data-theme="light"] .royal-mystery-arena .mr2-page-header {
+  border-bottom-color: rgba(31, 25, 20, 0.12);
+}
+
+.mr2-xp-pill {
+  font-size: 0.88rem;
+  color: var(--clr-text);
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.04);
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
+}
+
+[data-theme="light"] .royal-mystery-arena .mr2-xp-pill {
+  background: rgba(31, 25, 20, 0.05);
+  border-color: rgba(31, 25, 20, 0.12);
+}
+
+.mr2-setup-stage {
+  justify-content: center;
+  padding: 20px 0 32px;
+}
+
+.mr2-worlds-stage {
+  padding: 8px 0 28px;
+}
+
+.mr2-worlds-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  width: 100%;
+  max-width: 960px;
+  margin: 12px auto 0;
+  box-sizing: border-box;
+}
+
+.mr2-levels-stage {
+  max-width: 680px;
+  padding: 8px 0 56px;
 }
 
 @keyframes gm-fade-in {
@@ -1925,8 +1983,11 @@
    of side padding, which squeezed the board and cropped the bubbles. Widen the
    shell for this screen only. */
 .card:has(> .royal-mystery-arena) {
-  max-width: 1340px;
-  padding: 28px 24px;
+  width: min(100% - 32px, 1080px);
+  max-width: 1080px;
+  margin: 24px auto 40px;
+  padding: 28px 32px 36px;
+  box-sizing: border-box;
   background-color: #302723 !important;
 }
 
@@ -1939,14 +2000,20 @@
   --tmr-text: #ede8e3;
   --tmr-dim: #a89e94;
   --tmr-accent: #e8864a;
+  padding: 0;
+  min-height: 560px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
 }
 
 /* Matches .tmr-round-container so the top bar, stepper and board share one
-   left/right edge. The top padding keeps Quit clear of the app's floating
-   coin badge, which overlaps the panel's top-left on narrow desktops. */
+   left/right edge inside the standardized card. */
 .gm-container-playing {
-  max-width: 1060px;
-  padding: 26px 16px 0 16px;
+  max-width: 960px;
+  padding: 8px 8px 24px;
 }
 
 /* ── Top bar ────────────────────────────────────────────────────────────── */
@@ -2515,15 +2582,18 @@
    only keeps the board from breaking outright on small viewports. */
 @media (max-width: 860px) {
   .card:has(> .royal-mystery-arena) {
-    padding: 14px 12px;
+    width: calc(100% - 16px);
+    margin: 12px auto 24px;
+    padding: 16px 14px 24px;
   }
 
   .royal-mystery-arena {
-    padding: 12px 8px !important;
+    padding: 0;
+    min-height: auto;
   }
 
   .gm-container-playing {
-    padding: 44px 0 0 0;
+    padding: 8px 0 16px;
   }
 
   .tmr-round-container {
