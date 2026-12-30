@@ -1459,6 +1459,7 @@ function getRandomizedLevelsConfig(seedString) {
 const guessMindSessions = new Map();
 // Track last played concept index per level so replaying always advances to a different predefined question set
 const levelLastConceptIndexMap = new Map();
+const GUESS_MIND_MAX_ATTEMPTS = 3;
 
 class GuessMindSession {
   constructor(gameId, levelNum, selectedConcept, worldId = 'number_kingdom') {
@@ -1470,6 +1471,7 @@ class GuessMindSession {
     this.hintsRemaining = 3;
     this.hintsUsed = 0;
     this.incorrectGuesses = 0;
+    this.maxAttempts = GUESS_MIND_MAX_ATTEMPTS;
     this.guessed = false;
     this.isScoring = false;
     this.createdAt = new Date();
@@ -2012,6 +2014,8 @@ app.post('/api/mindreader/start', express.json(), async (req, res) => {
       clue: firstClue,
       clueIndex: 0,
       hintsRemaining: session.hintsRemaining,
+      attemptsRemaining: session.maxAttempts,
+      maxAttempts: session.maxAttempts,
       difficultyTier: levelObj ? (levelObj.difficultyTier || 'easy') : 'easy'
     });
   } catch (err) {
@@ -2082,13 +2086,13 @@ app.post('/api/mindreader/use-hint', express.json(), (req, res) => {
 });
 
 app.post('/api/mindreader/submit-guess', express.json(), async (req, res) => {
-  const { gameId, guess } = req.body;
-  if (!gameId || !guess) {
+  const { gameId, guess } = req.body || {};
+  if (!gameId || typeof guess !== 'string' || !guess.trim()) {
     return res.status(400).json({ error: 'Missing gameId or guess' });
   }
 
   const session = guessMindSessions.get(gameId);
-  if (!session) {
+  if (!session || session.guessed) {
     return res.status(404).json({ error: 'Game session not found or expired' });
   }
 
@@ -2098,10 +2102,10 @@ app.post('/api/mindreader/submit-guess', express.json(), async (req, res) => {
   }
   session.isScoring = true;
 
-  let shouldDeleteSession = false;
+  let gameOver = false;
   try {
     const concept = session.selectedConcept;
-    
+
     const flexNormalize = (str) => {
       if (!str) return '';
       return str
@@ -2115,11 +2119,19 @@ app.post('/api/mindreader/submit-guess', express.json(), async (req, res) => {
     const normalizedConceptName = flexNormalize(concept.name);
 
     const isCorrect = normalizedGuess === normalizedConceptName;
-    const cluesRemaining = session.clueIndex < 4;
+    const priorIncorrectGuesses = session.incorrectGuesses || 0;
     if (!isCorrect) {
-      session.incorrectGuesses = (session.incorrectGuesses || 0) + 1;
+      session.incorrectGuesses = priorIncorrectGuesses + 1;
     }
-    
+
+    const maxAttempts = session.maxAttempts || GUESS_MIND_MAX_ATTEMPTS;
+    const rawAttemptsRemaining = Math.max(0, maxAttempts - session.incorrectGuesses);
+    const hasRemainingClues = session.clueIndex < 4;
+    const attemptsExhausted = !isCorrect && rawAttemptsRemaining <= 0;
+    gameOver = isCorrect || attemptsExhausted || !hasRemainingClues;
+    const cluesRemaining = !gameOver && hasRemainingClues;
+    const attemptsRemaining = (gameOver && !isCorrect) ? 0 : rawAttemptsRemaining;
+
     let starsEarned = 0;
     let mrrChange = -5;
     let xpEarned = 0;
@@ -2135,9 +2147,9 @@ app.post('/api/mindreader/submit-guess', express.json(), async (req, res) => {
 
     if (isCorrect) {
       // Server-side star calculation strictly from stored session state (never trust client roundSelections)
-      if (session.hintsUsed === 0 && (session.incorrectGuesses || 0) === 0) {
+      if (session.hintsUsed === 0 && priorIncorrectGuesses === 0) {
         starsEarned = 3;
-      } else if (session.hintsUsed <= 1 && (session.incorrectGuesses || 0) <= 1) {
+      } else if (session.hintsUsed <= 1 && priorIncorrectGuesses <= 1) {
         starsEarned = 2;
       } else {
         starsEarned = 1;
@@ -2164,9 +2176,9 @@ app.post('/api/mindreader/submit-guess', express.json(), async (req, res) => {
         default: baseXp = 100; break;
       }
 
+      const levelProgList = user && Array.isArray(user.levelProgress) ? user.levelProgress : [];
       const isReplay = Boolean(
-        user &&
-        (user.levelProgress || []).some(
+        levelProgList.some(
           lp =>
             (lp.worldId ? lp.worldId === targetWorldId : targetWorldId === 'number_kingdom') &&
             Number(lp.levelNum) === Number(session.levelNum) &&
@@ -2182,11 +2194,16 @@ app.post('/api/mindreader/submit-guess', express.json(), async (req, res) => {
           noHintBonus: 0,
           streakBonus: 0,
           streak: user ? (user.guessMindWinStreak || 0) : 0,
-          isReplay: true
+          isReplay: true,
+          incorrectAttempts: priorIncorrectGuesses
         };
       } else {
-        // No-Hint bonus
-        const noHintBonus = session.hintsUsed === 0 ? 30 : 0;
+        // Penalize XP by 30% per prior wrong attempt (floored at 40% for a valid win)
+        const attemptFactor = Math.max(0.4, 1 - 0.3 * priorIncorrectGuesses);
+        const resolvedBaseXp = Math.round(baseXp * attemptFactor);
+
+        // No-Hint bonus (scaled by attempt accuracy)
+        const noHintBonus = session.hintsUsed === 0 ? Math.round(30 * attemptFactor) : 0;
 
         // Win Streak logic
         let streakBonus = 0;
@@ -2207,14 +2224,15 @@ app.post('/api/mindreader/submit-guess', express.json(), async (req, res) => {
           currentStreak = 1; // Fallback for guest users
         }
 
-        xpEarned = baseXp + noHintBonus + streakBonus;
+        xpEarned = resolvedBaseXp + noHintBonus + streakBonus;
 
         xpBreakdown = {
-          baseXp,
+          baseXp: resolvedBaseXp,
           noHintBonus,
           streakBonus,
           streak: currentStreak,
-          isReplay: false
+          isReplay: false,
+          incorrectAttempts: priorIncorrectGuesses
         };
       }
     }
@@ -2225,39 +2243,44 @@ app.post('/api/mindreader/submit-guess', express.json(), async (req, res) => {
 
     if (user) {
       authenticated = true;
-      if (!isCorrect && !cluesRemaining) {
+      if (!isCorrect && gameOver) {
         user.guessMindWinStreak = 0; // Reset streak on level failure
       }
       user.mrr = Math.max(1000, (user.mrr || 1000) + mrrChange);
       user.xp = (user.xp || 0) + xpEarned;
 
-      // Update levelProgress with worldId scope
-      const targetWorldId = session.worldId || 'number_kingdom';
-      const prevRecord = user.levelProgress.find(lp => {
-        if (lp.worldId) return lp.worldId === targetWorldId && Number(lp.levelNum) === Number(session.levelNum);
-        return targetWorldId === 'number_kingdom' && Number(lp.levelNum) === Number(session.levelNum);
-      });
-      if (prevRecord) {
-        if (starsEarned > prevRecord.starsEarned) {
-          prevRecord.starsEarned = starsEarned;
-        }
-        prevRecord.worldId = targetWorldId;
-        prevRecord.completedAt = new Date();
-      } else {
-        user.levelProgress.push({
-          worldId: targetWorldId,
-          levelNum: Number(session.levelNum),
-          conceptId: concept.conceptId || concept.id || 'unknown',
-          starsEarned: Number(starsEarned) || 0
-        });
-      }
+      if (!Array.isArray(user.levelProgress)) user.levelProgress = [];
+      if (!Array.isArray(user.worldProgress)) user.worldProgress = [];
 
-      // Recalculate and update worldProgress unlocks
-      for (const w of worldsConfig) {
-        if (user.xp >= w.requiredUnlockXP) {
-          const exists = user.worldProgress.find(wp => wp.worldId === w.worldId);
-          if (!exists) {
-            user.worldProgress.push({ worldId: w.worldId, unlocked: true });
+      if (isCorrect) {
+        // Update levelProgress with worldId scope only when the level is won
+        const targetWorldId = session.worldId || 'number_kingdom';
+        const prevRecord = user.levelProgress.find(lp => {
+          if (lp.worldId) return lp.worldId === targetWorldId && Number(lp.levelNum) === Number(session.levelNum);
+          return targetWorldId === 'number_kingdom' && Number(lp.levelNum) === Number(session.levelNum);
+        });
+        if (prevRecord) {
+          if (starsEarned > prevRecord.starsEarned) {
+            prevRecord.starsEarned = starsEarned;
+          }
+          prevRecord.worldId = targetWorldId;
+          prevRecord.completedAt = new Date();
+        } else {
+          user.levelProgress.push({
+            worldId: targetWorldId,
+            levelNum: Number(session.levelNum),
+            conceptId: concept.conceptId || concept.id || 'unknown',
+            starsEarned: Number(starsEarned) || 0
+          });
+        }
+
+        // Recalculate and update worldProgress unlocks
+        for (const w of worldsConfig) {
+          if (user.xp >= w.requiredUnlockXP) {
+            const exists = user.worldProgress.find(wp => wp.worldId === w.worldId);
+            if (!exists) {
+              user.worldProgress.push({ worldId: w.worldId, unlocked: true });
+            }
           }
         }
       }
@@ -2284,21 +2307,25 @@ app.post('/api/mindreader/submit-guess', express.json(), async (req, res) => {
         questionsAsked: [], // Not applicable here
         hintsRequested: session.hintsUsed,
         completionTime: Math.round((new Date() - session.createdAt) / 1000),
-        incorrectGuessesCount: isCorrect ? 0 : 1
+        incorrectGuessesCount: session.incorrectGuesses
       }).catch(err => console.error('[GuessMind] Failed to save analytic:', err));
     }
 
-    shouldDeleteSession = isCorrect || !cluesRemaining;
-    if (shouldDeleteSession) {
+    if (gameOver) {
+      session.guessed = true;
       guessMindSessions.delete(gameId);
     }
 
-    console.log(`[GuessMind] Session ${gameId} guess: "${guess}" | Secret: "${concept.name}" | Correct: ${isCorrect} | Stars: ${starsEarned} | XP: ${xpEarned}`);
+    console.log(`[GuessMind] Session ${gameId} guess: "${guess}" | Secret: "${concept.name}" | Correct: ${isCorrect} | Stars: ${starsEarned} | XP: ${xpEarned} | AttemptsLeft: ${attemptsRemaining}`);
 
-    res.json({
+    const responsePayload = {
       correct: isCorrect,
       actualConcept: isCorrect ? concept.name : null,
+      gameOver,
       cluesRemaining,
+      attemptsRemaining,
+      maxAttempts,
+      incorrectAttempts: session.incorrectGuesses,
       starsEarned,
       xpEarned,
       starTip: isCorrect ? starTip : '',
@@ -2308,11 +2335,17 @@ app.post('/api/mindreader/submit-guess', express.json(), async (req, res) => {
         xp: finalXp,
         authenticated,
         xpBreakdown
-      },
-      educationalInfo: concept.educationalInfo
-    });
+      }
+    };
+
+    // Only reveal educationalInfo once the guess is correct or the game has ended.
+    if (isCorrect || gameOver) {
+      responsePayload.educationalInfo = concept.educationalInfo;
+    }
+
+    res.json(responsePayload);
   } finally {
-    if (!shouldDeleteSession && guessMindSessions.has(gameId)) {
+    if (!session.guessed && guessMindSessions.has(gameId)) {
       session.isScoring = false;
     }
   }
