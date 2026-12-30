@@ -1,5 +1,6 @@
 'use strict';
 
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 // Preload iconv-lite encoding tables before file descriptors peak on Windows.
 require('iconv-lite/encodings');
 
