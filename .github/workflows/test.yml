@@ -12,17 +12,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Runs with zero npm installs — uses only Node's built-in assert module.
-  # This job must always stay dependency-free so it can run instantly.
+  # Runs the canonical server BKT unit tests via Vitest (no MongoDB required).
   server-bkt:
     name: BKT unit tests
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: '.nvmrc'
-      - run: node server/lib/bkt.test.js
+          cache: 'npm'
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - run: npm run test:bkt
 
     # Lint the client. ESLint suppressions baseline existing issues so new
     # unsuppressed lint errors fail CI.
