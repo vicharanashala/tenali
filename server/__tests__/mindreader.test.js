@@ -417,3 +417,255 @@ describe('Mind Reader centralized auth & JWT', () => {
     expect(profileForged.body.authenticated).toBe(false);
   });
 });
+
+describe('Guess Mind answer leakage and attempt-limit regressions', () => {
+  let origReadyStateDesc;
+
+  beforeEach(() => {
+    origReadyStateDesc = Object.getOwnPropertyDescriptor(mongoose.connection, 'readyState');
+    Object.defineProperty(mongoose.connection, 'readyState', {
+      configurable: true,
+      get: () => 1,
+    });
+    vi.spyOn(auth.MindReaderAnalytic, 'create').mockResolvedValue({});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    if (origReadyStateDesc) {
+      Object.defineProperty(mongoose.connection, 'readyState', origReadyStateDesc);
+    } else {
+      delete mongoose.connection.readyState;
+    }
+  });
+
+  async function startFreshLevel1(username, overrides = {}) {
+    const user = makeFakeUser({ username, xp: 0, ...overrides });
+    vi.spyOn(auth.User, 'findById').mockResolvedValue(user);
+    const token = makeToken(user._id, user.username);
+    const startRes = await request(app)
+      .post('/api/mindreader/start')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ worldId: 'number_kingdom', levelNum: 1 });
+    expect(startRes.status).toBe(200);
+    expect(startRes.body.attemptsRemaining).toBe(3);
+    expect(startRes.body.maxAttempts).toBe(3);
+    return { user, token, gameId: startRes.body.gameId, startRes };
+  }
+
+  it('does NOT return educationalInfo or leak the secret concept on an active incorrect guess', async () => {
+    const { token, gameId } = await startFreshLevel1('mr_leak_active');
+
+    // Fresh user starts level 1 with secret concept "Whole Numbers" (definition mentions "non-negative numbers")
+    const wrong = await request(app)
+      .post('/api/mindreader/submit-guess')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ gameId, guess: 'Integers' });
+
+    expect(wrong.status).toBe(200);
+    expect(wrong.body.correct).toBe(false);
+    expect(wrong.body.gameOver).toBe(false);
+    expect(wrong.body.actualConcept).toBeNull();
+    expect(wrong.body.cluesRemaining).toBe(true);
+    expect(wrong.body.attemptsRemaining).toBe(2);
+    expect(wrong.body).not.toHaveProperty('educationalInfo');
+
+    const serialized = JSON.stringify(wrong.body).toLowerCase();
+    expect(serialized).not.toContain('whole numbers');
+    expect(serialized).not.toContain('non-negative');
+  });
+
+  it('returns educationalInfo on a correct guess and rejects subsequent guesses after game completion', async () => {
+    const { user, token, gameId } = await startFreshLevel1('mr_leak_win');
+
+    const win = await request(app)
+      .post('/api/mindreader/submit-guess')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        gameId,
+        guess: 'Whole Numbers',
+        roundSelections: { 0: ['Whole Numbers'], 1: ['Whole Numbers'], 2: ['Whole Numbers'], 3: ['Whole Numbers'], 4: ['Whole Numbers'] },
+      });
+
+    expect(win.status).toBe(200);
+    expect(win.body.correct).toBe(true);
+    expect(win.body.gameOver).toBe(true);
+    expect(win.body.actualConcept).toBe('Whole Numbers');
+    expect(win.body.educationalInfo).toBeTruthy();
+    expect(win.body.educationalInfo.definition).toMatch(/non-negative/i);
+    expect(win.body.starsEarned).toBe(3);
+    expect(win.body.xpEarned).toBe(130);
+    expect(user.xp).toBe(130);
+
+    // Re-submitting after completion must be rejected and award nothing
+    const replayGuess = await request(app)
+      .post('/api/mindreader/submit-guess')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ gameId, guess: 'Whole Numbers' });
+    expect(replayGuess.status).toBe(404);
+    expect(user.xp).toBe(130);
+  });
+
+  it('decrements remaining attempts on each wrong guess, ends the game at 0 attempts, and rejects a 4th guess', async () => {
+    const { user, token, gameId } = await startFreshLevel1('mr_exhaust_attempts', { guessMindWinStreak: 3 });
+
+    // Attempt 1 wrong -> 2 left, active, no educationalInfo
+    const g1 = await request(app)
+      .post('/api/mindreader/submit-guess')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ gameId, guess: 'Integers' });
+    expect(g1.status).toBe(200);
+    expect(g1.body.correct).toBe(false);
+    expect(g1.body.gameOver).toBe(false);
+    expect(g1.body.attemptsRemaining).toBe(2);
+    expect(g1.body.incorrectAttempts).toBe(1);
+    expect(g1.body).not.toHaveProperty('educationalInfo');
+
+    // Attempt 2 wrong -> 1 left, active, no educationalInfo
+    const g2 = await request(app)
+      .post('/api/mindreader/submit-guess')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ gameId, guess: 'Fractions' });
+    expect(g2.status).toBe(200);
+    expect(g2.body.correct).toBe(false);
+    expect(g2.body.gameOver).toBe(false);
+    expect(g2.body.attemptsRemaining).toBe(1);
+    expect(g2.body.incorrectAttempts).toBe(2);
+    expect(g2.body).not.toHaveProperty('educationalInfo');
+
+    // Attempt 3 wrong -> attempts exhausted, game over, session removed, educationalInfo revealed
+    const g3 = await request(app)
+      .post('/api/mindreader/submit-guess')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ gameId, guess: 'Decimal Numbers' });
+    expect(g3.status).toBe(200);
+    expect(g3.body.correct).toBe(false);
+    expect(g3.body.gameOver).toBe(true);
+    expect(g3.body.cluesRemaining).toBe(false);
+    expect(g3.body.attemptsRemaining).toBe(0);
+    expect(g3.body.incorrectAttempts).toBe(3);
+    expect(g3.body.starsEarned).toBe(0);
+    expect(g3.body.xpEarned).toBe(0);
+    expect(g3.body.actualConcept).toBeNull();
+    expect(g3.body.educationalInfo).toBeTruthy();
+    expect(user.xp).toBe(0);
+    expect(user.guessMindWinStreak).toBe(0);
+    expect(user.levelProgress.length).toBe(0);
+
+    // Attempt 4 (the only remaining option, "Whole Numbers") must be rejected
+    const g4 = await request(app)
+      .post('/api/mindreader/submit-guess')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ gameId, guess: 'Whole Numbers' });
+    expect(g4.status).toBe(404);
+    expect(user.xp).toBe(0);
+  });
+
+  it('ends the game on a wrong final guess at clue 5 (clueIndex 4) and rejects further guesses', async () => {
+    const { user, token, gameId } = await startFreshLevel1('mr_final_clue_loss', { guessMindWinStreak: 2 });
+
+    for (let i = 0; i < 4; i++) {
+      const next = await request(app).post('/api/mindreader/next-clue').send({ gameId });
+      expect(next.status).toBe(200);
+    }
+
+    const finalWrong = await request(app)
+      .post('/api/mindreader/submit-guess')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ gameId, guess: 'Integers' });
+    expect(finalWrong.status).toBe(200);
+    expect(finalWrong.body.correct).toBe(false);
+    expect(finalWrong.body.gameOver).toBe(true);
+    expect(finalWrong.body.cluesRemaining).toBe(false);
+    expect(finalWrong.body.attemptsRemaining).toBe(0);
+    expect(finalWrong.body.educationalInfo).toBeTruthy();
+    expect(user.xp).toBe(0);
+    expect(user.guessMindWinStreak).toBe(0);
+
+    const afterLoss = await request(app)
+      .post('/api/mindreader/submit-guess')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ gameId, guess: 'Whole Numbers' });
+    expect(afterLoss.status).toBe(404);
+  });
+
+  it('scales down stars and XP when a player wins after incorrect guesses', async () => {
+    const fullSelections = {
+      0: ['Whole Numbers'],
+      1: ['Whole Numbers'],
+      2: ['Whole Numbers'],
+      3: ['Whole Numbers'],
+      4: ['Whole Numbers'],
+    };
+
+    // 1 wrong guess before winning -> capped at 2 stars and 70% XP (91 XP instead of 130 XP)
+    const runOneWrong = await startFreshLevel1('mr_score_1wrong');
+    await request(app)
+      .post('/api/mindreader/submit-guess')
+      .set('Authorization', `Bearer ${runOneWrong.token}`)
+      .send({ gameId: runOneWrong.gameId, guess: 'Integers' });
+
+    const winOneWrong = await request(app)
+      .post('/api/mindreader/submit-guess')
+      .set('Authorization', `Bearer ${runOneWrong.token}`)
+      .send({ gameId: runOneWrong.gameId, guess: 'Whole Numbers', roundSelections: fullSelections });
+
+    expect(winOneWrong.status).toBe(200);
+    expect(winOneWrong.body.correct).toBe(true);
+    expect(winOneWrong.body.starsEarned).toBe(2);
+    expect(winOneWrong.body.xpEarned).toBe(91);
+    expect(winOneWrong.body.reward.xpBreakdown.isReplay).toBe(false);
+    expect(winOneWrong.body.reward.xpBreakdown.incorrectAttempts).toBe(1);
+    expect(runOneWrong.user.xp).toBe(91);
+
+    // 2 wrong guesses before winning -> capped at 1 star and 40% XP (52 XP)
+    const runTwoWrong = await startFreshLevel1('mr_score_2wrong');
+    await request(app)
+      .post('/api/mindreader/submit-guess')
+      .set('Authorization', `Bearer ${runTwoWrong.token}`)
+      .send({ gameId: runTwoWrong.gameId, guess: 'Integers' });
+    await request(app)
+      .post('/api/mindreader/submit-guess')
+      .set('Authorization', `Bearer ${runTwoWrong.token}`)
+      .send({ gameId: runTwoWrong.gameId, guess: 'Fractions' });
+
+    const winTwoWrong = await request(app)
+      .post('/api/mindreader/submit-guess')
+      .set('Authorization', `Bearer ${runTwoWrong.token}`)
+      .send({ gameId: runTwoWrong.gameId, guess: 'Whole Numbers', roundSelections: fullSelections });
+
+    expect(winTwoWrong.status).toBe(200);
+    expect(winTwoWrong.body.correct).toBe(true);
+    expect(winTwoWrong.body.starsEarned).toBe(1);
+    expect(winTwoWrong.body.xpEarned).toBe(52);
+    expect(winTwoWrong.body.reward.xpBreakdown.isReplay).toBe(false);
+    expect(winTwoWrong.body.reward.xpBreakdown.incorrectAttempts).toBe(2);
+    expect(runTwoWrong.user.xp).toBe(52);
+  });
+
+  it('prevents concurrent duplicate submissions from awarding stars or XP more than once', async () => {
+    const { user, token, gameId } = await startFreshLevel1('mr_dup_concurrent');
+
+    // Hold getOptionalUser across one tick so two concurrent requests overlap on awaits
+    vi.spyOn(auth.User, 'findById').mockImplementation(async () => {
+      await new Promise((r) => setTimeout(r, 30));
+      return user;
+    });
+
+    const [r1, r2] = await Promise.all([
+      request(app)
+        .post('/api/mindreader/submit-guess')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ gameId, guess: 'Whole Numbers' }),
+      request(app)
+        .post('/api/mindreader/submit-guess')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ gameId, guess: 'Whole Numbers' }),
+    ]);
+
+    const statuses = [r1.status, r2.status].sort();
+    expect(statuses).toEqual([200, 404]);
+    expect(user.xp).toBe(130);
+    expect(user.save).toHaveBeenCalledTimes(1);
+  });
+});
