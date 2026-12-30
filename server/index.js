@@ -1193,12 +1193,15 @@ async function getOptionalUser(req) {
     if (!inMemoryProfiles[lowerName]) {
       inMemoryProfiles[lowerName] = {
         username: username,
+        xp: 0,
         mrr: 1000,
         mindReaderGamesToday: 0,
         lastMindReaderGameDate: new Date().toDateString(),
         unlockedSkins: ["Classic Tenali"],
         equippedSkin: 'classic',
         equippedTitle: 'Novice Reader',
+        worldProgress: [{ worldId: 'number_kingdom', unlocked: true }],
+        levelProgress: [],
         isInMemory: true
       };
     }

@@ -305,6 +305,19 @@ export default function MindReaderApp2({ onBack }) {
   };
 
   // Load user profile, XP, levels stars on load
+  const resolveWorldUnlocked = (w, idx, currentXp) => {
+    if (!w) return false;
+    if (idx === 0) return true;
+    const required = Number(w.requiredUnlockXP || 0);
+    return Boolean(w.unlocked) || currentXp >= required;
+  };
+
+  const applyUnlocksForXp = (worldList, currentXp) =>
+    (worldList || []).map((w, idx) => ({
+      ...w,
+      unlocked: resolveWorldUnlocked(w, idx, currentXp)
+    }));
+
   const loadWorldsAndProgress = async () => {
     setLoading(true);
     setErrorMsg('');
@@ -318,51 +331,38 @@ export default function MindReaderApp2({ onBack }) {
         const data = await res.json();
         console.log('[MindReaderApp2 Debug] Received worlds from API:', data.worlds?.map(w => ({ worldId: w.worldId, worldName: w.worldName, unlocked: w.unlocked })));
         
-        let loadedXp = data.xp || 0;
-        let loadedProgress = data.levelProgress || {};
-
-        if (!token) {
-          try {
-            const guestXp = localStorage.getItem('tenali-guess-mind-guest-xp');
-            if (guestXp !== null) {
-              loadedXp = parseInt(guestXp, 10);
-            }
-            const guestProg = localStorage.getItem('tenali-guess-mind-guest-progress');
-            if (guestProg !== null) {
-              loadedProgress = JSON.parse(guestProg);
-            }
-          } catch (e) {
-            console.error('Error loading guest progress:', e);
-          }
-        }
+        const loadedXp = token ? (Number(data.xp) || 0) : 0;
+        const loadedProgress = token ? (data.levelProgress || {}) : {};
 
         setXp(loadedXp);
         setLevelProgress(loadedProgress);
-        
-        if (loadedXp !== undefined) {
+
+        if (token) {
           syncGlobalXp(loadedXp);
         }
 
-        let resolvedWorlds = (data.worlds || []);
+        let resolvedWorlds = applyUnlocksForXp(data.worlds || [], loadedXp);
         setWorlds(resolvedWorlds);
 
         // Determine first uncompleted level
-        const completedLevels = Object.keys(loadedProgress).map(Number);
+        const completedLevels = Object.keys(loadedProgress).map(Number).filter(Number.isFinite);
         const highestCompleted = completedLevels.length > 0 ? Math.max(...completedLevels) : 0;
-        const resumeLevel = highestCompleted + 1;
+        const resumeLevel = token ? highestCompleted + 1 : 1;
 
         let startLevel = resumeLevel;
-        try {
-          const savedLastLevel = localStorage.getItem('tenali-guess-mind-last-level');
-          if (savedLastLevel) {
-            const parsedSaved = parseInt(savedLastLevel, 10);
-            if (parsedSaved > 0) {
-              startLevel = parsedSaved;
+        if (token) {
+          try {
+            const savedLastLevel = localStorage.getItem('tenali-guess-mind-last-level');
+            if (savedLastLevel) {
+              const parsedSaved = parseInt(savedLastLevel, 10);
+              if (parsedSaved > 0) {
+                startLevel = parsedSaved;
+              }
             }
+          } catch {
+            // ignore
           }
-        } catch {
-    // ignore
-  }
+        }
 
         if (phase === 'setup' || phase === 'levels' || !levelNum) {
           setLevelNum(startLevel);
@@ -597,9 +597,12 @@ export default function MindReaderApp2({ onBack }) {
   // Level selector maps
   const getLevelsForActiveWorld = () => {
     if (!worlds || worlds.length === 0) return [];
-    const activeWorld = worlds.find(w => w.worldId === activeWorldId) || worlds[activeWorldIndex] || worlds[0];
+    const activeWorldIdx = worlds.findIndex(w => w.worldId === activeWorldId);
+    const resolvedIdx = activeWorldIdx !== -1 ? activeWorldIdx : activeWorldIndex;
+    const activeWorld = worlds[resolvedIdx] || worlds[0];
     if (!activeWorld) return [];
 
+    const activeWorldUnlocked = resolveWorldUnlocked(activeWorld, resolvedIdx, xp);
     const levelNums = getKingdomLevelNumbers(activeWorld);
 
     const list = [];
@@ -609,7 +612,7 @@ export default function MindReaderApp2({ onBack }) {
       const num = levelNums[idx];
       let unlocked = false;
       if (idx === 0) {
-        unlocked = activeWorld.unlocked !== undefined ? activeWorld.unlocked : true;
+        unlocked = activeWorldUnlocked;
       } else {
         const prevNum = levelNums[idx - 1];
         const prevCompleted = getLevelStars(activeWorld.worldId, prevNum, levelProgress) > 0;
@@ -672,13 +675,15 @@ export default function MindReaderApp2({ onBack }) {
     if (!prevConceptId) {
       setCurrentConceptId(null);
     }
+    const token = authGetToken();
+    if (token) {
+      try {
+        localStorage.setItem('tenali-guess-mind-last-level', lvl);
+      } catch {
+        // ignore
+      }
+    }
     try {
-      localStorage.setItem('tenali-guess-mind-last-level', lvl);
-    } catch {
-    // ignore
-  }
-    try {
-      const token = authGetToken();
       const headers = { 'Content-Type': 'application/json' };
       if (token) headers['Authorization'] = `Bearer ${token}`;
 
@@ -875,28 +880,22 @@ export default function MindReaderApp2({ onBack }) {
           setLevelProgress(nextProgress);
 
           let nextXp = xp;
-          if (data.xpEarned) {
+          if (data.reward && data.reward.authenticated && typeof data.reward.xp === 'number') {
+            nextXp = data.reward.xp;
+          } else if (data.xpEarned) {
             nextXp = xp + data.xpEarned;
-            setXp(nextXp);
           }
-          if (data.reward && data.reward.xp !== undefined) {
-            syncGlobalXp(data.reward.xp);
-          } else {
+          setXp(nextXp);
+          setWorlds(prev => applyUnlocksForXp(prev, nextXp));
+          setErrorMsg('');
+          if (token) {
             syncGlobalXp(nextXp);
-          }
-          if (!token) {
             try {
-              localStorage.setItem('tenali-guess-mind-guest-xp', nextXp.toString());
-              localStorage.setItem('tenali-guess-mind-guest-progress', JSON.stringify(nextProgress));
+              localStorage.setItem('tenali-guess-mind-last-level', levelNum + 1);
             } catch {
-    // ignore
-  }
+              // ignore
+            }
           }
-          try {
-            localStorage.setItem('tenali-guess-mind-last-level', levelNum + 1);
-          } catch {
-    // ignore
-  }
           setActualConcept(data.actualConcept || guessToSubmit);
           setTenaliSpeech(`Outstanding! You correctly guessed "${data.actualConcept || guessToSubmit}"!`);
           if (typeof confetti === 'function') {
@@ -1067,35 +1066,28 @@ export default function MindReaderApp2({ onBack }) {
     margin: 0
   };
 
-  // Arena height is content-driven: a hard 100vh left a tall empty panel below
-  // the short screens (setup, round board).
+  // Arena height and outer padding are standardized in MindReader2.css
+  // (.card:has(> .royal-mystery-arena) and .royal-mystery-arena).
   return (
-    <div className="royal-mystery-arena" style={{ background: 'var(--clr-bg, #302723)', color: 'var(--clr-text, #ede8e3)', padding: '20px 15px', minHeight: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', boxSizing: 'border-box' }}>
+    <div className="royal-mystery-arena" style={{ background: 'var(--clr-bg, #302723)', color: 'var(--clr-text, #ede8e3)' }}>
       {/* Global Navigation Header at the top */}
       {phase !== 'playing' && (
-        <div style={{
-          width: '100%',
-          maxWidth: '500px',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: '15px',
-          paddingBottom: '10px',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)'
-        }}>
-          <div style={{ display: 'flex', gap: '8px' }}>
+        <div className="mr2-page-header">
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
             {phase === 'setup' && onBack && (
-              <button style={outlineBtnStyle} onClick={onBack}>
-                Home
+              <button type="button" className="mr2-back-btn" onClick={onBack}>
+                <ChevronLeftIcon />
+                Back
               </button>
             )}
             {phase === 'worlds' && (
               <>
-                <button style={outlineBtnStyle} onClick={() => { setErrorMsg(''); setPhase('setup'); }}>
-                  Setup
+                <button type="button" className="mr2-back-btn" onClick={() => { setErrorMsg(''); setPhase('setup'); }}>
+                  <ChevronLeftIcon />
+                  Back
                 </button>
                 {onBack && (
-                  <button style={outlineBtnStyle} onClick={onBack}>
+                  <button type="button" style={outlineBtnStyle} onClick={onBack}>
                     Home
                   </button>
                 )}
@@ -1103,11 +1095,12 @@ export default function MindReaderApp2({ onBack }) {
             )}
             {phase === 'levels' && (
               <>
-                <button style={outlineBtnStyle} onClick={() => { setErrorMsg(''); setPhase('worlds'); }}>
-                  Worlds
+                <button type="button" className="mr2-back-btn" onClick={() => { setErrorMsg(''); setPhase('worlds'); }}>
+                  <ChevronLeftIcon />
+                  Back
                 </button>
                 {onBack && (
-                  <button style={outlineBtnStyle} onClick={onBack}>
+                  <button type="button" style={outlineBtnStyle} onClick={onBack}>
                     Home
                   </button>
                 )}
@@ -1115,11 +1108,12 @@ export default function MindReaderApp2({ onBack }) {
             )}
             {phase === 'gameover' && (
               <>
-                <button style={outlineBtnStyle} onClick={() => { setErrorMsg(''); setPhase('levels'); }}>
-                  Map
+                <button type="button" className="mr2-back-btn" onClick={() => { setErrorMsg(''); setPhase('levels'); }}>
+                  <ChevronLeftIcon />
+                  Back
                 </button>
                 {onBack && (
-                  <button style={outlineBtnStyle} onClick={onBack}>
+                  <button type="button" style={outlineBtnStyle} onClick={onBack}>
                     Home
                   </button>
                 )}
@@ -1127,7 +1121,7 @@ export default function MindReaderApp2({ onBack }) {
             )}
           </div>
 
-          <div style={{ fontSize: '0.88rem', color: 'var(--clr-text)', fontWeight: '600', background: 'rgba(255, 255, 255, 0.04)', padding: '6px 14px', borderRadius: '20px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+          <div className="mr2-xp-pill">
             🏆 XP: <strong style={{ color: 'var(--clr-accent)' }}>{xp}</strong>
           </div>
         </div>
@@ -1140,7 +1134,7 @@ export default function MindReaderApp2({ onBack }) {
 
       {/* ─── PHASE 1: SETUP LOBBY SCREEN (MINIMAL TEXT) ────────────────────────── */}
       {phase === 'setup' && (
-        <div className="gm-container" style={{ minHeight: 'auto', gap: '15px' }}>
+        <div className="gm-container mr2-setup-stage" style={{ gap: '15px' }}>
           <h2 style={{ margin: '10px 0 0 0', fontFamily: 'var(--font-display)', color: 'var(--clr-text)', fontSize: '2rem' }}>Read Tenali's Mind</h2>
 
           <div className="mr2-char-hub-vertical" style={{ margin: '10px 0', gap: '10px' }}>
@@ -1173,20 +1167,12 @@ export default function MindReaderApp2({ onBack }) {
 
       {/* ─── PHASE 2: WORLD SELECT CAROUSEL ───────────────────────────────────── */}
       {phase === 'worlds' && (
-        <div className="gm-container" style={{ minHeight: 'auto', gap: '10px' }}>
-          <h3 style={{ margin: '0 0 10px 0', color: 'var(--clr-text)', fontSize: '1.25rem', fontFamily: 'var(--font-display)' }}>Select a Kingdom</h3>
+        <div className="gm-container mr2-worlds-stage" style={{ gap: '10px' }}>
+          <h3 style={{ margin: '0 0 10px 0', color: 'var(--clr-text)', fontSize: '1.35rem', fontFamily: 'var(--font-display)' }}>Select a Kingdom</h3>
           {worlds.length > 0 ? (
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-              gap: '14px',
-              width: '100%',
-              maxWidth: '800px',
-              margin: '10px auto',
-              boxSizing: 'border-box',
-              padding: '0 10px'
-            }}>
+            <div className="mr2-worlds-grid">
               {worlds.map((w, idx) => {
+                const isUnlocked = resolveWorldUnlocked(w, idx, xp);
                 const clientStars = getKingdomStarsCount(w);
                 const starsCount = Math.max(w.stars || 0, clientStars);
                 const totalLevels = w.totalLevelsCount || 12;
@@ -1209,13 +1195,13 @@ export default function MindReaderApp2({ onBack }) {
                       justifyContent: 'space-between',
                       textAlign: 'center',
                       height: '150px',
-                      opacity: w.unlocked ? 1 : 0.65,
-                      cursor: w.unlocked ? 'pointer' : 'not-allowed',
+                      opacity: isUnlocked ? 1 : 0.65,
+                      cursor: isUnlocked ? 'pointer' : 'not-allowed',
                       transition: 'transform 0.2s, border-color 0.2s, box-shadow 0.2s',
                       boxSizing: 'border-box'
                     }}
                     onClick={() => {
-                      if (!w.unlocked) {
+                      if (!isUnlocked) {
                         setErrorMsg(`World locked. Requires ${w.requiredUnlockXP || 0} XP.`);
                         return;
                       }
@@ -1250,31 +1236,33 @@ export default function MindReaderApp2({ onBack }) {
 
                     {/* Progress Metrics: X / 12 Levels & ⭐ Stars */}
                     <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                      {w.unlocked ? (
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', color: 'var(--clr-text-soft)', width: '100%' }}>
-                          <span style={{ color: 'var(--clr-accent)', fontWeight: '700' }}>
-                            {completedLevels} / {totalLevels} Levels
-                          </span>
-                          <span style={{ color: '#f1c40f', fontWeight: '700' }}>
-                            ⭐ {starsCount} / 36
-                          </span>
-                        </div>
+                      {isUnlocked ? (
+                        <>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', color: 'var(--clr-text-soft)', width: '100%' }}>
+                            <span style={{ color: 'var(--clr-accent)', fontWeight: '700' }}>
+                              {completedLevels} / {totalLevels} Levels
+                            </span>
+                            <span style={{ color: '#f1c40f', fontWeight: '700' }}>
+                              ⭐ {starsCount} / 36
+                            </span>
+                          </div>
+
+                          {/* Animated Kingdom Progress Bar */}
+                          <div style={{ width: '100%', height: '8px', background: 'rgba(255, 255, 255, 0.1)', borderRadius: '4px', overflow: 'hidden' }}>
+                            <div style={{
+                              width: `${percent}%`,
+                              height: '100%',
+                              background: 'linear-gradient(90deg, var(--clr-accent, #e8864a) 0%, #f1c40f 100%)',
+                              borderRadius: '4px',
+                              transition: 'width 0.4s ease'
+                            }} />
+                          </div>
+                        </>
                       ) : (
                         <div style={{ fontSize: '0.78rem', color: 'var(--clr-text-soft)', fontWeight: '600', textAlign: 'center' }}>
                           🔒 Requires {w.requiredUnlockXP || 0} XP
                         </div>
                       )}
-
-                      {/* Animated Kingdom Progress Bar */}
-                      <div style={{ width: '100%', height: '8px', background: 'rgba(255, 255, 255, 0.1)', borderRadius: '4px', overflow: 'hidden' }}>
-                        <div style={{
-                          width: `${percent}%`,
-                          height: '100%',
-                          background: 'linear-gradient(90deg, var(--clr-accent, #e8864a) 0%, #f1c40f 100%)',
-                          borderRadius: '4px',
-                          transition: 'width 0.4s ease'
-                        }} />
-                      </div>
                     </div>
                   </div>
                 );
@@ -1288,7 +1276,7 @@ export default function MindReaderApp2({ onBack }) {
 
       {/* ─── PHASE 3: LEVEL SELECTION TRACK (CANDY CRUSH STYLE) ──────────────────── */}
       {phase === 'levels' && (
-        <div className="gm-container" style={{ minHeight: 'auto', gap: '15px', width: '100%', maxWidth: '560px', margin: '0 auto', overflow: 'visible' }}>
+        <div className="gm-container mr2-levels-stage" style={{ gap: '15px', overflow: 'visible' }}>
           {(() => {
             const activeW = worlds[activeWorldIndex];
             const clientStars = activeW ? getKingdomStarsCount(activeW) : 0;
@@ -1795,25 +1783,7 @@ export default function MindReaderApp2({ onBack }) {
             {isCorrectGuess ? (
               <div style={{ flex: 1, position: 'relative' }}>
                 {starsEarned < 3 && isHoveringNextLevel && (
-                  <div style={{
-                    position: 'absolute',
-                    bottom: 'calc(100% + 8px)',
-                    left: '50%',
-                    transform: 'translateX(-50%)',
-                    width: 'max-content',
-                    maxWidth: '260px',
-                    background: 'var(--clr-card)',
-                    border: '1px solid var(--clr-accent)',
-                    borderRadius: '10px',
-                    padding: '8px 12px',
-                    fontSize: '0.8rem',
-                    color: '#fff',
-                    textAlign: 'center',
-                    boxShadow: '0 4px 14px rgba(0,0,0,0.5)',
-                    zIndex: 20,
-                    pointerEvents: 'none',
-                    lineHeight: '1.35'
-                  }}>
+                  <div className="mr2-star-tooltip">
                     <strong>How to get 3 stars:</strong><br />
                     {starTip || "Select the secret concept in candidate choices across all 5 rounds!"}
                   </div>
@@ -1832,7 +1802,6 @@ export default function MindReaderApp2({ onBack }) {
                     boxSizing: 'border-box',
                     boxShadow: '0 4px 14px rgba(232, 134, 74, 0.3)'
                   }}
-                  title={starsEarned < 3 ? (starTip || "Select the secret concept in candidate choices across all 5 rounds to get 3 stars!") : ''}
                   onMouseEnter={() => setIsHoveringNextLevel(true)}
                   onMouseLeave={() => setIsHoveringNextLevel(false)}
                   onClick={() => {
