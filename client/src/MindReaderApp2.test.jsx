@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import MindReaderApp2, { FAILURE_TITLES } from './MindReaderApp2';
+import MindReaderApp2 from './MindReaderApp2';
+import { FAILURE_TITLES } from './mindReaderConstants';
 
 vi.mock('canvas-confetti', () => ({ default: vi.fn() }));
 vi.mock('./audioContext', () => ({ playSound: vi.fn() }));
