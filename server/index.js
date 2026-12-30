@@ -1326,17 +1326,12 @@ app.get('/api/mindreader/worlds', async (req, res) => {
       const totalLevelsCount = levelsInWorld.length || 12;
       const completionPercentage = Math.min(100, Math.round((completedLevelsCount / totalLevelsCount) * 100));
 
-      const levelsWithConceptNames = levelsInWorld.map(lvl => {
-        const concept = conceptsConfig[lvl.conceptId];
-        return {
+      const levelsWithConceptNames = levelsInWorld.map(lvl => ({
           levelNum: lvl.levelNum,
           levelName: lvl.levelName || `Level ${lvl.levelNum}`,
-          conceptId: lvl.conceptId,
-          conceptName: concept ? concept.name : lvl.conceptId,
           options: lvl.options || [],
           difficultyTier: lvl.difficultyTier || 'easy'
-        };
-      });
+        }));
 
       const minLevel = levelNums.length > 0 ? Math.min(...levelNums) : 1;
       const maxLevel = levelNums.length > 0 ? Math.max(...levelNums) : 12;
@@ -1384,7 +1379,7 @@ app.get('/api/mindreader/worlds', async (req, res) => {
 
 app.post('/api/mindreader/start', express.json(), async (req, res) => {
   try {
-    const { levelNum, worldId: requestedWorldId, previousConceptId } = req.body;
+    const { levelNum, worldId: requestedWorldId } = req.body;
     if (!levelNum) {
       return res.status(400).json({ error: 'Missing levelNum' });
     }
@@ -1432,8 +1427,8 @@ app.post('/api/mindreader/start', express.json(), async (req, res) => {
       const trackerKey = `${userIdentifier}_${targetWorldId}_${parseInt(levelNum, 10)}`;
       const lastIdx = levelLastConceptIndexMap.get(trackerKey);
 
-      let prevConcept = previousConceptId;
-      if (!prevConcept && lastIdx !== undefined && lastIdx < levelObj.conceptPool.length) {
+      let prevConcept = null;
+      if (lastIdx !== undefined && lastIdx < levelObj.conceptPool.length) {
         prevConcept = levelObj.conceptPool[lastIdx];
       }
 
@@ -1462,7 +1457,9 @@ app.post('/api/mindreader/start', express.json(), async (req, res) => {
     const session = new GuessMindSession(gameId, parseInt(levelNum, 10), concept, targetWorldId);
     guessMindSessions.set(gameId, session);
 
-    console.log(`[GuessMind] Session ${gameId} started for level ${levelNum} (${levelName}) with secret concept "${concept.name}"`);
+    if (process.env.DEBUG_GUESS_MIND === '1') {
+      console.log(`[GuessMind] Session ${gameId} started for level ${levelNum} (${levelName}) with secret concept "${concept.name}"`);
+    }
 
     const cluesList = (concept.thoughts && concept.thoughts.length > 0)
       ? concept.thoughts
@@ -1781,7 +1778,9 @@ app.post('/api/mindreader/submit-guess', express.json(), async (req, res) => {
       guessMindSessions.delete(gameId);
     }
 
-    console.log(`[GuessMind] Session ${gameId} guess: "${guess}" | Secret: "${concept.name}" | Correct: ${isCorrect} | Stars: ${starsEarned} | XP: ${xpEarned} | AttemptsLeft: ${attemptsRemaining}`);
+    if (process.env.DEBUG_GUESS_MIND === '1') {
+      console.log(`[GuessMind] Session ${gameId} guess: "${guess}" | Secret: "${concept.name}" | Correct: ${isCorrect} | Stars: ${starsEarned} | XP: ${xpEarned} | AttemptsLeft: ${attemptsRemaining}`);
+    }
 
     const responsePayload = {
       correct: isCorrect,

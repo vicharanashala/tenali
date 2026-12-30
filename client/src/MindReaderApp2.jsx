@@ -5,7 +5,7 @@
  * Uses exact Tenali project CSS variables for themes and colors.
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { TenaliAvatar } from './TenaliAvatar';
 import StudentAvatar from './StudentAvatar';
 import CandidateCard from './CandidateCard';
@@ -28,11 +28,25 @@ function authGetToken() {
   }
 }
 
+let sharedAudioCtx = null;
+
+function getSharedAudioContext() {
+  if (typeof window === 'undefined') return null;
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return null;
+  if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+    sharedAudioCtx = new AudioCtx();
+  }
+  if (sharedAudioCtx.state === 'suspended' && typeof sharedAudioCtx.resume === 'function') {
+    sharedAudioCtx.resume().catch(() => {});
+  }
+  return sharedAudioCtx;
+}
+
 function playCoinSound() {
   try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
+    const ctx = getSharedAudioContext();
+    if (!ctx) return;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
 
@@ -56,9 +70,8 @@ function playCoinSound() {
 
 function playConfettiSound() {
   try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
+    const ctx = getSharedAudioContext();
+    if (!ctx) return;
 
     // 1. Victory Fanfare Arpeggio (C Major chord cascade)
     const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98];
@@ -102,11 +115,8 @@ function playConfettiSound() {
 
 const playLevelFailSound = () => {
   try {
-    if (typeof window === 'undefined') return;
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-
-    const ctx = new AudioCtx();
+    const ctx = getSharedAudioContext();
+    if (!ctx) return;
     const now = ctx.currentTime;
     [440, 392, 330].forEach((freq, i) => {
       const osc = ctx.createOscillator();
@@ -231,25 +241,18 @@ export default function MindReaderApp2({ onBack }) {
   const [animatingFrom, setAnimatingFrom] = useState(null);
   const [animatingTo, setAnimatingTo] = useState(null);
 
-  // Searchable Concept Selector
-  const [, setGuessSearchQuery] = useState('');
-  const [, setWrongGuessFeedback] = useState('');
+  // Wrong guess feedback banner while playing
+  const [wrongGuessFeedback, setWrongGuessFeedback] = useState('');
 
   // Hint Overlay Box
   const [showHintOverlay, setShowHintOverlay] = useState(false);
   const [hintText, setHintText] = useState('');
 
-  // Guess Modal Selector
-  const [, setShowGuess] = useState(false);
-  const [guessQuery, setGuessQuery] = useState('');
-
   // Results & Educational Data
   const [isCorrectGuess, setIsCorrectGuess] = useState(false);
   const [starsEarned, setStarsEarned] = useState(0);
   const [xpEarned, setXpEarned] = useState(0);
-  const [, setMrrChange] = useState(0);
   const [actualConcept, setActualConcept] = useState('');
-  const [, setEducationalInfo] = useState(null);
   const [xpBreakdown, setXpBreakdown] = useState(null);
   const [xpStep, setXpStep] = useState(0);
   const [starTip, setStarTip] = useState('');
@@ -269,12 +272,11 @@ export default function MindReaderApp2({ onBack }) {
 
   // Game session state
   const [gameId, setGameId] = useState(null);
-  const [currentConceptId, setCurrentConceptId] = useState(null);
   const [clue, setClue] = useState('');
   const [, setClueIndex] = useState(0);
   const [cluesExhausted, setCluesExhausted] = useState(false);
   const [hintsRemaining, setHintsRemaining] = useState(3);
-  const [, setDifficultyTier] = useState('easy');
+  const startTimerRef = useRef(null);
 
   useEffect(() => {
     if (!clue) {
@@ -345,71 +347,80 @@ export default function MindReaderApp2({ onBack }) {
       unlocked: resolveWorldUnlocked(w, idx, currentXp)
     }));
 
-  const loadWorldsAndProgress = async () => {
-    setLoading(true);
-    setErrorMsg('');
-    try {
-      const token = authGetToken();
-      const headers = {};
-      if (token) headers['Authorization'] = `Bearer ${token}`;
-
-      const res = await fetch(`${API}/api/mindreader/worlds`, { headers });
-      if (res.ok) {
-        const data = await res.json();
-        console.log('[MindReaderApp2 Debug] Received worlds from API:', data.worlds?.map(w => ({ worldId: w.worldId, worldName: w.worldName, unlocked: w.unlocked })));
-        
-        const loadedXp = token ? (Number(data.xp) || 0) : 0;
-        const loadedProgress = token ? (data.levelProgress || {}) : {};
-
-        setXp(loadedXp);
-        setLevelProgress(loadedProgress);
-
-        if (token) {
-          syncGlobalXp(loadedXp);
-        }
-
-        let resolvedWorlds = applyUnlocksForXp(data.worlds || [], loadedXp);
-        setWorlds(resolvedWorlds);
-
-        // Determine first uncompleted level
-        const completedLevels = Object.keys(loadedProgress).map(Number).filter(Number.isFinite);
-        const highestCompleted = completedLevels.length > 0 ? Math.max(...completedLevels) : 0;
-        const resumeLevel = token ? highestCompleted + 1 : 1;
-
-        let startLevel = resumeLevel;
-        if (token) {
-          try {
-            const savedLastLevel = localStorage.getItem('tenali-guess-mind-last-level');
-            if (savedLastLevel) {
-              const parsedSaved = parseInt(savedLastLevel, 10);
-              if (parsedSaved > 0) {
-                startLevel = parsedSaved;
-              }
-            }
-          } catch {
-            // ignore
-          }
-        }
-
-        if (phase === 'setup' || phase === 'levels' || !levelNum) {
-          setLevelNum(startLevel);
-        }
-      } else {
-        setErrorMsg('Failed to load levels progress.');
-      }
-    } catch (err) {
-      console.error(err);
-      setErrorMsg('Server connection failed.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
+    let cancelled = false;
+    const loadInitial = async () => {
+      setLoading(true);
+      setErrorMsg('');
+      try {
+        const token = authGetToken();
+        const headers = {};
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+
+        const res = await fetch(`${API}/api/mindreader/worlds`, { headers });
+        if (cancelled) return;
+        if (res.ok) {
+          const data = await res.json();
+          if (cancelled) return;
+
+          const loadedXp = token ? (Number(data.xp) || 0) : 0;
+          const loadedProgress = token ? (data.levelProgress || {}) : {};
+
+          setXp(loadedXp);
+          setLevelProgress(loadedProgress);
+
+          if (token) {
+            syncGlobalXp(loadedXp);
+          }
+
+          setWorlds(applyUnlocksForXp(data.worlds || [], loadedXp));
+
+          const completedLevels = Object.keys(loadedProgress).map(Number).filter(Number.isFinite);
+          const highestCompleted = completedLevels.length > 0 ? Math.max(...completedLevels) : 0;
+          const resumeLevel = token ? highestCompleted + 1 : 1;
+
+          let startLevel = resumeLevel;
+          if (token) {
+            try {
+              const savedLastLevel = localStorage.getItem('tenali-guess-mind-last-level');
+              if (savedLastLevel) {
+                const parsedSaved = parseInt(savedLastLevel, 10);
+                if (parsedSaved > 0) {
+                  startLevel = parsedSaved;
+                }
+              }
+            } catch {
+              // ignore
+            }
+          }
+
+          setLevelNum(startLevel);
+        } else {
+          setErrorMsg('Failed to load levels progress.');
+        }
+      } catch (err) {
+        if (!cancelled) {
+          console.error(err);
+          setErrorMsg('Server connection failed.');
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
     const timer = setTimeout(() => {
-      loadWorldsAndProgress();
+      loadInitial();
     }, 0);
-    return () => clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      if (startTimerRef.current) {
+        clearTimeout(startTimerRef.current);
+        startTimerRef.current = null;
+      }
+    };
   }, []);
 
   // Set Tenali greeting message on lobby setup
@@ -691,17 +702,13 @@ export default function MindReaderApp2({ onBack }) {
 
 
   // Start Level API
-  const handleStartLevel = async (lvl, prevConceptId = null) => {
+  const handleStartLevel = async (lvl) => {
     setLoading(true);
     setErrorMsg('');
     setWrongGuessFeedback('');
-    setGuessSearchQuery('');
     setClue('');
     setDisplayedClue('');
     setIsWriting(false);
-    if (!prevConceptId) {
-      setCurrentConceptId(null);
-    }
     const token = authGetToken();
     if (token) {
       try {
@@ -715,9 +722,6 @@ export default function MindReaderApp2({ onBack }) {
       if (token) headers['Authorization'] = `Bearer ${token}`;
 
       const bodyData = { levelNum: lvl, worldId: activeWorldId };
-      if (prevConceptId) {
-        bodyData.previousConceptId = prevConceptId;
-      }
 
       const res = await fetch(`${API}/api/mindreader/start`, {
         method: 'POST',
@@ -729,10 +733,6 @@ export default function MindReaderApp2({ onBack }) {
         const data = await res.json();
         setGameId(data.gameId);
         setLevelNum(data.levelNum);
-        if (data.conceptId) {
-          setCurrentConceptId(null);
-        }
-        setDifficultyTier(data.difficultyTier || 'easy');
         if (data.worldId) {
           setActiveWorldId(data.worldId);
           const idx = worlds.findIndex(w => w.worldId === data.worldId);
@@ -753,9 +753,12 @@ export default function MindReaderApp2({ onBack }) {
         setCluesExhausted(false);
         setShowHintOverlay(false);
         setHintText('');
-        setGuessQuery('');
         setScene('thinking');
-        setTimeout(() => {
+        if (startTimerRef.current) {
+          clearTimeout(startTimerRef.current);
+        }
+        startTimerRef.current = setTimeout(() => {
+          startTimerRef.current = null;
           setPhase('playing');
         }, 400);
       } else {
@@ -865,7 +868,7 @@ export default function MindReaderApp2({ onBack }) {
 
   // Submit Guess API
   const handleSubmitGuess = async (selectedConceptName) => {
-    const guessToSubmit = selectedConceptName || guessQuery;
+    const guessToSubmit = selectedConceptName;
     if (!guessToSubmit || !guessToSubmit.trim()) return;
     setLoading(true);
     setWrongGuessFeedback('');
@@ -877,7 +880,7 @@ export default function MindReaderApp2({ onBack }) {
       const res = await fetch(`${API}/api/mindreader/submit-guess`, {
         method: 'POST',
         headers,
-        body: JSON.stringify({ gameId, guess: guessToSubmit, roundSelections })
+        body: JSON.stringify({ gameId, guess: guessToSubmit })
       });
 
       if (res.ok) {
@@ -886,10 +889,7 @@ export default function MindReaderApp2({ onBack }) {
         setStarsEarned(data.starsEarned || 0);
         setStarTip(data.starTip || '');
         setXpEarned(data.xpEarned || 0);
-        setMrrChange(data.reward ? data.reward.mrrChange : 0);
         setXpBreakdown(data.reward ? data.reward.xpBreakdown : null);
-        setEducationalInfo(data.educationalInfo);
-        setShowGuess(false);
 
         if (data.correct) {
           setScene('celebrating');
@@ -946,7 +946,8 @@ export default function MindReaderApp2({ onBack }) {
           setPhase('gameover');
         } else {
           setScene('encouraging');
-          if (data.cluesRemaining) {
+          const isOver = data.gameOver ?? !data.cluesRemaining;
+          if (!isOver) {
             setWrongGuessFeedback("❌ Not quite! That's not the secret concept. Try reading another clue or guessing again!");
           } else {
             setActualConcept('');
@@ -1502,6 +1503,11 @@ export default function MindReaderApp2({ onBack }) {
       {phase === 'playing' && (
         <div className="gm-container gm-container-playing" style={{ minHeight: 'auto', gap: '4px', width: '100%' }}>
           {/* Top bar: Quit / Level title / Hint */}
+          {wrongGuessFeedback && (
+            <div className="feedback wrong" style={{ textAlign: 'center', padding: '6px 12px', margin: '0 auto 8px', fontSize: '0.88rem', maxWidth: '520px' }}>
+              {wrongGuessFeedback}
+            </div>
+          )}
           <div className="tmr-top-bar">
             <div className="tmr-top-left">
               <button className="tmr-pill tmr-pill-quit" onClick={() => setPhase('levels')}>
@@ -1634,26 +1640,11 @@ export default function MindReaderApp2({ onBack }) {
                     style={{ position: 'relative' }}
                   >
                     <span style={{ fontSize: '1.25rem' }}>💡</span>
-                    <span style={{
-                      position: 'absolute',
-                      top: '-4px',
-                      right: '-4px',
-                      background: hintsRemaining > 0 ? 'var(--clr-accent, #e8864a)' : '#555555',
-                      color: '#ffffff',
-                      fontSize: '0.72rem',
-                      fontWeight: '800',
-                      width: '18px',
-                      height: '18px',
-                      borderRadius: '50%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      border: '1.5px solid #2c2622'
-                    }}>
+                    <span className={`tmr-hint-badge ${hintsRemaining > 0 ? 'is-active' : 'is-empty'}`}>
                       {hintsRemaining}
                     </span>
                   </button>
-                  <span style={{ color: hintsRemaining > 0 ? '#d97d38' : '#7a7067', fontSize: '0.78rem', fontWeight: '700' }}>
+                  <span className={`tmr-hint-label ${hintsRemaining > 0 ? 'is-active' : 'is-empty'}`}>
                     Hint ({hintsRemaining})
                   </span>
                 </div>
@@ -1816,7 +1807,7 @@ export default function MindReaderApp2({ onBack }) {
                     boxSizing: 'border-box'
                   }}
                   onClick={() => {
-                    handleStartLevel(levelNum, currentConceptId);
+                    handleStartLevel(levelNum);
                   }}
                 >
                   Retry
@@ -1874,7 +1865,7 @@ export default function MindReaderApp2({ onBack }) {
                   boxSizing: 'border-box'
                 }}
                 onClick={() => {
-                  handleStartLevel(levelNum, currentConceptId);
+                  handleStartLevel(levelNum);
                 }}
               >
                 Try Again
