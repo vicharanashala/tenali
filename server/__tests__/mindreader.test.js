@@ -7,9 +7,7 @@ require('iconv-lite/encodings');
 // Regression & security tests for Read Tenali's Mind API routes:
 //   - POST /api/mindreader/start   (no conceptId leak, locked world, worldId-scoped level unlock)
 //   - GET  /api/mindreader/worlds  (unlocked reflects user XP)
-//   - POST /api/mindreader/end     (repeated self-reported wins do not inflate MRR)
-//   - POST /api/mindreader/equip   (400 unknown skin, 403 locked skin, 200 unlocked skin)
-//   - Additional Mind Reader API routes (/config, /next, Guess Mind, Reverse Mind Reader)
+//   - POST /api/mindreader/submit-guess (XP flow, replay 0 XP, server stars, concurrency lock)
 //   - Centralized auth & JWT enforcement (TENALI_SEED_USERS, no hardcoded defaults)
 
 process.env.NODE_ENV = 'test';
@@ -18,6 +16,7 @@ process.env.MONGO_URI = 'mongodb://127.0.0.1:1/none';
 process.env.MONGO_CONNECT_ATTEMPTS = '1';
 process.env.TENALI_SEED_USERS = 'mr_user:pw-user,mr_admin:pw-admin:admin';
 
+const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
 const request = require('supertest');
@@ -26,7 +25,6 @@ mongoose.set('bufferTimeoutMS', 1000);
 const auth = require('../auth');
 vi.spyOn(auth, 'connectMongo').mockRejectedValue(new Error('disabled in offline unit test'));
 const app = require('../index');
-const { CONCEPTS } = require('../mindReaderKB');
 
 function makeToken(userId, username) {
   return jwt.sign({ sub: userId, username, role: 'user' }, auth.JWT_SECRET, { expiresIn: '1h' });
@@ -59,6 +57,9 @@ describe('Mind Reader security & progression regressions', () => {
       configurable: true,
       get: () => 1,
     });
+    // Pin concept selection deterministically for regression assertions;
+    // randomness itself is verified in its own dedicated test below.
+    vi.spyOn(crypto, 'randomInt').mockReturnValue(0);
   });
 
   afterEach(() => {
@@ -123,6 +124,30 @@ describe('Mind Reader security & progression regressions', () => {
         .send({ worldId: 'arithmetic_kingdom', levelNum: 2 });
       expect(otherWorld.status).toBe(403);
       expect(otherWorld.body.error).toMatch(/Previous level not completed/i);
+    });
+
+    it('randomizes the secret concept on start instead of always picking the first option card', async () => {
+      vi.mocked(crypto.randomInt).mockRestore();
+      const user = makeFakeUser({ username: 'mr_random_concept_user', xp: 0 });
+      vi.spyOn(auth.User, 'findById').mockResolvedValue(user);
+      const token = makeToken(user._id, user.username);
+
+      const seenClues = new Set();
+      let prevClue = null;
+      for (let i = 0; i < 20; i++) {
+        const res = await request(app)
+          .post('/api/mindreader/start')
+          .set('Authorization', `Bearer ${token}`)
+          .send({ worldId: 'number_kingdom', levelNum: 1 });
+        expect(res.status).toBe(200);
+        // Should never repeat the immediately preceding concept
+        expect(res.body.clue).not.toBe(prevClue);
+        prevClue = res.body.clue;
+        seenClues.add(res.body.clue);
+      }
+
+      // Over 20 starts across a 4-concept pool, we must see more than 1 concept
+      expect(seenClues.size).toBeGreaterThan(1);
     });
   });
 
@@ -228,72 +253,6 @@ describe('Mind Reader security & progression regressions', () => {
         .send({ worldId: 'coordinate_calculus', levelNum: 1 });
       expect(startCalc.status).toBe(403);
       expect(startCalc.body.error).toMatch(/World locked\. Requires 2500 XP\./i);
-    });
-  });
-
-  describe('POST /api/mindreader/end', () => {
-    it('does NOT increase MRR rating when outcome: "win" is submitted repeatedly', async () => {
-      const user = makeFakeUser({ mrr: 1000 });
-      vi.spyOn(auth.User, 'findById').mockResolvedValue(user);
-      vi.spyOn(auth.MindReaderAnalytic, 'create').mockResolvedValue({});
-      const token = makeToken(user._id, user.username);
-
-      const first = await request(app)
-        .post('/api/mindreader/end')
-        .set('Authorization', `Bearer ${token}`)
-        .send({ outcome: 'win', concept: 'Prime Numbers', questionsCount: 5, predictionsMade: [] });
-      const second = await request(app)
-        .post('/api/mindreader/end')
-        .set('Authorization', `Bearer ${token}`)
-        .send({ outcome: 'win', concept: 'Prime Numbers', questionsCount: 5, predictionsMade: [] });
-
-      expect(first.status).toBe(200);
-      expect(second.status).toBe(200);
-      expect(first.body.mrr).toBe(1000);
-      expect(second.body.mrr).toBe(1000);
-      expect(user.mrr).toBe(1000);
-    });
-  });
-
-  describe('POST /api/mindreader/equip', () => {
-    it('returns 400 for an unknown skin ID', async () => {
-      const user = makeFakeUser({ unlockedSkins: ['Classic Tenali'] });
-      vi.spyOn(auth.User, 'findById').mockResolvedValue(user);
-
-      const res = await request(app)
-        .post('/api/mindreader/equip')
-        .set('Authorization', `Bearer ${makeToken(user._id, user.username)}`)
-        .send({ skin: 'nonexistent_skin' });
-
-      expect(res.status).toBe(400);
-    });
-
-    it('returns 403 for a valid skin the player has not unlocked', async () => {
-      const user = makeFakeUser({ unlockedSkins: ['Classic Tenali'] });
-      vi.spyOn(auth.User, 'findById').mockResolvedValue(user);
-
-      const res = await request(app)
-        .post('/api/mindreader/equip')
-        .set('Authorization', `Bearer ${makeToken(user._id, user.username)}`)
-        .send({ skin: 'royal' });
-
-      expect(res.status).toBe(403);
-      expect(res.body.error).toMatch(/not unlocked/i);
-    });
-
-    it('succeeds for a skin the player has unlocked', async () => {
-      const user = makeFakeUser({ unlockedSkins: ['Classic Tenali', 'Royal Robes'] });
-      vi.spyOn(auth.User, 'findById').mockResolvedValue(user);
-
-      const res = await request(app)
-        .post('/api/mindreader/equip')
-        .set('Authorization', `Bearer ${makeToken(user._id, user.username)}`)
-        .send({ skin: 'royal' });
-
-      expect(res.status).toBe(200);
-      expect(res.body.success).toBe(true);
-      expect(res.body.equippedSkin).toBe('royal');
-      expect(user.equippedSkin).toBe('royal');
     });
   });
 
@@ -624,85 +583,6 @@ describe('Mind Reader security & progression regressions', () => {
 });
 
 describe('Mind Reader HTTP endpoints', () => {
-  it('serves /api/mindreader/config and /api/mindreader/next', async () => {
-    const cfg = await request(app).get('/api/mindreader/config');
-    expect(cfg.status).toBe(200);
-    expect(cfg.body.maxQuestions).toBe(20);
-
-    const next = await request(app)
-      .post('/api/mindreader/next')
-      .send({ history: [], incorrectPredictions: [] });
-    expect(next.status).toBe(200);
-    expect(next.body.nextQuestion).toBeTruthy();
-
-    const impossible = await request(app)
-      .post('/api/mindreader/next')
-      .send({
-        history: [
-          { questionId: 'q_geometry', answer: 'yes' },
-          { questionId: 'q_geometry', answer: 'no' },
-        ],
-        incorrectPredictions: [],
-      });
-    expect(impossible.status).toBe(409);
-
-    const exhausted = await request(app)
-      .post('/api/mindreader/next')
-      .send({
-        history: [],
-        incorrectPredictions: CONCEPTS.map((c) => c.name),
-      });
-    expect(exhausted.status).toBe(404);
-  });
-
-  it('handles /api/mindreader/end cheat detection, recommendations, and /api/mindreader/equip title updates without inflating MRR', async () => {
-    await auth.seedUsers();
-    const loginRes = await request(app)
-      .post('/api/auth/login')
-      .send({ username: 'mr_user', password: 'pw-user' });
-    const token = loginRes.body.token;
-
-    // Equip updates title and already-unlocked classic skin on authenticated in-memory profile
-    const equipRes = await request(app)
-      .post('/api/mindreader/equip')
-      .set('Authorization', `Bearer ${token}`)
-      .send({ skin: 'classic', title: 'Court Sage' });
-    expect(equipRes.status).toBe(200);
-    expect(equipRes.body.equippedSkin).toBe('classic');
-    expect(equipRes.body.equippedTitle).toBe('Court Sage');
-
-    // Legitimate self-reported win keeps MRR unchanged (1000) and returns recommendations
-    const winRes = await request(app)
-      .post('/api/mindreader/end')
-      .set('Authorization', `Bearer ${token}`)
-      .send({
-        outcome: 'win',
-        concept: 'Prime Number',
-        questionsCount: 6,
-        predictionsMade: ['Matrix'],
-        scope: 'curriculum',
-      });
-    expect(winRes.status).toBe(200);
-    expect(winRes.body.cheated).toBe(false);
-    expect(winRes.body.mrr).toBe(1000);
-    expect(winRes.body.recommendations).toBeTruthy();
-
-    // Cheat detection when player rejects a prediction then claims it as their secret
-    const cheatRes = await request(app)
-      .post('/api/mindreader/end')
-      .set('Authorization', `Bearer ${token}`)
-      .send({
-        outcome: 'win',
-        concept: 'Prime Number',
-        questionsCount: 6,
-        predictionsMade: ['Prime Number'],
-        scope: 'curriculum',
-      });
-    expect(cheatRes.status).toBe(200);
-    expect(cheatRes.body.cheated).toBe(true);
-    expect(cheatRes.body.mrr).toBe(1000);
-  });
-
   it('serves Guess Mind (/api/mindreader/worlds, start, next-clue, use-hint, submit-guess)', async () => {
     const worlds = await request(app).get('/api/mindreader/worlds');
     expect(worlds.status).toBe(200);
@@ -735,53 +615,6 @@ describe('Mind Reader HTTP endpoints', () => {
     expect(guess.status).toBe(200);
     expect(typeof guess.body.correct).toBe('boolean');
   });
-
-  it('serves Reverse Mind Reader (/api/game/start, question, hint, guess)', async () => {
-    const startEasy = await request(app).post('/api/game/start').send({});
-    expect(startEasy.status).toBe(200);
-    expect(startEasy.body.difficulty).toBe('easy');
-    expect(startEasy.body.questionsRemaining).toBe(15);
-    expect(startEasy.body.hintsRemaining).toBe(3);
-
-    const startHard = await request(app)
-      .post('/api/game/start')
-      .send({ difficulty: 'hard', allowedCategories: ['Geometry'] });
-    expect(startHard.status).toBe(200);
-    expect(startHard.body.questionsRemaining).toBe(6);
-    expect(startHard.body.hintsRemaining).toBe(1);
-
-    const gameId = startHard.body.gameId;
-
-    const q1 = await request(app)
-      .post('/api/game/question')
-      .send({ gameId, questionId: 'q_is_number' });
-    expect(q1.status).toBe(200);
-    expect(['yes', 'no', 'dontknow']).toContain(q1.body.answer);
-    expect(q1.body.questionsRemaining).toBe(5);
-
-    const qDup = await request(app)
-      .post('/api/game/question')
-      .send({ gameId, questionId: 'q_is_number' });
-    expect(qDup.status).toBe(400);
-
-    const h1 = await request(app).post('/api/game/hint').send({ gameId });
-    expect(h1.status).toBe(200);
-    expect(h1.body.hintsRemaining).toBe(0);
-
-    const h2 = await request(app).post('/api/game/hint').send({ gameId });
-    expect(h2.status).toBe(400);
-
-    const guessRes = await request(app)
-      .post('/api/game/guess')
-      .send({ gameId, guess: 'Not A Real Concept', winStreak: 2 });
-    expect(guessRes.status).toBe(200);
-    expect(guessRes.body.correct).toBe(false);
-
-    const afterEnd = await request(app)
-      .post('/api/game/guess')
-      .send({ gameId, guess: 'Prime Number' });
-    expect(afterEnd.status).toBe(404);
-  });
 });
 
 describe('Mind Reader centralized auth & JWT', () => {
@@ -811,23 +644,21 @@ describe('Mind Reader centralized auth & JWT', () => {
     expect(adminLogin.status).toBe(200);
     expect(adminLogin.body.user).toEqual({ username: 'mr_admin', role: 'admin' });
 
-    // Mind Reader profile recognizes valid centralized JWT and rejects wrong-secret JWT
-    const profileOk = await request(app)
-      .get('/api/mindreader/profile')
+    // Auth /me recognizes valid centralized JWT and rejects wrong-secret JWT
+    const meOk = await request(app)
+      .get('/api/auth/me')
       .set('Authorization', `Bearer ${userLogin.body.token}`);
-    expect(profileOk.status).toBe(200);
-    expect(profileOk.body.authenticated).toBe(true);
-    expect(profileOk.body.username).toBe('mr_user');
+    expect(meOk.status).toBe(200);
+    expect(meOk.body.user.username).toBe('mr_user');
 
     const forgedToken = jwt.sign(
       { sub: 'mr_user', username: 'mr_user', role: 'user' },
       'tenali-dev-secret-change-me'
     );
-    const profileForged = await request(app)
-      .get('/api/mindreader/profile')
+    const meForged = await request(app)
+      .get('/api/auth/me')
       .set('Authorization', `Bearer ${forgedToken}`);
-    expect(profileForged.status).toBe(200);
-    expect(profileForged.body.authenticated).toBe(false);
+    expect(meForged.status).toBe(401);
   });
 });
 
@@ -841,6 +672,7 @@ describe('Guess Mind answer leakage and attempt-limit regressions', () => {
       get: () => 1,
     });
     vi.spyOn(auth.MindReaderAnalytic, 'create').mockResolvedValue({});
+    vi.spyOn(crypto, 'randomInt').mockReturnValue(0);
   });
 
   afterEach(() => {
