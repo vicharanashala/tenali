@@ -279,7 +279,7 @@ JWT auth with **fail-fast** in production, `express-rate-limit`, CORS allowlist,
 </details>
 
 <details>
-<summary><b>📊 Geometry & Trig (14 types)</b></summary>
+<summary><b>📊 Geometry & Trig (13 types)</b></summary>
 
 | | Type | Endpoint |
 |:-:|-------|----------|
@@ -296,60 +296,57 @@ JWT auth with **fail-fast** in production, `express-rate-limit`, CORS allowlist,
 | 53 | Sets | `/sets-api` |
 | 54 | Bearings | `/bearings-api` |
 | 55 | Matrices | `/matrix-api` |
-| 56 | Linear Algebra (56 missions) | `/linearalgebra-api` |
 
 </details>
 
 <details>
-<summary><b>🧮 Linear Algebra & Vectors (6 types)</b></summary>
+<summary><b>🧮 Linear Algebra & Vectors (5 types)</b></summary>
 
 | | Type | Endpoint |
 |:-:|-------|----------|
-| 57 | LA Mission Quiz | `/la-mission-quiz-api` |
-| 58 | Vectors | `/vectors-api` |
-| 59 | Dot Products | `/dotprod-api` |
-| 60 | Dot Products Gym (MCQ) | `/dotprodgym-api` |
-| 61 | Transformations | `/transform-api` |
-| 62 | Mensuration | `/mensur-api` |
+| 56 | Vectors | `/vectors-api` |
+| 57 | Dot Products | `/dotprod-api` |
+| 58 | Dot Products Gym (MCQ) | `/dotprodgym-api` |
+| 59 | Transformations | `/transform-api` |
+| 60 | Mensuration | `/mensur-api` |
 
 </details>
 
 <details>
-<summary><b>🎯 Calculus, Puzzles & Games (31 types)</b></summary>
+<summary><b>🎯 Calculus, Puzzles & Games (30 types)</b></summary>
 
 | | Type | Endpoint |
 |:-:|-------|----------|
-| 63 | Pythagoras' Theorem | `/pythag-api` |
-| 64 | Heron's Formula | `/heron-api` |
-| 65 | Circle Theorems | `/circleth-api` |
-| 66 | Logarithms | `/log-api` |
-| 67 | Differentiation | `/diff-api` |
-| 68 | Differential Equations | `/diffeq-api` |
-| 69 | Integration | `/integ-api` |
-| 70 | Limits | `/limits-api` |
-| 71 | Conic Sections | `/conics-api` |
-| 72 | Complex Numbers | `/complex-api` |
-| 73 | Angles | `/angles-api` |
-| 74 | Triangles | `/triangles-api` |
-| 75 | Polygons | `/polygons-api` |
-| 76 | Congruence | `/congruence-api` |
-| 77 | Similarity | `/similarity-api` |
-| 78 | Visual Math | `/visual-math-api` |
-| 79 | Conceptual | `/conceptual-api` |
-| 80 | Vocabulary (7,662 words) | `/vocab-api` |
-| 81 | GK (991 questions) | `/gk-api` |
-| 82 | Tatsavit | `/tatsavit-api` |
-| 83 | Sudoku | `/sudoku-api` |
-| 84 | Transfer scenarios | `/transfer-api` |
-| 85 | Darts | `/darts-api` |
-| 86 | Riddles | `/riddle-api` |
-| 87 | Square Root | `/sqrt-api` |
-| 88 | Squaring | `/squaring-api` |
-| 89 | Curiosity | `/curiosity-api` |
-| 90 | Contrast | `/contrast-api` |
-| 91 | Matrix Mystics | `/matrixmystics-api` |
-| 92 | Treasure Hunt | `/treasurehunt-api` |
-| 93 | Word Creator | `/wordcreator-api` |
+| 61 | Pythagoras' Theorem | `/pythag-api` |
+| 62 | Heron's Formula | `/heron-api` |
+| 63 | Circle Theorems | `/circleth-api` |
+| 64 | Logarithms | `/log-api` |
+| 65 | Differentiation | `/diff-api` |
+| 66 | Differential Equations | `/diffeq-api` |
+| 67 | Integration | `/integ-api` |
+| 68 | Limits | `/limits-api` |
+| 69 | Conic Sections | `/conics-api` |
+| 70 | Complex Numbers | `/complex-api` |
+| 71 | Angles | `/angles-api` |
+| 72 | Triangles | `/triangles-api` |
+| 73 | Polygons | `/polygons-api` |
+| 74 | Congruence | `/congruence-api` |
+| 75 | Similarity | `/similarity-api` |
+| 76 | Visual Math | `/visual-math-api` |
+| 77 | Conceptual | `/conceptual-api` |
+| 78 | Vocabulary (7,662 words) | `/vocab-api` |
+| 79 | GK (991 questions) | `/gk-api` |
+| 80 | Tatsavit | `/tatsavit-api` |
+| 81 | Sudoku | `/sudoku-api` |
+| 82 | Transfer scenarios | `/transfer-api` |
+| 83 | Darts | `/darts-api` |
+| 84 | Riddles | `/riddle-api` |
+| 85 | Square Root | `/sqrt-api` |
+| 86 | Squaring | `/squaring-api` |
+| 87 | Curiosity | `/curiosity-api` |
+| 88 | Contrast | `/contrast-api` |
+| 89 | Treasure Hunt | `/treasurehunt-api` |
+| 90 | Word Creator | `/wordcreator-api` |
 
 </details>
 
