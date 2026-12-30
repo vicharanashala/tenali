@@ -23,6 +23,7 @@
     "column-division": "Opened from inside Written Methods (#206); the mode key also serves ?mode= links.",
     "visual-math-lab-redux": "Linked from the Visual Learning Universe hub (math-lab). Ship-or-retire is tracked in #248.",
     "missionquiz": "Part of the Linear Algebra lab, which is moving to its own branch (#224, #225).",
+    "mindreader_you": "Direct mode key for Read Tenali's Mind (MindReaderApp2); students reach the game via the mindreader home tile.",
     "visual-math": "No way in from the UI today. Ship-or-retire is tracked in #218."
   },
 
@@ -39,6 +40,8 @@
     "gym": "Bundles the gym drills, each of which has its own route.",
     "idlivada": "Fractions sub-activity; no /idlivada-api route.",
     "math-lab": "Hub screen (Visual Learning Universe) that links to the labs.",
+    "mindreader": "Read Tenali's Mind uses /api/mindreader/* routes (and /mindreader), not a /mindreader-api mount.",
+    "mindreader_you": "Read Tenali's Mind uses /api/mindreader/* routes, not a /mindreader_you-api mount.",
     "pathmap": "Learning Path; loads the prerequisite graph from graph/graph-data.json, no /pathmap-api route.",
     "mensuration-lab": "Lab inside the Visual Learning Universe hub; no /mensuration-lab-api route.",
     "qformula-concept": "Concept lab; uses /api/concept-session and /api/concept-playgrounds via client/src/lib/concept/conceptApi.js.",

@@ -14,6 +14,7 @@ import SpeechBubble from './SpeechBubble';
 import { playSound } from './audioContext';
 import confetti from 'canvas-confetti';
 import ScratchCardModal from './ScratchCardModal';
+import { FAILURE_TITLES, pickFailureTitle } from './mindReaderConstants';
 import './MindReader2.css';
 
 const API = import.meta.env.VITE_API_BASE_URL || '';
@@ -192,18 +193,6 @@ const STUDENT_REACTION = {
   'closed-eyes': 'blinking',
   confident:     'determined'
 };
-
-export const FAILURE_TITLES = [
-  "So Close!",
-  "Almost Had It!",
-  "Stumped!",
-  "Plot Twist!",
-  "Nice Try!",
-  "Tricky One, Huh?",
-  "The Secret Escapes!",
-  "Tenali Keeps His Secret!",
-  "Good Guess, Wrong Secret!",
-];
 
 export default function MindReaderApp2({ onBack }) {
   // Game Phase: 'setup' | 'worlds' | 'levels' | 'playing' | 'gameover'
@@ -961,7 +950,7 @@ export default function MindReaderApp2({ onBack }) {
             setWrongGuessFeedback("❌ Not quite! That's not the secret concept. Try reading another clue or guessing again!");
           } else {
             setActualConcept('');
-            setFailureTitle(FAILURE_TITLES[Math.floor(Math.random() * FAILURE_TITLES.length)]);
+            setFailureTitle(pickFailureTitle());
             playLevelFailSound();
             setTenaliSpeech("All 5 clues are completed. Review the educational revision card below!");
             setPhase('gameover');
