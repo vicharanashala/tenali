@@ -1193,12 +1193,15 @@ async function getOptionalUser(req) {
     if (!inMemoryProfiles[lowerName]) {
       inMemoryProfiles[lowerName] = {
         username: username,
+        xp: 0,
         mrr: 1000,
         mindReaderGamesToday: 0,
         lastMindReaderGameDate: new Date().toDateString(),
         unlockedSkins: ["Classic Tenali"],
         equippedSkin: 'classic',
         equippedTitle: 'Novice Reader',
+        worldProgress: [{ worldId: 'number_kingdom', unlocked: true }],
+        levelProgress: [],
         isInMemory: true
       };
     }
@@ -2214,7 +2217,7 @@ app.post('/api/mindreader/submit-guess', express.json(), async (req, res) => {
     const targetWorldId = session.worldId || 'number_kingdom';
     const prevRecord = user.levelProgress.find(lp => {
       if (lp.worldId) return lp.worldId === targetWorldId && lp.levelNum === session.levelNum;
-      return lp.levelNum === session.levelNum;
+      return targetWorldId === 'number_kingdom' && lp.levelNum === session.levelNum;
     });
     if (prevRecord) {
       if (starsEarned > prevRecord.starsEarned) {

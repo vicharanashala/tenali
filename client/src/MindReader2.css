@@ -845,6 +845,72 @@
   border-color: rgba(31, 25, 20, 0.12);
 }
 
+.mr2-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--clr-border, rgba(255, 245, 230, 0.18));
+  color: var(--clr-text-soft, #a89e94);
+  border-radius: 20px;
+  padding: 6px 14px 6px 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  line-height: 1.2;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+
+.mr2-back-btn:hover {
+  border-color: var(--clr-accent, #e8864a);
+  color: var(--clr-text, #ede8e3);
+  background: rgba(232, 134, 74, 0.12);
+}
+
+.mr2-back-btn .tmr-icon {
+  width: 16px;
+  height: 16px;
+}
+
+[data-theme="light"] .royal-mystery-arena .mr2-back-btn {
+  background: #fffdf9;
+  border-color: rgba(31, 25, 20, 0.18);
+  color: #5c5047;
+}
+
+[data-theme="light"] .royal-mystery-arena .mr2-back-btn:hover {
+  border-color: #c86428;
+  color: #1f1914;
+  background: rgba(200, 100, 40, 0.08);
+}
+
+.mr2-star-tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 260px;
+  background: var(--tmr-bubble-bg, var(--clr-card));
+  color: var(--tmr-text, var(--clr-text));
+  border: 1px solid var(--tmr-accent, var(--clr-accent));
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 0.8rem;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  z-index: 20;
+  pointer-events: none;
+  line-height: 1.35;
+}
+
+[data-theme="light"] .royal-mystery-arena .mr2-star-tooltip {
+  background: #fffdf9;
+  color: #1f1914;
+  border-color: #c86428;
+  box-shadow: 0 6px 18px rgba(31, 25, 20, 0.16);
+}
+
 .mr2-setup-stage {
   justify-content: center;
   padding: 20px 0 32px;
