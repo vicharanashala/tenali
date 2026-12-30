@@ -110,6 +110,23 @@ describe('POST /api/mindreader/start', () => {
     expect(otherWorld.status).toBe(403);
     expect(otherWorld.body.error).toMatch(/Previous level not completed/i);
   });
+
+  it('allows unauthenticated guest requests to start level 1 without triggering the DB XP lock', async () => {
+    const arithRes = await request(app)
+      .post('/api/mindreader/start')
+      .send({ worldId: 'arithmetic_kingdom', levelNum: 1 });
+    expect(arithRes.status).toBe(200);
+    expect(arithRes.body).toHaveProperty('gameId');
+    expect(arithRes.body).toHaveProperty('clue');
+    expect(arithRes.body.worldId).toBe('arithmetic_kingdom');
+
+    const advRes = await request(app)
+      .post('/api/mindreader/start')
+      .send({ worldId: 'advanced_mathematics', levelNum: 1 });
+    expect(advRes.status).toBe(200);
+    expect(advRes.body).toHaveProperty('gameId');
+    expect(advRes.body.worldId).toBe('advanced_mathematics');
+  });
 });
 
 describe('GET /api/mindreader/worlds', () => {
@@ -128,6 +145,49 @@ describe('GET /api/mindreader/worlds', () => {
     const arithmeticKingdom = res.body.worlds.find(w => w.worldId === 'arithmetic_kingdom');
     expect(numberKingdom?.unlocked).toBe(true);
     expect(arithmeticKingdom?.unlocked).toBe(false);
+  });
+
+  it('unlocks all kingdoms up to Advanced Mathematics at 2020 XP and keeps Coordinate & Calculus locked', async () => {
+    const user = makeFakeUser({ xp: 2020 });
+    vi.spyOn(auth.User, 'findById').mockResolvedValue(user);
+    const token = makeToken(user._id, user.username);
+
+    const res = await request(app)
+      .get('/api/mindreader/worlds')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.xp).toBe(2020);
+
+    const unlockedById = Object.fromEntries(res.body.worlds.map(w => [w.worldId, w.unlocked]));
+    expect(unlockedById.number_kingdom).toBe(true);        // 0 XP
+    expect(unlockedById.arithmetic_kingdom).toBe(true);    // 500 XP
+    expect(unlockedById.geometry_kingdom).toBe(true);      // 1000 XP
+    expect(unlockedById.algebra_kingdom).toBe(true);       // 1500 XP
+    expect(unlockedById.advanced_mathematics).toBe(true);  // 2000 XP
+    expect(unlockedById.coordinate_calculus).toBe(false);  // 2500 XP
+    expect(unlockedById.data_logic).toBe(false);           // 3000 XP
+
+    // Starting level 1 in an unlocked kingdom succeeds
+    const startArith = await request(app)
+      .post('/api/mindreader/start')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ worldId: 'arithmetic_kingdom', levelNum: 1 });
+    expect(startArith.status).toBe(200);
+
+    const startAdv = await request(app)
+      .post('/api/mindreader/start')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ worldId: 'advanced_mathematics', levelNum: 1 });
+    expect(startAdv.status).toBe(200);
+
+    // Starting level 1 in a locked kingdom at 2500 XP is rejected
+    const startCalc = await request(app)
+      .post('/api/mindreader/start')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ worldId: 'coordinate_calculus', levelNum: 1 });
+    expect(startCalc.status).toBe(403);
+    expect(startCalc.body.error).toMatch(/World locked\. Requires 2500 XP\./i);
   });
 });
 

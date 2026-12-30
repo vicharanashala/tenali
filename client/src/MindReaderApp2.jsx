@@ -305,6 +305,19 @@ export default function MindReaderApp2({ onBack }) {
   };
 
   // Load user profile, XP, levels stars on load
+  const resolveWorldUnlocked = (w, idx, currentXp) => {
+    if (!w) return false;
+    if (idx === 0) return true;
+    const required = Number(w.requiredUnlockXP || 0);
+    return Boolean(w.unlocked) || currentXp >= required;
+  };
+
+  const applyUnlocksForXp = (worldList, currentXp) =>
+    (worldList || []).map((w, idx) => ({
+      ...w,
+      unlocked: resolveWorldUnlocked(w, idx, currentXp)
+    }));
+
   const loadWorldsAndProgress = async () => {
     setLoading(true);
     setErrorMsg('');
@@ -318,14 +331,17 @@ export default function MindReaderApp2({ onBack }) {
         const data = await res.json();
         console.log('[MindReaderApp2 Debug] Received worlds from API:', data.worlds?.map(w => ({ worldId: w.worldId, worldName: w.worldName, unlocked: w.unlocked })));
         
-        let loadedXp = data.xp || 0;
+        let loadedXp = Number(data.xp) || 0;
         let loadedProgress = data.levelProgress || {};
 
         if (!token) {
           try {
             const guestXp = localStorage.getItem('tenali-guess-mind-guest-xp');
             if (guestXp !== null) {
-              loadedXp = parseInt(guestXp, 10);
+              const parsedGuestXp = parseInt(guestXp, 10);
+              if (Number.isFinite(parsedGuestXp) && parsedGuestXp >= 0) {
+                loadedXp = parsedGuestXp;
+              }
             }
             const guestProg = localStorage.getItem('tenali-guess-mind-guest-progress');
             if (guestProg !== null) {
@@ -343,7 +359,7 @@ export default function MindReaderApp2({ onBack }) {
           syncGlobalXp(loadedXp);
         }
 
-        let resolvedWorlds = (data.worlds || []);
+        let resolvedWorlds = applyUnlocksForXp(data.worlds || [], loadedXp);
         setWorlds(resolvedWorlds);
 
         // Determine first uncompleted level
@@ -597,9 +613,12 @@ export default function MindReaderApp2({ onBack }) {
   // Level selector maps
   const getLevelsForActiveWorld = () => {
     if (!worlds || worlds.length === 0) return [];
-    const activeWorld = worlds.find(w => w.worldId === activeWorldId) || worlds[activeWorldIndex] || worlds[0];
+    const activeWorldIdx = worlds.findIndex(w => w.worldId === activeWorldId);
+    const resolvedIdx = activeWorldIdx !== -1 ? activeWorldIdx : activeWorldIndex;
+    const activeWorld = worlds[resolvedIdx] || worlds[0];
     if (!activeWorld) return [];
 
+    const activeWorldUnlocked = resolveWorldUnlocked(activeWorld, resolvedIdx, xp);
     const levelNums = getKingdomLevelNumbers(activeWorld);
 
     const list = [];
@@ -609,7 +628,7 @@ export default function MindReaderApp2({ onBack }) {
       const num = levelNums[idx];
       let unlocked = false;
       if (idx === 0) {
-        unlocked = activeWorld.unlocked !== undefined ? activeWorld.unlocked : true;
+        unlocked = activeWorldUnlocked;
       } else {
         const prevNum = levelNums[idx - 1];
         const prevCompleted = getLevelStars(activeWorld.worldId, prevNum, levelProgress) > 0;
@@ -875,15 +894,15 @@ export default function MindReaderApp2({ onBack }) {
           setLevelProgress(nextProgress);
 
           let nextXp = xp;
-          if (data.xpEarned) {
+          if (data.reward && typeof data.reward.xp === 'number') {
+            nextXp = data.reward.xp;
+          } else if (data.xpEarned) {
             nextXp = xp + data.xpEarned;
-            setXp(nextXp);
           }
-          if (data.reward && data.reward.xp !== undefined) {
-            syncGlobalXp(data.reward.xp);
-          } else {
-            syncGlobalXp(nextXp);
-          }
+          setXp(nextXp);
+          setWorlds(prev => applyUnlocksForXp(prev, nextXp));
+          setErrorMsg('');
+          syncGlobalXp(nextXp);
           if (!token) {
             try {
               localStorage.setItem('tenali-guess-mind-guest-xp', nextXp.toString());
@@ -1187,6 +1206,7 @@ export default function MindReaderApp2({ onBack }) {
               padding: '0 10px'
             }}>
               {worlds.map((w, idx) => {
+                const isUnlocked = resolveWorldUnlocked(w, idx, xp);
                 const clientStars = getKingdomStarsCount(w);
                 const starsCount = Math.max(w.stars || 0, clientStars);
                 const totalLevels = w.totalLevelsCount || 12;
@@ -1209,13 +1229,13 @@ export default function MindReaderApp2({ onBack }) {
                       justifyContent: 'space-between',
                       textAlign: 'center',
                       height: '150px',
-                      opacity: w.unlocked ? 1 : 0.65,
-                      cursor: w.unlocked ? 'pointer' : 'not-allowed',
+                      opacity: isUnlocked ? 1 : 0.65,
+                      cursor: isUnlocked ? 'pointer' : 'not-allowed',
                       transition: 'transform 0.2s, border-color 0.2s, box-shadow 0.2s',
                       boxSizing: 'border-box'
                     }}
                     onClick={() => {
-                      if (!w.unlocked) {
+                      if (!isUnlocked) {
                         setErrorMsg(`World locked. Requires ${w.requiredUnlockXP || 0} XP.`);
                         return;
                       }
@@ -1250,31 +1270,33 @@ export default function MindReaderApp2({ onBack }) {
 
                     {/* Progress Metrics: X / 12 Levels & ⭐ Stars */}
                     <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                      {w.unlocked ? (
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', color: 'var(--clr-text-soft)', width: '100%' }}>
-                          <span style={{ color: 'var(--clr-accent)', fontWeight: '700' }}>
-                            {completedLevels} / {totalLevels} Levels
-                          </span>
-                          <span style={{ color: '#f1c40f', fontWeight: '700' }}>
-                            ⭐ {starsCount} / 36
-                          </span>
-                        </div>
+                      {isUnlocked ? (
+                        <>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', color: 'var(--clr-text-soft)', width: '100%' }}>
+                            <span style={{ color: 'var(--clr-accent)', fontWeight: '700' }}>
+                              {completedLevels} / {totalLevels} Levels
+                            </span>
+                            <span style={{ color: '#f1c40f', fontWeight: '700' }}>
+                              ⭐ {starsCount} / 36
+                            </span>
+                          </div>
+
+                          {/* Animated Kingdom Progress Bar */}
+                          <div style={{ width: '100%', height: '8px', background: 'rgba(255, 255, 255, 0.1)', borderRadius: '4px', overflow: 'hidden' }}>
+                            <div style={{
+                              width: `${percent}%`,
+                              height: '100%',
+                              background: 'linear-gradient(90deg, var(--clr-accent, #e8864a) 0%, #f1c40f 100%)',
+                              borderRadius: '4px',
+                              transition: 'width 0.4s ease'
+                            }} />
+                          </div>
+                        </>
                       ) : (
                         <div style={{ fontSize: '0.78rem', color: 'var(--clr-text-soft)', fontWeight: '600', textAlign: 'center' }}>
                           🔒 Requires {w.requiredUnlockXP || 0} XP
                         </div>
                       )}
-
-                      {/* Animated Kingdom Progress Bar */}
-                      <div style={{ width: '100%', height: '8px', background: 'rgba(255, 255, 255, 0.1)', borderRadius: '4px', overflow: 'hidden' }}>
-                        <div style={{
-                          width: `${percent}%`,
-                          height: '100%',
-                          background: 'linear-gradient(90deg, var(--clr-accent, #e8864a) 0%, #f1c40f 100%)',
-                          borderRadius: '4px',
-                          transition: 'width 0.4s ease'
-                        }} />
-                      </div>
                     </div>
                   </div>
                 );
