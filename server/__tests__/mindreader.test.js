@@ -1,5 +1,8 @@
 'use strict';
 
+// Preload iconv-lite encoding tables before file descriptors peak on Windows.
+require('iconv-lite/encodings');
+
 // Regression & security tests for Read Tenali's Mind API routes:
 //   - POST /api/mindreader/start   (no conceptId leak, locked world, worldId-scoped level unlock)
 //   - GET  /api/mindreader/worlds  (unlocked reflects user XP)
