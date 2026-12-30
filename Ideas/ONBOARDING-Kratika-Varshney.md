@@ -276,8 +276,8 @@ As part of the review and integration work for PR #595, I:
 Testing results:
 
 - Mind Reader inference engine: 24 tests passed.
-- Mind Reader route and authentication suite: 13 tests passed.
-- Total: 37 targeted tests passed across both test suites.
+- Mind Reader route and authentication suite: 18 tests passed.
+- Total: 42 targeted tests passed across both test suites.
 
 These testing and review improvements have been incorporated into PR #595.
 
