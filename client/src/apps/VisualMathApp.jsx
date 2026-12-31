@@ -138,13 +138,58 @@ export default function VisualMathApp({ onBack }) {
     return ans
   }
 
+  const isAnswerCorrect = () => {
+    if (!question) return false
+    const m = question.mode
+    if (m === 'share') {
+      const distributed = plateItems.reduce((s, c) => s + c, 0)
+      return (
+        plateItems.length === question.divisor &&
+        distributed === question.total &&
+        plateItems.every((c) => c === question.answer)
+      )
+    }
+    if (m === 'groups') {
+      return (
+        buckets.length === question.numGroups &&
+        buckets.every((c) => c === question.perGroup)
+      )
+    }
+    return getUserAnswer() === question.answer
+  }
+
+  const formatUserAnswer = () => {
+    if (!question) return 0
+    const m = question.mode
+    if (m === 'share') {
+      const distributed = plateItems.reduce((s, c) => s + c, 0)
+      const remaining = question.total - distributed
+      const allEqual = plateItems.length === question.divisor && plateItems.every((c) => c === plateItems[0])
+      if (allEqual && remaining === 0) return plateItems[0] || 0
+      const distStr = plateItems.join(', ')
+      return remaining > 0 ? `${distStr} (${remaining} left)` : distStr
+    }
+    if (m === 'groups') {
+      const allMatch = buckets.length === question.numGroups && buckets.every((c) => c === question.perGroup)
+      if (allMatch) return buckets.reduce((s, c) => s + c, 0)
+      return buckets.join(', ')
+    }
+    return getUserAnswer()
+  }
+
   const handleCheck = () => {
-    const ua = getUserAnswer()
+    const ua = formatUserAnswer()
     const ca = question.answer
-    const correct = ua === ca
+    const correct = isAnswerCorrect()
     if (correct) setScore(s => s + 1)
     const formattedCa = formatStandaloneVMAnswer(question, ca)
-    setVmFB({ correct, correctAnswer: formattedCa, userAnswer: ua })
+    let hint = ''
+    if (!correct && question.mode === 'share') {
+      hint = ' — share all items equally across every plate'
+    } else if (!correct && question.mode === 'groups') {
+      hint = ` — put ${question.perGroup} in each bucket`
+    }
+    setVmFB({ correct, correctAnswer: formattedCa, userAnswer: ua, hint })
     setResults(p => [...p, { question: question.prompt, userAnswer: ua, correctAnswer: formattedCa, correct }])
   }
 
@@ -380,7 +425,10 @@ export default function VisualMathApp({ onBack }) {
           </div>
         )}
         <p style={{ fontWeight: 700, fontSize: '1.1rem', marginTop: '10px', color: 'var(--clr-accent)' }}>
-          Each plate: {plateItems[0] || 0} {emoji}
+          {plateItems.every(c => c === plateItems[0])
+            ? `Each plate: ${plateItems[0] || 0} ${emoji}`
+            : `Plates: ${plateItems.join(', ')}`}
+          {remaining > 0 ? ` (${remaining} left)` : ''}
         </p>
       </div>
     )
@@ -542,7 +590,7 @@ export default function VisualMathApp({ onBack }) {
 
   /* ── Setup screen ────────────────────────────────────────────────────── */
   if (phase === 'setup') return (
-    <QuizLayout title="Multiplication & division" subtitle="Explore × and ÷ with interactive visuals!" onBack={onBack}>
+    <QuizLayout title="Visual Math Lab" subtitle="Explore × and ÷ with interactive visuals!" onBack={onBack}>
       <div className="welcome-box">
         <div style={{ textAlign: 'center', fontSize: '2.5rem', marginBottom: '4px' }}>🔬</div>
         <p style={{ textAlign: 'center', color: 'var(--clr-dim)', marginBottom: '20px', fontSize: '0.9rem' }}>
@@ -586,7 +634,7 @@ export default function VisualMathApp({ onBack }) {
   if (phase === 'result') {
     const pct = score / numQ
     return (
-      <QuizLayout title="Multiplication & division" subtitle="Quiz complete!" onBack={onBack}>
+      <QuizLayout title="Visual Math Lab" subtitle="Quiz complete!" onBack={onBack}>
         <div style={{ textAlign: 'center', marginBottom: '20px' }}>
           <div style={{ fontSize: '3.5rem' }}>{pct >= 0.8 ? '🏆' : pct >= 0.5 ? '⭐' : '💪'}</div>
           <h2 style={{ margin: '8px 0' }}>Score: {score} / {numQ}</h2>
@@ -622,12 +670,12 @@ export default function VisualMathApp({ onBack }) {
   const fbMsg = vmFB
     ? (vmFB.correct ? `✅ Correct! Answer = ${vmFB.correctAnswer}`
       : vmFB.revealed ? `Solution: Answer = ${vmFB.correctAnswer}`
-        : `❌ Incorrect. Answer = ${vmFB.correctAnswer}`)
+        : `❌ Incorrect. Answer = ${vmFB.correctAnswer}${vmFB.hint || ''}`)
     : ''
 
   return (
     <QuizLayout
-      title="Multiplication & division"
+      title="Visual Math Lab"
       subtitle={`${operation === 'multiply' ? '✖️ Multiply' : '➗ Divide'} · ${visualMode === 'counting' ? '🍎 Counting' : '⚖️ Scale'}`}
       onBack={onBack}>
       <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' }}>

@@ -28,3 +28,17 @@ describe('Written Methods tile fold (#206)', () => {
     expect(appSource).toMatch(/'column-division':\s*ColumnDivisionApp/);
   });
 });
+
+describe('Visual Math tile (#218)', () => {
+  it('exposes visual-math once on the home grid without duplicating math-lab', () => {
+    const matches = TILES.filter((t) => t.key === 'visual-math');
+    expect(matches).toHaveLength(1);
+    expect(matches[0].foldInto).toBeUndefined();
+    expect(matches[0].category).toBe('number-foundations');
+    expect(TILES.filter((t) => t.key === 'math-lab')).toHaveLength(1);
+  });
+
+  it('keeps visual-math mapped to VisualMathApp in modeMap', () => {
+    expect(appSource).toMatch(/'visual-math':\s*VisualMathApp/);
+  });
+});
