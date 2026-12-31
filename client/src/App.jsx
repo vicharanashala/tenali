@@ -44740,20 +44740,16 @@ function Home({ onSelect, onBackToLanding, completedTopics = [], goldMastery = [
   const [menuOpen, setMenuOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [pmOpen, setPmOpen] = useState(false)
-<<<<<<< HEAD
   const { isFocus } = useStudyMode()
 
   // Goal Practice reuses <Home/> as a topic picker with its own back button;
   // handing it the Focus board instead would break that flow, so Focus Mode
   // only takes over the real home screen.
   const focusHome = isFocus && !isGoalSelection
-  const featuredApps = FEATURED_TILES
-=======
   const featuredApps = [
     ...FEATURED_TILES,
     { key: 'mindreader', name: 'Mind Reader', subtitle: "Read Tenali's mind!", color: 'featured' },
   ]
->>>>>>> origin/main
   const mathLabEntry = MATH_LAB_ENTRY
   const geocraftEntry = GEOCRAFT_ENTRY
 
