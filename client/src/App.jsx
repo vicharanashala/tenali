@@ -196,13 +196,18 @@ function LoginModal({ isOpen, onClose, onSuccess }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
+  const handleClose = () => {
+    setError('')
+    onClose()
+  }
+
   useEffect(() => {
-    if (!isOpen) {
-      setError('')
-      return
-    }
+    if (!isOpen) return
     const onKey = e => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') {
+        setError('')
+        onClose()
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -225,7 +230,7 @@ function LoginModal({ isOpen, onClose, onSuccess }) {
 
   return (
     <div
-      onClick={onClose}
+      onClick={handleClose}
       style={{ position: 'fixed', inset: 0, zIndex: 1100, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
     >
       <form
@@ -264,7 +269,7 @@ function LoginModal({ isOpen, onClose, onSuccess }) {
         </label>
         {error && <p style={{ color: '#f85149', margin: '8px 0', fontSize: '0.85rem' }}>{error}</p>}
         <div style={{ display: 'flex', gap: 8, marginTop: 12, justifyContent: 'flex-end' }}>
-          <button type="button" onClick={onClose}
+          <button type="button" onClick={handleClose}
             style={{ padding: '8px 14px', borderRadius: 6, background: 'transparent', border: '1px solid var(--clr-border, #555)', color: 'var(--clr-text)', cursor: 'pointer' }}>
             Cancel
           </button>
@@ -50145,7 +50150,7 @@ function TatsavitApp({ onBack }) {
     setSummaryScreen(false)
   }
 
-  const maxLevelReached = levelRef.current
+  const maxLevelReached = level
 
   const baseStyles = {
     choiceButton: {
@@ -51837,12 +51842,8 @@ function RatioApp({ onBack, completedTopics = [], goldMastery = [], markTopicCom
   const [loading, setLoading] = useState(false)
   const [revealed, setRevealed] = useState(false)
   const [results, setResults] = useState([])
-  const [sessionGoal, setSessionGoal] = useState(isGoalMode ? 'speed' : 'standard')
-  useEffect(() => {
-    if (!isGoalMode) {
-      setSessionGoal('standard');
-    }
-  }, [isGoalMode]);
+  const [goalChoice, setGoalChoice] = useState('speed')
+  const sessionGoal = isGoalMode ? goalChoice : 'standard'
   const timer = useTimer()
   const { hintsUsedCount, xpBreakdown, bonusLoading } = useQuizHintsAndXp('ratio', finished, score, totalQ, typeof isCorrect !== 'undefined' ? (isCorrect || false) : false, results);
   const advanceFnRef = useRef(null)
@@ -51902,9 +51903,18 @@ function RatioApp({ onBack, completedTopics = [], goldMastery = [], markTopicCom
     advancedRef.current = false
   }
 
-  useEffect(() => { if (started && !finished && questionNumber > 0) loadQuestion() }, [started, questionNumber])
+  useEffect(() => {
+    if (!started || finished || questionNumber <= 0) return
+    let active = true
+    Promise.resolve().then(() => {
+      if (active) loadQuestion()
+    })
+    return () => { active = false }
+  }, [started, questionNumber])
   const advance = () => { if (advancedRef.current) return; advancedRef.current = true; if (questionNumber >= totalQ) setFinished(true); else setQuestionNumber(n => n + 1) }
-  advanceFnRef.current = advance
+  useEffect(() => {
+    advanceFnRef.current = advance
+  })
   useAutoAdvance(revealed, advanceFnRef, isCorrect)
   useEffect(() => {
     if (!revealed || isCorrect) return
@@ -52001,7 +52011,7 @@ function RatioApp({ onBack, completedTopics = [], goldMastery = [], markTopicCom
                         g.key === 'revision' ? { background: 'rgba(33,150,243,0.18)', borderColor: '#2196f3', color: '#2196f3' } : {}
                   ) : {}}>
                   <input type="radio" name="ratioapp-goal" checked={sessionGoal === g.key} onChange={() => {
-                    setSessionGoal(g.key)
+                    setGoalChoice(g.key)
 
                   }} />
                   {g.label}
@@ -53750,12 +53760,8 @@ function FractionAddApp({ onBack, completedTopics = [], goldMastery = [], markTo
   const [revealedCorrectAnswer, setRevealedCorrectAnswer] = useState('')
   // Results log for ResultsTable
   const [results, setResults] = useState([])
-  const [sessionGoal, setSessionGoal] = useState(isGoalMode ? 'speed' : 'standard')
-  useEffect(() => {
-    if (!isGoalMode) {
-      setSessionGoal('standard');
-    }
-  }, [isGoalMode]);
+  const [goalChoice, setGoalChoice] = useState('speed')
+  const sessionGoal = isGoalMode ? goalChoice : 'standard'
   // Timer for per-question timing
   const timer = useTimer()
   const { hintsUsedCount, xpBreakdown, bonusLoading } = useQuizHintsAndXp('fractionadd', finished, score, totalQ, typeof isCorrect !== 'undefined' ? (isCorrect || false) : false, results);
@@ -53859,7 +53865,12 @@ function FractionAddApp({ onBack, completedTopics = [], goldMastery = [], markTo
 
   // Load question when quiz starts or question number changes
   useEffect(() => {
-    if (started && !finished && questionNumber > 0) loadQuestion()
+    if (!started || finished || questionNumber <= 0) return
+    let active = true
+    Promise.resolve().then(() => {
+      if (active) loadQuestion()
+    })
+    return () => { active = false }
   }, [started, questionNumber])
 
   /**
@@ -53875,7 +53886,9 @@ function FractionAddApp({ onBack, completedTopics = [], goldMastery = [], markTo
   }
 
   // Keep advanceFnRef updated for useAutoAdvance hook
-  advanceFnRef.current = advance
+  useEffect(() => {
+    advanceFnRef.current = advance
+  })
 
   // Auto-advance after correct answer (1500ms delay)
   useAutoAdvance(revealed, advanceFnRef, isCorrect)
@@ -54171,7 +54184,7 @@ function FractionAddApp({ onBack, completedTopics = [], goldMastery = [], markTo
                         g.key === 'revision' ? { background: 'rgba(33,150,243,0.18)', borderColor: '#2196f3', color: '#2196f3' } : {}
                   ) : {}}>
                   <input type="radio" name="fractionaddapp-goal" checked={sessionGoal === g.key} onChange={() => {
-                    setSessionGoal(g.key)
+                    setGoalChoice(g.key)
 
                   }} />
                   {g.label}
