@@ -1,7 +1,7 @@
 {
   "src/App.jsx": {
     "no-empty": {
-      "count": 142
+      "count": 141
     },
     "no-restricted-syntax": {
       "count": 1
@@ -10,7 +10,7 @@
       "count": 5
     },
     "no-unused-vars": {
-      "count": 204
+      "count": 194
     },
     "no-useless-escape": {
       "count": 4
@@ -19,7 +19,7 @@
       "count": 22
     },
     "react-hooks/preserve-manual-memoization": {
-      "count": 73
+      "count": 72
     },
     "react-hooks/purity": {
       "count": 62
@@ -31,7 +31,7 @@
       "count": 6
     },
     "react-hooks/set-state-in-effect": {
-      "count": 92
+      "count": 91
     },
     "react-refresh/only-export-components": {
       "count": 15
@@ -118,6 +118,25 @@
     },
     "react-hooks/refs": {
       "count": 2
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/apps/MathLabHubApp.jsx": {
+    "no-unused-vars": {
+      "count": 4
+    },
+    "react-hooks/preserve-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/apps/VisualMathApp.jsx": {
+    "no-empty": {
+      "count": 1
+    },
+    "no-unused-vars": {
+      "count": 1
     },
     "react-hooks/set-state-in-effect": {
       "count": 1
