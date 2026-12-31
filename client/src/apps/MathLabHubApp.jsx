@@ -17,9 +17,9 @@ export default function MathLabHubApp({ onBack }) {
     {
       key: 'visual-math-lab-redux',
       icon: '🎮',
-      name: 'Multiplication & division',
-      subtitle: 'Multiplication & Division',
-      desc: 'Practice multiplication and division through interactive visual puzzles',
+      name: 'Visual Math Lab Redux',
+      subtitle: '6 Gamified × & ÷ MCQ Puzzles',
+      desc: 'Plant arrays, frog jumps, candy sharing, equal groups, picture math & math machine',
       accentVar: 'var(--clr-accent)',
       accentAlpha: 'var(--clr-accent-soft)',
     },

@@ -90,6 +90,7 @@ export const TILES = [
     { key: 'variation', name: 'Variation', subtitle: 'Direct & inverse proportion', color: 'purple', category: 'algebra' },
     { key: 'vectors', name: 'Vectors', subtitle: 'Add, scale, magnitude', color: 'blue', category: 'linear-algebra' },
     { key: 'visual-math', name: 'Visual Math Lab', subtitle: 'Arrays, balance scales, grouping & remainders', color: 'orange', category: 'number-foundations' },
+    { key: 'visual-math-lab-redux', name: 'Visual Math Lab Redux', subtitle: '6 gamified multiplication & division quizzes', color: 'orange', category: 'number-foundations' },
     { key: 'vachana', name: 'Vachana', subtitle: 'Mathematical Literacy Lab', color: 'purple', category: 'shelf' },
     { key: 'vocab', name: 'Vocabulary', subtitle: 'Match words to definitions', color: 'green', category: 'shelf' },
     { key: 'spot', name: 'Twin Hunt', subtitle: 'Find the common object', color: 'purple', category: 'shelf' },
@@ -118,6 +119,12 @@ export const FEATURED_TILES = [
 
 // Hamburger pin for Visual Learning Universe (#191); also on home grid (#216).
 export const MATH_LAB_ENTRY = { key: 'math-lab', name: '🔬 Visual Learning Universe', subtitle: 'Visual, Mensuration & Addition labs', color: 'orange' }
+
+// Ship decision (#248): keep visual-math-lab-redux (do NOT retire) and expose
+// a dedicated Number Foundations tile alongside Visual Learning Universe (math-lab).
+// It stays inside MathLabHubApp using all 6 exported templates from
+// VisualMathLabRedux.jsx and registered in modeMap for ?mode=visual-math-lab-redux.
+// Labels in tiles.js, MathLabHubApp, and VisualMathLabRedux distinguish it from visual-math (#218).
 
 // Hamburger pin for GeoCraft (#191); also on home grid (#215).
 export const GEOCRAFT_ENTRY = { key: 'geocraft', name: '📐 GeoCraft', subtitle: 'Interactive Geometry Lab', color: 'featured' }
