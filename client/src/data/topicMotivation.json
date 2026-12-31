@@ -1261,7 +1261,7 @@
   "transform": {
     "emoji": "🪞",
     "bigIdea": "Move, flip, turn or stretch a shape.",
-    "why": "Flip a shape in one mirror, then in another. You get a turn! Two flips always make a rotation. Video games use tricks like this to move characters.",
+    "why": "Flip a shape in one mirror, then in another. If the mirrors cross, you get a turn! Two flips like this make a rotation. Video games use tricks like this to move characters.",
     "uses": [
       {
         "icon": "🎮",
@@ -1280,7 +1280,7 @@
       "Each move has a rule for where every point goes.",
       "Reflect: flip it in a mirror line.",
       "Rotate: turn it around a point.",
-      "Two mirror flips add up to one rotation."
+      "Flips in two crossing mirrors add up to one rotation."
     ],
     "demo": {
       "kind": "transform"
@@ -1344,7 +1344,7 @@
   },
   "lineq": {
     "emoji": "📈",
-    "bigIdea": "Two numbers describe any straight line.",
+    "bigIdea": "Two numbers describe a sloping or flat line.",
     "why": "In y = mx + c, m tells you how steep the line is. c tells you where it starts. With just those two numbers you can find any point on the line!",
     "uses": [
       {

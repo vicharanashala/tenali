@@ -561,7 +561,7 @@ const lineq = () => (
     visual={(m) => <FnPlot h={84} xMin={-5} xMax={5} yMin={-6} yMax={6}
       fns={[{ f: (x) => m * x + 1, colour: A }]} points={[{ x: 0, y: 1, colour: P, label: 'c' }]} />}
     format={(m) => ({ big: `y = ${m}x + 1`,
-      caption: `m is the slope, so ${m} means ${f(Math.abs(m), 1)} ${m < 0 ? 'down' : 'up'} for every 1 across. c = 1 is where it crosses the axis. Two numbers describe any straight line!` })} />
+      caption: `m is the slope, so ${m} means ${f(Math.abs(m), 1)} ${m < 0 ? 'down' : 'up'} for every 1 across. c = 1 is where it crosses the axis. Two numbers describe a sloping or flat line!` })} />
 )
 
 const trig = () => (
