@@ -2359,3 +2359,70 @@
 
 
 
+
+/* Level map labels. The class names the CSS edge the label is pinned to:
+   "-left" sets left: 68px, so that label sits to the right of its node. */
+.gm-side-label {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  width: 180px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.gm-side-label-left {
+  left: 68px;
+  text-align: right;
+  align-items: flex-end;
+}
+
+.gm-side-label-right {
+  right: 68px;
+  text-align: left;
+  align-items: flex-start;
+}
+
+/* On a narrow map, keep every label on screen: shifted nodes get their label
+   on the side towards the middle, and the width follows the space there. */
+@container (max-width: 480px) {
+  .gm-side-label {
+    width: min(180px, calc(50cqw - 36px));
+  }
+
+  .gm-side-label-shifted {
+    width: min(180px, calc(50cqw + 2px));
+  }
+
+  .gm-side-label-left.gm-side-label-shifted {
+    left: auto;
+    right: 68px;
+    text-align: left;
+    align-items: flex-start;
+  }
+
+  .gm-side-label-right.gm-side-label-shifted {
+    right: auto;
+    left: 68px;
+    text-align: right;
+    align-items: flex-end;
+  }
+}
+
+/* Play screen on a phone: let Prev and Next share the row with the hint button. */
+@media (max-width: 480px) {
+  .tmr-bottom-controls {
+    gap: 8px;
+  }
+
+  .tmr-btn-prev,
+  .tmr-btn-next {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 12px 8px;
+    gap: 6px;
+    font-size: 0.9rem;
+  }
+}
