@@ -20,9 +20,13 @@
 //   server/index.js (POST /api/progress) — streak thresholds [3, 7, 15, 30]
 //   server/progress.js                — no coin/XP awarded on badge unlock today
 //   client/src/App.jsx                — 150 coins for transfer-challenge win
+//   server/hints/index.js             — lesson-complete, merge-guest and
+//                                       award-correct XP
+//   server/index.js (POST /api/mindreader/submit-guess) — Read Tenali's Mind XP
 //
-// Wiring rule changes go through this file only. Anything outside this file
-// that mutates user.coins/user.xp is by definition a regression.
+// Nothing calls this file yet: the routes above still pay on their own until
+// #90/#91/#92 wire them in. A change to a reward must be made in both places
+// until then.
 
 const DIFFICULTY_KEYS = Object.freeze(['easy', 'medium', 'hard', 'extrahard']);
 
@@ -75,6 +79,55 @@ const REWARD_RULES = Object.freeze({
 
   // Daily check-in bonus (server/hints/index.js#checkin).
   DAILY_CHECKIN: Object.freeze({ coins: 0, xp: 5 }),
+
+  // POST /api/hints/lesson-complete: XP for each correct answer. An answer with
+  // no difficulty counts as 'easy' for the concepts in cheapConcepts and as
+  // 'medium' for all others.
+  LESSON_CORRECT: Object.freeze({
+    easy: 2,
+    medium: 3,
+    hard: 4,
+    extrahard: 5,
+    cheapConcepts: Object.freeze(['vocab', 'gk', 'cards', 'tatsavit']),
+  }),
+
+  // lesson-complete no-hint bonus. Paid once for each concept, only for 10 or
+  // more questions with at least one correct answer, and not after "Solve".
+  LESSON_NO_HINT_BONUS: Object.freeze({ xp: 50, penaltyPerHint: 10, minQuestions: 10 }),
+
+  // lesson-complete perfect-score bonus (all correct, not after "Solve").
+  // Ordered from the largest lesson to the smallest.
+  LESSON_PERFECT_BONUS: Object.freeze([
+    Object.freeze({ minQuestions: 30, xp: 100 }),
+    Object.freeze({ minQuestions: 20, xp: 60 }),
+    Object.freeze({ minQuestions: 10, xp: 10 }),
+  ]),
+
+  // POST /api/hints/merge-guest: one time only. The route also raises the
+  // balance to the guest's XP when that is higher.
+  FIRST_LOGIN_MERGE_BONUS: Object.freeze({ coins: 0, xp: 25 }),
+
+  // POST /api/hints/award-correct: at most 200 per hour.
+  CORRECT_STAT: Object.freeze({ coins: 0, xp: 1, maxPerHour: 200 }),
+
+  // Read Tenali's Mind win. A replay of a beaten level pays nothing. Each wrong
+  // guess takes 30% off the base and no-hint XP, down to 40%. The streak bonus
+  // is not reduced; a streak of 5 or more pays the last value.
+  GUESS_MIND: Object.freeze({
+    BASE_XP: Object.freeze({
+      number_kingdom: 100,
+      arithmetic_kingdom: 120,
+      geometry_kingdom: 140,
+      algebra_kingdom: 160,
+      advanced_mathematics: 180,
+      coordinate_calculus: 200,
+      data_logic: 220,
+    }),
+    NO_HINT_BONUS: 30,
+    PENALTY_PER_WRONG_GUESS: 0.3,
+    MIN_FACTOR: 0.4,
+    STREAK_BONUS: Object.freeze({ 2: 20, 3: 30, 4: 40, 5: 50 }),
+  }),
 
   // Hint unlock cost — debits the user. Mirrors COSTS in hintSpecs.js.
   HINT_UNLOCK: Object.freeze({
@@ -174,6 +227,47 @@ function coinsForDailyCheckin() {
 }
 
 // Streak milestone predicates + event-name builders.
+// XP for one correct answer in a completed lesson.
+function xpForLessonAnswer(difficulty, concept) {
+  const raw = String(difficulty ?? '').toLowerCase().trim();
+  const aliases = { 0: 'easy', 1: 'medium', 2: 'hard', 3: 'extrahard', extra_hard: 'extrahard', 'extra hard': 'extrahard' };
+  const key = aliases[raw] || raw;
+  if (DIFFICULTY_KEYS.includes(key)) return REWARD_RULES.LESSON_CORRECT[key];
+  const cheap = REWARD_RULES.LESSON_CORRECT.cheapConcepts.includes(String(concept || '').toLowerCase().trim());
+  return REWARD_RULES.LESSON_CORRECT[cheap ? 'easy' : 'medium'];
+}
+
+function xpForLessonNoHintBonus({ questions, correct, hintsUsed = 0, solved = false }) {
+  const rule = REWARD_RULES.LESSON_NO_HINT_BONUS;
+  if (solved || questions < rule.minQuestions || correct <= 0) return 0;
+  return Math.max(0, rule.xp - rule.penaltyPerHint * hintsUsed);
+}
+
+function xpForLessonPerfectScore({ questions, correct, solved = false }) {
+  if (solved || correct !== questions) return 0;
+  const tier = REWARD_RULES.LESSON_PERFECT_BONUS.find((t) => questions >= t.minQuestions);
+  return tier ? tier.xp : 0;
+}
+
+function coinsForFirstLoginMerge() {
+  return cloneReward(REWARD_RULES.FIRST_LOGIN_MERGE_BONUS);
+}
+
+function coinsForCorrectStat() {
+  return cloneReward(REWARD_RULES.CORRECT_STAT);
+}
+
+// XP for a Read Tenali's Mind win. `streak` counts this win.
+function xpForGuessMindWin({ worldId, wrongGuesses = 0, hintsUsed = 0, streak = 1, replay = false }) {
+  if (replay) return 0;
+  const rule = REWARD_RULES.GUESS_MIND;
+  const factor = Math.max(rule.MIN_FACTOR, 1 - rule.PENALTY_PER_WRONG_GUESS * wrongGuesses);
+  const base = rule.BASE_XP[worldId] || rule.BASE_XP.number_kingdom;
+  const noHint = hintsUsed === 0 ? Math.round(rule.NO_HINT_BONUS * factor) : 0;
+  const streakBonus = rule.STREAK_BONUS[Math.min(streak, 5)] || 0;
+  return Math.round(base * factor) + noHint + streakBonus;
+}
+
 function isStreakMilestone(streak) {
   return REWARD_RULES.STREAK_MILESTONES.includes(Number(streak) || 0);
 }
@@ -199,6 +293,12 @@ module.exports = {
   coinsForCollectionCompletion,
   coinsForTransferWin,
   coinsForDailyCheckin,
+  coinsForFirstLoginMerge,
+  coinsForCorrectStat,
+  xpForLessonAnswer,
+  xpForLessonNoHintBonus,
+  xpForLessonPerfectScore,
+  xpForGuessMindWin,
   isStreakMilestone,
   streakMilestones,
   streakMilestoneEvent,
