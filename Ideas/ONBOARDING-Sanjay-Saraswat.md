@@ -28,12 +28,12 @@ For someone changing a topic, three places worth reading together are the [tile 
 
 For the answer-checking test, I would start with the matrix topic and confirm the request uses the same answer format as the client. Then I would assert that submitting the known answer returns `correct: true`. For a quick check, I would temporarily make the handler reject that answer and confirm the test turns red. Once that works for matrices, I would check the other topics that share the test.
 
-I would turn the browser check from PR #439 into a regression test. Start directly at `/linear`, as a learner with a bookmark would. The test should find the catalog on screen and fail if the old proctored quiz opens. Starting from the home tile would miss the path that caused the problem.
+I would add a browser test that opens `/linear` directly, the way a learner would open an old bookmark. On `main`, the test should see “Page not found” and confirm that the proctored quiz never starts.
 
 ## 6. My contribution
 
 I removed the deprecated Linear Algebra lab from the main app in [PR #581](https://github.com/vicharanashala/tenali/pull/581). The work covered the home tile, the old page routes, the lab’s question bank, three server API prefixes and their Vite proxies. The neighbouring matrix, vector and dot-product exercises still had to work.
 
-One detail I missed in the [first PR](https://github.com/vicharanashala/tenali/pull/439) was the wrapper around `/linear`. The reviewer spotted that the URL could still open a proctored quiz after the lab component was gone. I removed the whole route block, opened the old URL directly and confirmed that it returned to the catalog. Opening the old URL mattered because the missing home tile already looked correct.
+One detail I missed in the [first PR](https://github.com/vicharanashala/tenali/pull/439) was the wrapper around `/linear`. The reviewer spotted that an old bookmark could still open a proctored quiz after the lab component was gone. I removed the whole route block. On the current `main` branch, opening `/linear` shows “Page not found”.
 
 On the server side, I added [11 regression cases](../server/routes/__tests__/removedRoutes.test.js). Three check that requests for questions from the retired APIs return 404. The other eight check that questions from surviving endpoints still return 200. PR #581 was merged on 30 December 2026 and closed issues [#224](https://github.com/vicharanashala/tenali/issues/224), [#225](https://github.com/vicharanashala/tenali/issues/225) and [#226](https://github.com/vicharanashala/tenali/issues/226).
