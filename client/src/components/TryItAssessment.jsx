@@ -261,13 +261,17 @@ export default function TryItAssessment({ onFinished, initialCharacter }) {
     }
   }, [animIndex, scaffoldPhase, activeQuestion.quantity]);
 
+  // Smaller pictures on a narrow (phone) box, so they do not sit on each other.
+  const isNarrow = canvasSize.width < 260;
+  const pictureSize = isNarrow ? 36 : 56;
+  const margin = isNarrow ? 8 : 16;
+
   // Compute position coordinates dynamically inside the safe boundaries margin
   const scatterPositions = useMemo(() => {
     if (!activeQuestion || !activeQuestion.items) return [];
 
-    const margin = 16;
-    const charWidth = 56;
-    const charHeight = 56;
+    const charWidth = pictureSize;
+    const charHeight = pictureSize;
 
     const xMin = margin;
     const xMax = canvasSize.width - margin - charWidth;
@@ -289,11 +293,15 @@ export default function TryItAssessment({ onFinished, initialCharacter }) {
 
       return { x, y };
     });
-  }, [activeQuestion, canvasSize]);
+  }, [activeQuestion, canvasSize, pictureSize, margin]);
+
+  // In assisted mode every question, typed ones too, gets answer buttons so the
+  // correct one can glow ("Tap the glowing answer!").
+  const usesButtons = activeQuestion?.type === 'mc' || scaffoldMode === 'assisted';
 
   // Generate options for multiple choice questions
   const options = useMemo(() => {
-    if (!activeQuestion || activeQuestion.type !== 'mc') return [];
+    if (!activeQuestion) return [];
     return generateOptions(activeQuestion.quantity);
   }, [activeQuestion?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -314,7 +322,7 @@ export default function TryItAssessment({ onFinished, initialCharacter }) {
     if (isAnswered || isInteractionLocked) return;
 
     let userAnswer = 0;
-    if (activeQuestion.type === 'mc') {
+    if (usesButtons) {
       if (selectedOption === null) return;
       userAnswer = selectedOption;
     } else {
@@ -451,7 +459,7 @@ export default function TryItAssessment({ onFinished, initialCharacter }) {
               ? '\u00A0'
               : scaffoldMode !== 'none' && scaffoldPhase !== 'idle'
                 ? '\u00A0'
-                : currentQuestion.type === 'mc'
+                : usesButtons
                   ? 'Choose the correct answer.'
                   : 'Type your answer.'}
           </p>
@@ -471,10 +479,12 @@ export default function TryItAssessment({ onFinished, initialCharacter }) {
                     left: `${pos.x}px`,
                     top: `${pos.y}px`,
                     animationDelay: `${idx * 0.05}s`,
+                    width: `${pictureSize}px`,
+                    height: `${pictureSize}px`,
                     pointerEvents: isInteractionLocked ? 'none' : undefined
                   }}
                 >
-                  <CharComponent size={56} />
+                  <CharComponent size={pictureSize} />
                   {isMarked && (
                     <div className="tlf-item-checkmark-badge">✓</div>
                   )}
@@ -487,7 +497,7 @@ export default function TryItAssessment({ onFinished, initialCharacter }) {
           </div>
 
           {/* Multiple choice rendering */}
-          {currentQuestion.type === 'mc' && (
+          {usesButtons && (
             <div className={`tlf-options-row${isInteractionLocked ? ' scaffold-hidden' : ''}${scaffoldMode !== 'none' && scaffoldPhase === 'revealed' ? ' scaffold-revealed' : ''}`}>
               {options.map((opt) => {
                 let statusClass = '';
@@ -518,7 +528,7 @@ export default function TryItAssessment({ onFinished, initialCharacter }) {
           )}
 
           {/* Free numeric input rendering */}
-          {currentQuestion.type === 'numeric' && (
+          {!usesButtons && (
             <div className={`tlf-input-container${isInteractionLocked ? ' scaffold-hidden' : ''}${scaffoldMode !== 'none' && scaffoldPhase === 'revealed' ? ' scaffold-revealed' : ''}`}>
               <input
                 className={`tlf-numeric-input ${isAnswered && answerStatus === 'incorrect' ? 'incorrect' : ''}`}
@@ -541,8 +551,7 @@ export default function TryItAssessment({ onFinished, initialCharacter }) {
             disabled={
               isAnswered ||
               isInteractionLocked ||
-              (currentQuestion.type === 'mc' && selectedOption === null) ||
-              (currentQuestion.type === 'numeric' && numericAnswer === '')
+              (usesButtons ? selectedOption === null : numericAnswer === '')
             }
           >
             Submit
