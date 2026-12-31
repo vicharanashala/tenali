@@ -1356,7 +1356,7 @@ export default function MindReaderApp2({ onBack }) {
           {(() => {
             const levelsList = getLevelsForActiveWorld();
             return (
-              <div className="gm-level-track" style={{ position: 'relative', width: '100%', height: `${levelsList.length * 100}px`, padding: 0, boxSizing: 'border-box' }}>
+              <div className="gm-level-track" style={{ position: 'relative', containerType: 'inline-size', width: '100%', height: `${levelsList.length * 100}px`, padding: 0, boxSizing: 'border-box' }}>
                 {renderSvgPath()}
 
                 {levelsList.map((node, index) => {
@@ -1446,19 +1446,7 @@ export default function MindReaderApp2({ onBack }) {
 
                       {/* Side Level Label & Stars (Positioned Absolutely on the Side) */}
                       <div
-                        style={{
-                          position: 'absolute',
-                          top: '50%',
-                          transform: 'translateY(-50%)',
-                          [labelSide]: '68px',
-                          textAlign: labelSide === 'left' ? 'right' : 'left',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          alignItems: labelSide === 'left' ? 'flex-end' : 'flex-start',
-                          width: '180px',
-                          pointerEvents: 'none',
-                          zIndex: 10
-                        }}
+                        className={`gm-side-label gm-side-label-${labelSide}${offsetSign === '0px' ? '' : ' gm-side-label-shifted'}`}
                       >
                         <div
                           className={`gm-node-label ${node.unlocked ? '' : 'locked'}`}

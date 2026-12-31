@@ -15,6 +15,12 @@ const {
   coinsForCollectionCompletion,
   coinsForTransferWin,
   coinsForDailyCheckin,
+  coinsForFirstLoginMerge,
+  coinsForCorrectStat,
+  xpForLessonAnswer,
+  xpForLessonNoHintBonus,
+  xpForLessonPerfectScore,
+  xpForGuessMindWin,
   isStreakMilestone,
   streakMilestones,
   streakMilestoneEvent,
@@ -127,13 +133,13 @@ describe('coinsForCollectionCompletion', () => {
   });
   test('falls back to the rule-book default when missing', () => {
     expect(coinsForCollectionCompletion({}))
-      .toEqual({ coins: REWARD_RULES.COLLECTION_DEFAULT_COIN_REWARD, xp: 0 });
+      .toEqual({ coins: 100, xp: 0 });
     expect(coinsForCollectionCompletion(null))
-      .toEqual({ coins: REWARD_RULES.COLLECTION_DEFAULT_COIN_REWARD, xp: 0 });
+      .toEqual({ coins: 100, xp: 0 });
   });
   test('non-numeric coinReward falls back to default', () => {
     expect(coinsForCollectionCompletion({ coinReward: 'lots' }))
-      .toEqual({ coins: REWARD_RULES.COLLECTION_DEFAULT_COIN_REWARD, xp: 0 });
+      .toEqual({ coins: 100, xp: 0 });
   });
 });
 
@@ -148,6 +154,58 @@ describe('coinsForTransferWin', () => {
 describe('coinsForDailyCheckin', () => {
   test('5 XP, 0 coins', () => {
     expect(coinsForDailyCheckin()).toEqual({ coins: 0, xp: 5 });
+  });
+});
+
+// ── lesson, merge, correct-answer and Read Tenali's Mind XP ──────────────────
+describe('lesson-complete XP', () => {
+  test.each([[0, 2], [1, 3], [2, 4], [3, 5], ['easy', 2], ['extra_hard', 5], ['extra hard', 5]])(
+    'difficulty %s pays %i XP', (difficulty, xp) => {
+      expect(xpForLessonAnswer(difficulty, 'addition')).toBe(xp);
+    });
+  test('no difficulty: 2 for games and drills, 3 for lessons', () => {
+    expect(xpForLessonAnswer(undefined, 'Vocab')).toBe(2);
+    expect(xpForLessonAnswer(undefined, 'addition')).toBe(3);
+  });
+  test('no-hint bonus falls by 10 for each hint and has conditions', () => {
+    expect(xpForLessonNoHintBonus({ questions: 10, correct: 1 })).toBe(50);
+    expect(xpForLessonNoHintBonus({ questions: 10, correct: 1, hintsUsed: 2 })).toBe(30);
+    expect(xpForLessonNoHintBonus({ questions: 10, correct: 1, hintsUsed: 7 })).toBe(0);
+    expect(xpForLessonNoHintBonus({ questions: 9, correct: 9 })).toBe(0);
+    expect(xpForLessonNoHintBonus({ questions: 10, correct: 0 })).toBe(0);
+    expect(xpForLessonNoHintBonus({ questions: 10, correct: 10, solved: true })).toBe(0);
+  });
+  test.each([[9, 0], [10, 10], [20, 60], [30, 100], [40, 100]])(
+    'a perfect score on %i questions pays %i XP', (questions, xp) => {
+      expect(xpForLessonPerfectScore({ questions, correct: questions })).toBe(xp);
+    });
+  test('no perfect bonus with a wrong answer or after Solve', () => {
+    expect(xpForLessonPerfectScore({ questions: 10, correct: 9 })).toBe(0);
+    expect(xpForLessonPerfectScore({ questions: 10, correct: 10, solved: true })).toBe(0);
+  });
+});
+
+describe('merge and correct-answer XP', () => {
+  test('first login merge pays 25 XP', () => {
+    expect(coinsForFirstLoginMerge()).toEqual({ coins: 0, xp: 25 });
+  });
+  test('a correct answer pays 1 XP, at most 200 per hour', () => {
+    expect(coinsForCorrectStat()).toEqual({ coins: 0, xp: 1 });
+    expect(REWARD_RULES.CORRECT_STAT.maxPerHour).toBe(200);
+  });
+});
+
+describe("Read Tenali's Mind XP", () => {
+  test('matches the amounts the route pays', () => {
+    const win = (extra) => xpForGuessMindWin({ worldId: 'number_kingdom', ...extra });
+    expect(win({})).toBe(130);
+    expect(win({ wrongGuesses: 1 })).toBe(91);
+    expect(win({ wrongGuesses: 2 })).toBe(52);
+    expect(win({ hintsUsed: 1 })).toBe(100);
+    expect(win({ streak: 2 })).toBe(150);
+    expect(win({ streak: 9 })).toBe(180);
+    expect(win({ replay: true })).toBe(0);
+    expect(xpForGuessMindWin({ worldId: 'data_logic' })).toBe(250);
   });
 });
 
