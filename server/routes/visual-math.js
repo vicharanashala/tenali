@@ -5,7 +5,7 @@ function vmRandInt(lo, hi) { return Math.floor(Math.random() * (hi - lo + 1)) + 
 
 const { vmPick } = require('../lib/mathHelpers');
 
-const VM_EMOJIS = ['ðŸŽ','ðŸŠ','ðŸ‹','ðŸ‡','ðŸ“','â­','ðŸŒ¸','ðŸ¦‹','ðŸ£','ðŸ­','ðŸ§','ðŸŽˆ','ðŸ¦„','ðŸ¬','ðŸ•'];
+const VM_EMOJIS = ['🍎','🍊','🍋','🍇','🍓','⭐','🌸','🦋','🐣','🍭','🧁','🎈','🦄','🐬','🍕'];
 
 function vmEmoji() { return vmPick(VM_EMOJIS); }
 
@@ -52,7 +52,7 @@ router.get('/question', (req, res) => {
       const step   = vmPick(tables.filter(t => t <= 10));
       const hops   = vmRandInt(2, diff === 'easy' ? 5 : diff === 'medium' ? 8 : 10);
       const target = step * hops;
-      return res.json({ id, type, mode, emoji: 'ðŸ¸', step, hops, target,
+      return res.json({ id, type, mode, emoji: '🐸', step, hops, target,
         prompt: `Jump by ${step}s. How many jumps to reach ${target}?`,
         answer: hops, a: step, b: hops });
     }

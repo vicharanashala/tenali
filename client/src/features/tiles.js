@@ -43,7 +43,6 @@ export const TILES = [
     { key: 'invtrig', name: 'Inverse Trig', subtitle: 'arcsin, arccos, arctan', color: 'green', category: 'shape-space' },
     { key: 'language', name: 'Language Puzzles', subtitle: 'Fill in the blanks to create new words', color: 'orange', category: 'shelf' },
     { key: 'limits', name: 'Limits', subtitle: 'Evaluate limits', color: 'purple', category: 'calculus' },
-    { key: 'linearalgebra', name: 'Linear Algebra', subtitle: '56 missions across 6 modules', color: 'orange', category: 'linear-algebra' },
     { key: 'lineareq', name: 'Linear Equations', subtitle: 'Solve for x in one variable', color: 'blue', category: 'algebra' },
     { key: 'lineq', name: 'Line Equation', subtitle: 'Find m and c from two points', color: 'green', category: 'shape-space' },
     { key: 'linprog', name: 'Linear Programming', subtitle: 'Optimize objective functions', color: 'green', category: 'algebra' },
@@ -52,6 +51,7 @@ export const TILES = [
     { key: 'mensur', name: 'Mensuration', subtitle: 'Area, volume, surface area', color: 'green', category: 'shape-space' },
     { key: 'mensuration-lab', name: 'Mensuration Lab', subtitle: 'Area, perimeter & volume through animated shapes', color: 'green', category: 'shape-space' },
     { key: 'math-lab', name: '🔬 Visual Learning Universe', subtitle: 'Visual, Mensuration & Addition labs', color: 'orange', category: 'shape-space' },
+    { key: 'mindreader', name: "Read Tenali's Mind", subtitle: "Read Tenali's mind!", color: 'featured', category: 'shelf' },
     { key: 'multiply', name: 'Multiplication', subtitle: 'Practice any times table (2–19)', color: 'purple', category: 'number-foundations' },
     { key: 'bases', name: 'Number Bases', subtitle: 'Binary, decimal, hexadecimal', color: 'green', category: 'number-foundations' },
     { key: 'percent', name: 'Percentages', subtitle: 'Find, increase, reverse, compound', color: 'blue', category: 'everyday-maths' },
@@ -82,6 +82,7 @@ export const TILES = [
     { key: 'stdform', name: 'Standard Form', subtitle: 'Scientific notation operations', color: 'purple', category: 'algebra' },
     { key: 'stats', name: 'Statistics', subtitle: 'Mean, median, mode, range', color: 'blue', category: 'data-chance' },
     { key: 'sudoku', name: 'Sudoku', subtitle: '9x9 number puzzle — fill every row, column & box', color: 'teal', category: 'shelf' },
+    { key: 'riddle', name: '🧩 Math Riddles', subtitle: 'Find the hidden rule & solve puzzles', color: 'teal', category: 'shelf' },
     { key: 'surds', name: 'Surds', subtitle: 'Simplify, add, multiply, rationalise', color: 'green', category: 'algebra' },
     { key: 'tatsavit', name: 'Tatsavit', subtitle: 'Algebra simplification drill', color: 'blue', category: 'algebra' },
     { key: 'transform', name: 'Transformations', subtitle: 'Reflect, rotate, translate, enlarge', color: 'purple', category: 'shape-space' },
@@ -89,6 +90,8 @@ export const TILES = [
     { key: 'trig', name: 'Trigonometry', subtitle: 'SOH-CAH-TOA, sine/cosine rule', color: 'green', category: 'shape-space' },
     { key: 'variation', name: 'Variation', subtitle: 'Direct & inverse proportion', color: 'purple', category: 'algebra' },
     { key: 'vectors', name: 'Vectors', subtitle: 'Add, scale, magnitude', color: 'blue', category: 'linear-algebra' },
+    { key: 'visual-math', name: 'Visual Math Lab', subtitle: 'Arrays, balance scales, grouping & remainders', color: 'orange', category: 'number-foundations' },
+    { key: 'visual-math-lab-redux', name: 'Visual Math Lab Redux', subtitle: '6 gamified multiplication & division quizzes', color: 'orange', category: 'number-foundations' },
     { key: 'vachana', name: 'Vachana', subtitle: 'Mathematical Literacy Lab', color: 'purple', category: 'shelf' },
     { key: 'vocab', name: 'Vocabulary', subtitle: 'Match words to definitions', color: 'green', category: 'shelf' },
     { key: 'spot', name: 'Twin Hunt', subtitle: 'Find the common object', color: 'purple', category: 'shelf' },
@@ -117,6 +120,12 @@ export const FEATURED_TILES = [
 
 // Hamburger pin for Visual Learning Universe (#191); also on home grid (#216).
 export const MATH_LAB_ENTRY = { key: 'math-lab', name: '🔬 Visual Learning Universe', subtitle: 'Visual, Mensuration & Addition labs', color: 'orange' }
+
+// Ship decision (#248): keep visual-math-lab-redux (do NOT retire) and expose
+// a dedicated Number Foundations tile alongside Visual Learning Universe (math-lab).
+// It stays inside MathLabHubApp using all 6 exported templates from
+// VisualMathLabRedux.jsx and registered in modeMap for ?mode=visual-math-lab-redux.
+// Labels in tiles.js, MathLabHubApp, and VisualMathLabRedux distinguish it from visual-math (#218).
 
 // Hamburger pin for GeoCraft (#191); also on home grid (#215).
 export const GEOCRAFT_ENTRY = { key: 'geocraft', name: '📐 GeoCraft', subtitle: 'Interactive Geometry Lab', color: 'featured' }

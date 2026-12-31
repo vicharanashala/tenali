@@ -19,7 +19,7 @@ const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
 const auth = require('../auth');
-const { User } = auth;
+const { User, UserStats } = auth;
 
 beforeAll(async () => {
   await auth.connectMongo(TEST_DB);
@@ -49,23 +49,40 @@ describe("UserSchema pre('save')", () => {
     await expect(user.save()).resolves.toBeTruthy();
   });
 
-  test('setting coins mirrors the value onto xp, coinBalance and xpScore', async () => {
+  test('setting coins mirrors the value onto xp without legacy aliases (#89)', async () => {
     const user = await User.create({ username: 'mirror_coins', passwordHash: 'x', coins: 750 });
-    expect([user.xp, user.coinBalance, user.xpScore]).toEqual([750, 750, 750]);
+    expect(user.xp).toBe(750);
 
-    const stored = await User.findOne({ username: 'mirror_coins' });
-    expect([stored.coins, stored.xp, stored.coinBalance, stored.xpScore])
-      .toEqual([750, 750, 750, 750]);
+    const stored = await User.collection.findOne({ username: 'mirror_coins' });
+    expect(stored.coins).toBe(750);
+    expect(stored.xp).toBe(750);
+    expect('coinBalance' in stored).toBe(false);
+    expect('xpScore' in stored).toBe(false);
   });
 
-  test('setting xp on an existing user mirrors onto coins, coinBalance and xpScore', async () => {
+  test('setting xp on an existing user mirrors onto coins without legacy aliases (#89)', async () => {
     const user = await User.create({ username: 'mirror_xp', passwordHash: 'x' });
     user.xp = 1200;
     await user.save();
 
-    const stored = await User.findOne({ username: 'mirror_xp' });
-    expect([stored.coins, stored.xp, stored.coinBalance, stored.xpScore])
-      .toEqual([1200, 1200, 1200, 1200]);
+    const stored = await User.collection.findOne({ username: 'mirror_xp' });
+    expect(stored.coins).toBe(1200);
+    expect(stored.xp).toBe(1200);
+    expect('coinBalance' in stored).toBe(false);
+    expect('xpScore' in stored).toBe(false);
+  });
+
+  test('schemas keep canonical coins/xp/totalSolved and drop legacy aliases (#89)', () => {
+    expect(User.schema.path('coins')).toBeDefined();
+    expect(User.schema.path('xp')).toBeDefined();
+    expect(User.schema.path('totalSolved')).toBeDefined();
+    expect(User.schema.path('coinBalance')).toBeUndefined();
+    expect(User.schema.path('xpScore')).toBeUndefined();
+
+    expect(UserStats.schema.path('coins')).toBeDefined();
+    expect(UserStats.schema.path('xp')).toBeDefined();
+    expect(UserStats.schema.path('totalSolved')).toBeDefined();
+    expect(UserStats.schema.path('xpScore')).toBeUndefined();
   });
 });
 
