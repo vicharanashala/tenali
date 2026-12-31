@@ -64,7 +64,7 @@ jobs:
       - run: npm run lint
 
   # Frontend unit tests (Vitest + jsdom) — added by issue #294.
-  # Unlike client-lint this is blocking: the suite starts out small and green,
+  # Like client-lint, this is blocking: the suite starts out small and green,
   # so a failure here means the PR genuinely broke something. It lives in this
   # existing "Tests" workflow on purpose — do not spin up a competing
   # workflow file for client tests.
@@ -123,10 +123,9 @@ jobs:
   # limiter keys on). The lockfile is what `npm ci` installs on every
   # deploy, so the lockfile is what has to be audited.
   #
-  # NON-BLOCKING today, unlike client-lint: the client tree still
-  # carries one high advisory that can only be cleared by replacing
-  # face-api.js (tracked in #468), and a permanently red check trains
-  # everyone to ignore CI. Flip it to blocking when both trees are clean.
+  # NON-BLOCKING today, unlike client-lint: a new advisory can appear without
+  # any change in this repository, and a red check that no PR caused trains
+  # everyone to ignore CI. Flip it to blocking once both trees stay clean.
   #
   # No `npm ci` here on purpose — `npm audit` reads the lockfile, so the job
   # stays fast and cannot be affected by an install failure.

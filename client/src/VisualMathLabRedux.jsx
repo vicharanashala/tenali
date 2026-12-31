@@ -25,6 +25,13 @@ const C = {
   orange: '#F08C46', orange2: '#F08C46', blue: '#4F8DFF',
   green: '#22C55E', red: '#EF4444', white: '#F4F1ED', muted: '#988D84',
 };
+// Theme colours for the page, cards and answer controls, so they follow light
+// and dark. The picture panels inside the puzzles keep their own colours (C).
+const T = {
+  bg: 'var(--clr-bg)', card: 'var(--clr-card)', border: 'var(--clr-border)',
+  text: 'var(--clr-text)', muted: 'var(--clr-text-soft)', tint: 'var(--clr-surface)',
+  input: 'var(--clr-input)', right: 'var(--clr-correct)', wrong: 'var(--clr-wrong)',
+};
 const FONT = "'Inter', system-ui, sans-serif";
 
 /* ── Timer ───────────────────────────────────────────────────────── */
@@ -259,22 +266,22 @@ export const FrogJumpTemplate = memo(function FrogJumpTemplate({ q, setAns, reve
       <div style={{ display:'flex', gap:'8px', flexWrap:'wrap', justifyContent:'center' }}>
         {Array.from({ length: q.jumps }).map((_, i) => (
           <div key={i}
-            style={{ padding:'6px 14px', borderRadius:'20px', border:`2px solid ${i<jumps?C.orange:'rgba(255,255,255,0.1)'}`,
-              background: i<jumps?'rgba(240,140,70,0.25)':'rgba(255,255,255,0.05)',
-              fontSize:'0.88rem', fontWeight:700, color: i<jumps?C.orange:C.muted, fontFamily:FONT }}>
+            style={{ padding:'6px 14px', borderRadius:'20px', border:`2px solid ${i<jumps?C.orange:T.border}`,
+              background: i<jumps?'rgba(240,140,70,0.25)':T.tint,
+              fontSize:'0.88rem', fontWeight:700, color: i<jumps?C.orange:T.muted, fontFamily:FONT }}>
             Jump {i+1}: +{q.step}
           </div>
         ))}
       </div>
       {frogPos === 0 && !revealed && (
-        <p style={{ color:C.muted, fontSize:'0.9rem', fontFamily:FONT, textAlign:'center', margin:0 }}>
+        <p style={{ color:T.muted, fontSize:'0.9rem', fontFamily:FONT, textAlign:'center', margin:0 }}>
           🐸 Drag Freddy to where he'll land after {q.jumps} jumps!
         </p>
       )}
       {frogPos > 0 && (
         <div style={{ display:'flex', alignItems:'center', gap:'10px', background:'rgba(34,197,94,0.08)', border:'2px solid rgba(34,197,94,0.25)', borderRadius:'14px', padding:'10px 22px' }}>
-          <span style={{ color:C.muted, fontSize:'0.88rem', fontFamily:FONT }}>Freddy is at:</span>
-          <span style={{ color:'#4ade80', fontSize:'1.9rem', fontWeight:900, fontFamily:FONT }}>{frogPos}</span>
+          <span style={{ color:T.muted, fontSize:'0.88rem', fontFamily:FONT }}>Freddy is at:</span>
+          <span style={{ color:T.right, fontSize:'1.9rem', fontWeight:900, fontFamily:FONT }}>{frogPos}</span>
         </div>
       )}
     </div>
@@ -451,19 +458,19 @@ export const AnswerInput = memo(function AnswerInput({ ans, setAns, submitAns, r
       animate={shake ? { x:[-14,14,-10,10,-6,6,0] } : { x:0 }}
       transition={{ duration:0.5 }}
       style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:'10px', width:'100%', marginTop:'6px' }}>
-      <label style={{ fontSize:'0.72rem', fontWeight:800, letterSpacing:'0.12em', textTransform:'uppercase', color:C.muted, fontFamily:FONT }}>Your Answer</label>
+      <label style={{ fontSize:'0.72rem', fontWeight:800, letterSpacing:'0.12em', textTransform:'uppercase', color:T.muted, fontFamily:FONT }}>Your Answer</label>
       {options && options.length > 0 ? (
         <div style={{ display:'flex', gap:'14px', flexWrap:'wrap', justifyContent:'center' }}>
           {options.map((opt, i) => {
             const selected = String(ans) === String(opt);
             const isCorrectOption = String(opt).trim() === rawCorrect;
-            let bg = selected ? 'rgba(249,115,22,0.18)' : 'rgba(255,255,255,0.05)';
-            let borderColor = selected ? C.orange : 'rgba(255,255,255,0.1)';
-            let color = selected ? C.orange : C.white;
+            let bg = selected ? 'rgba(249,115,22,0.18)' : T.tint;
+            let borderColor = selected ? C.orange : T.border;
+            let color = selected ? C.orange : T.text;
             let shadow = selected ? '0 0 20px rgba(249,115,22,0.3)' : 'none';
             if (revealed) {
-              if (isCorrectOption) { bg='rgba(34,197,94,0.15)'; borderColor=C.green; color=C.green; shadow='0 0 20px rgba(34,197,94,0.35)'; }
-              else if (selected)   { bg='rgba(239,68,68,0.15)';  borderColor=C.red;   color=C.red;   shadow='0 0 20px rgba(239,68,68,0.35)'; }
+              if (isCorrectOption) { bg='rgba(34,197,94,0.15)'; borderColor=C.green; color=T.right; shadow='0 0 20px rgba(34,197,94,0.35)'; }
+              else if (selected)   { bg='rgba(239,68,68,0.15)';  borderColor=C.red;   color=T.wrong;   shadow='0 0 20px rgba(239,68,68,0.35)'; }
             }
             return (
               <button key={i} onClick={() => handleOpt(opt)} disabled={revealed}
@@ -478,9 +485,9 @@ export const AnswerInput = memo(function AnswerInput({ ans, setAns, submitAns, r
           <input ref={ref} type="number" value={ans||''} onChange={handleChange} onKeyDown={handleKey}
             disabled={revealed} placeholder="?"
             style={{ width:'116px', height:'68px', fontSize:'2.4rem', fontWeight:900, textAlign:'center',
-              border:`2px solid ${revealed?(isRight?C.green:C.red):'rgba(255,255,255,0.18)'}`,
-              borderRadius:'18px', background: revealed?(isRight?'rgba(34,197,94,0.1)':'rgba(239,68,68,0.1)'):'rgba(255,255,255,0.04)',
-              color: revealed?(isRight?C.green:C.red):C.white,
+              border:`2px solid ${revealed?(isRight?C.green:C.red):T.border}`,
+              borderRadius:'18px', background: revealed?(isRight?'rgba(34,197,94,0.1)':'rgba(239,68,68,0.1)'):T.input,
+              color: revealed?(isRight?T.right:T.wrong):T.text,
               outline:'none', fontFamily:FONT, transition:'all 0.2s',
               boxShadow: revealed?(isRight?`0 0 24px rgba(34,197,94,0.35)`:`0 0 24px rgba(239,68,68,0.35)`):'none',
               MozAppearance:'textfield' }}/>
@@ -500,20 +507,20 @@ const ResultsTable = memo(function ResultsTable({ results }) {
     <div style={{ width:'100%', marginTop:'14px', overflowX:'auto' }}>
       <table style={{ width:'100%', borderCollapse:'collapse', fontFamily:FONT, fontSize:'0.8rem' }}>
         <thead>
-          <tr style={{ borderBottom:`2px solid ${C.border}` }}>
+          <tr style={{ borderBottom:`2px solid ${T.border}` }}>
             {['#','Question','Your Answer','Result','Time'].map(h => (
-              <th key={h} style={{ padding:'7px 10px', color:C.muted, fontWeight:700, textAlign:'left', textTransform:'uppercase', letterSpacing:'0.06em', fontSize:'0.7rem' }}>{h}</th>
+              <th key={h} style={{ padding:'7px 10px', color:T.muted, fontWeight:700, textAlign:'left', textTransform:'uppercase', letterSpacing:'0.06em', fontSize:'0.7rem' }}>{h}</th>
             ))}
           </tr>
         </thead>
         <tbody>
           {results.map((r, i) => (
-            <tr key={i} style={{ borderBottom:`1px solid rgba(255,255,255,0.04)`, background:i%2===0?'rgba(255,255,255,0.02)':'transparent' }}>
-              <td style={{ padding:'7px 10px', color:C.muted }}>{i+1}</td>
-              <td style={{ padding:'7px 10px', color:C.white }}>{r.question}</td>
-              <td style={{ padding:'7px 10px', color:C.white }}>{r.userAnswer}</td>
+            <tr key={i} style={{ borderBottom:`1px solid var(--clr-border)`, background:i%2===0?T.tint:'transparent' }}>
+              <td style={{ padding:'7px 10px', color:T.muted }}>{i+1}</td>
+              <td style={{ padding:'7px 10px', color:T.text }}>{r.question}</td>
+              <td style={{ padding:'7px 10px', color:T.text }}>{r.userAnswer}</td>
               <td style={{ padding:'7px 10px' }}>{r.correct?<span style={{color:C.green}}>✓</span>:<span style={{color:C.red}}>✗</span>}</td>
-              <td style={{ padding:'7px 10px', color:C.muted }}>{r.time}s</td>
+              <td style={{ padding:'7px 10px', color:T.muted }}>{r.time}s</td>
             </tr>
           ))}
         </tbody>
@@ -735,28 +742,28 @@ export default function VisualMathLabRedux({ onBack, initialDifficulty, initialN
   const correctAnswerLabel = useMemo(() => question ? getEquation(question, question.answer) : '', [question]);
 
   return (
-    <div style={{ minHeight:'100vh', background:'#181512', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'flex-start', padding:'24px 16px 48px', position:'relative' }}>
+    <div style={{ minHeight:'100vh', background:T.bg, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'flex-start', padding:'24px 16px 48px', position:'relative' }}>
       <FloatingBg/>
 
       {/* ── START ───────────────────────────────────────────────── */}
       {!started && !finished && (
-        <div style={{ background:'#2D2520', border:'1.5px solid #4A4038', borderRadius:'28px', boxShadow:'0 20px 40px rgba(0,0,0,.45)', padding:'24px clamp(20px, 5vw, 40px) clamp(32px, 5vw, 48px)', maxWidth:'720px', width:'100%', boxSizing:'border-box', textAlign:'center', position:'relative', margin:'auto', zIndex:10 }}>
+        <div style={{ background:T.card, border:'1.5px solid var(--clr-border)', borderRadius:'28px', boxShadow:'0 20px 40px rgba(0,0,0,.2)', padding:'24px clamp(20px, 5vw, 40px) clamp(32px, 5vw, 48px)', maxWidth:'720px', width:'100%', boxSizing:'border-box', textAlign:'center', position:'relative', margin:'auto', zIndex:10 }}>
           <div style={{ display:'flex', justifyContent:'flex-start', marginBottom:'20px' }}>
-            <button onClick={onBack} style={{ background:'transparent', border:'1px solid #5B5048', borderRadius:'6px', padding:'6px 14px', color:'#A89C93', fontFamily:'Inter, sans-serif', fontWeight:600, fontSize:'0.85rem', cursor:'pointer', zIndex:20 }}>← Home</button>
+            <button onClick={onBack} style={{ background:'transparent', border:'1px solid var(--clr-border)', borderRadius:'6px', padding:'6px 14px', color:T.muted, fontFamily:'Inter, sans-serif', fontWeight:600, fontSize:'0.85rem', cursor:'pointer', zIndex:20 }}>← Home</button>
           </div>
-          <h1 style={{ fontFamily:'Georgia, "Times New Roman", serif', fontWeight:700, fontSize:'clamp(2rem, 7vw, 3rem)', color:'#F4F1ED', margin:'0 0 12px', lineHeight:1.15 }}>Visual Math Lab Redux</h1>
-          <p style={{ color:'#988D84', fontSize:'0.9rem', margin:'0 0 40px', fontFamily:'Inter, sans-serif', fontWeight:400 }}>6 gamified multiplication &amp; division visual MCQ puzzles!</p>
+          <h1 style={{ fontFamily:'Georgia, "Times New Roman", serif', fontWeight:700, fontSize:'clamp(2rem, 7vw, 3rem)', color:T.text, margin:'0 0 12px', lineHeight:1.15 }}>Visual Math Lab Redux</h1>
+          <p style={{ color:T.muted, fontSize:'0.9rem', margin:'0 0 40px', fontFamily:'Inter, sans-serif', fontWeight:400 }}>6 gamified multiplication &amp; division visual MCQ puzzles!</p>
           <div style={{ marginBottom:'24px' }}>
-            <h3 style={{ color:'#F4F1ED', fontSize:'0.9rem', margin:'0 0 16px', fontFamily:'Inter, sans-serif', fontWeight:700 }}>Select Difficulty:</h3>
+            <h3 style={{ color:T.text, fontSize:'0.9rem', margin:'0 0 16px', fontFamily:'Inter, sans-serif', fontWeight:700 }}>Select Difficulty:</h3>
             <div style={{ display:'flex', gap:'12px', justifyContent:'center', flexWrap:'wrap', marginBottom:'12px' }}>
               {[['Easy','easy'],['Medium','medium'],['Hard','hard']].map(([lbl,val]) => (
-                <button key={val} onClick={() => setDifficulty(val)} style={{ background:difficulty===val?'#F08C46':'transparent', border:difficulty===val?'1px solid #F08C46':'1px solid #5B5048', borderRadius:'50px', padding:'8px 16px', color:difficulty===val?'#FFF':'#988D84', fontFamily:'Inter, sans-serif', fontWeight:600, fontSize:'0.85rem', cursor:'pointer' }}>{lbl}</button>
+                <button key={val} onClick={() => setDifficulty(val)} style={{ background:difficulty===val?'#F08C46':'transparent', border:difficulty===val?'1px solid #F08C46':'1px solid var(--clr-border)', borderRadius:'50px', padding:'8px 16px', color:difficulty===val?'#FFF':T.muted, fontFamily:'Inter, sans-serif', fontWeight:600, fontSize:'0.85rem', cursor:'pointer' }}>{lbl}</button>
               ))}
             </div>
           </div>
           <div style={{ marginBottom:'32px', display:'flex', flexDirection:'column', alignItems:'center' }}>
-            <label style={{ color:'#988D84', fontSize:'0.85rem', margin:'0 0 12px', fontFamily:'Inter, sans-serif', fontWeight:400 }}>How many questions?</label>
-            <input type="text" value={numQuestions} onChange={e => { const v=e.target.value; if(v===''||/^\d+$/.test(v)) setNumQuestions(v); }} style={{ background:'#463B34', border:'1px solid #5B5048', borderRadius:'6px', padding:'10px', color:'#FFF', fontFamily:'Inter, sans-serif', fontWeight:600, fontSize:'0.9rem', width:'100px', textAlign:'center', outline:'none' }} placeholder="5"/>
+            <label style={{ color:T.muted, fontSize:'0.85rem', margin:'0 0 12px', fontFamily:'Inter, sans-serif', fontWeight:400 }}>How many questions?</label>
+            <input type="text" value={numQuestions} onChange={e => { const v=e.target.value; if(v===''||/^\d+$/.test(v)) setNumQuestions(v); }} style={{ background:T.input, border:'1px solid var(--clr-border)', borderRadius:'6px', padding:'10px', color:T.text, fontFamily:'Inter, sans-serif', fontWeight:600, fontSize:'0.9rem', width:'100px', textAlign:'center', outline:'none' }} placeholder="5"/>
           </div>
           <button onClick={startQuiz} style={{ background:'#F08C46', border:'none', borderRadius:'6px', padding:'10px 24px', color:'#FFF', fontFamily:'Inter, sans-serif', fontWeight:600, fontSize:'0.9rem', cursor:'pointer' }}>Start Quiz</button>
         </div>
@@ -764,20 +771,20 @@ export default function VisualMathLabRedux({ onBack, initialDifficulty, initialN
 
       {/* ── QUESTION ────────────────────────────────────────────── */}
       {started && !finished && (
-        <div style={{ maxWidth:'870px', width:'100%', background:C.card, border:`1px solid ${C.border}`, borderRadius:'28px', padding:'40px 44px', boxShadow:'0 25px 60px rgba(0,0,0,0.65)', position:'relative', marginTop:'4vh', zIndex:1 }}>
+        <div style={{ maxWidth:'870px', width:'100%', background:T.card, border:`1px solid ${T.border}`, borderRadius:'28px', padding:'40px 44px', boxShadow:'0 25px 60px rgba(0,0,0,0.25)', position:'relative', marginTop:'4vh', zIndex:1 }}>
           <XPPopup show={showXP}/>
 
           {/* Header */}
           <div style={{ display:'flex', alignItems:'center', gap:'14px', marginBottom:'18px', flexWrap:'wrap' }}>
             <button onClick={onBack} style={{ background:`linear-gradient(135deg,${C.orange},${C.orange2})`, border:'none', borderRadius:'50px', padding:'10px 20px', color:'white', fontFamily:FONT, fontWeight:700, fontSize:'0.88rem', cursor:'pointer', boxShadow:'0 6px 18px rgba(249,115,22,0.3)', whiteSpace:'nowrap' }}>← Back</button>
             <div style={{ flex:1, minWidth:'100px' }}>
-              <div style={{ background:'rgba(255,255,255,0.07)', borderRadius:'99px', height:'9px', overflow:'hidden' }}>
+              <div style={{ background:T.tint, borderRadius:'99px', height:'9px', overflow:'hidden' }}>
                 <motion.div animate={{ width:`${((questionNumber-1)/totalQ)*100}%` }} transition={{ duration:0.4, ease:'easeOut' }}
                   style={{ height:'100%', background:`linear-gradient(90deg,${C.orange},${C.orange2})`, borderRadius:'99px', boxShadow:`0 0 10px rgba(249,115,22,0.5)` }}/>
               </div>
             </div>
-            <span style={{ color:C.muted, fontSize:'0.82rem', fontWeight:700, whiteSpace:'nowrap' }}>{questionNumber} / {totalQ}</span>
-            <div style={{ border:'2px solid', borderColor: timer.elapsed>=20?'rgba(239,68,68,0.5)':'rgba(255,255,255,0.1)', background: timer.elapsed>=20?'rgba(239,68,68,0.2)':'rgba(255,255,255,0.07)', borderRadius:'50px', padding:'8px 14px', display:'flex', alignItems:'center', gap:'6px', fontSize:'0.82rem', fontWeight:700, fontFamily:FONT, color: timer.elapsed>=20?C.red:C.white }}>
+            <span style={{ color:T.muted, fontSize:'0.82rem', fontWeight:700, whiteSpace:'nowrap' }}>{questionNumber} / {totalQ}</span>
+            <div style={{ border:'2px solid', borderColor: timer.elapsed>=20?'rgba(239,68,68,0.5)':T.border, background: timer.elapsed>=20?'rgba(239,68,68,0.2)':T.tint, borderRadius:'50px', padding:'8px 14px', display:'flex', alignItems:'center', gap:'6px', fontSize:'0.82rem', fontWeight:700, fontFamily:FONT, color: timer.elapsed>=20?C.red:T.text }}>
               ⏱️ {timer.elapsed}s
             </div>
           </div>
@@ -801,9 +808,9 @@ export default function VisualMathLabRedux({ onBack, initialDifficulty, initialN
           {/* Question text — instant swap, no AnimatePresence */}
           <div style={{ marginBottom:'22px', minHeight:'60px' }}>
             {loading || !question ? (
-              <div style={{ color:C.muted, fontSize:'1.5rem', textAlign:'center', padding:'20px' }}>Loading…</div>
+              <div style={{ color:T.muted, fontSize:'1.5rem', textAlign:'center', padding:'20px' }}>Loading…</div>
             ) : (
-              <h2 style={{ fontSize:'1.85rem', fontWeight:800, color:C.white, margin:0, lineHeight:1.35 }}>
+              <h2 style={{ fontSize:'1.85rem', fontWeight:800, color:T.text, margin:0, lineHeight:1.35 }}>
                 {promptParts.map((part, i) =>
                   /^\d+$/.test(part)
                     ? <span key={i} style={{ color:C.orange, textShadow:`0 0 18px rgba(249,115,22,0.45)` }}>{part}</span>
@@ -839,7 +846,7 @@ export default function VisualMathLabRedux({ onBack, initialDifficulty, initialN
             <div style={{ marginTop:'14px', padding:'14px 18px', borderRadius:'14px',
               background: isCorrect?'rgba(34,197,94,0.08)':'rgba(239,68,68,0.08)',
               border:`2px solid ${isCorrect?'rgba(34,197,94,0.35)':'rgba(239,68,68,0.35)'}`,
-              fontSize:'0.98rem', fontWeight:700, color: isCorrect?'#86efac':'#fca5a5', fontFamily:FONT, textAlign:'center' }}>
+              fontSize:'0.98rem', fontWeight:700, color: isCorrect?T.right:T.wrong, fontFamily:FONT, textAlign:'center' }}>
               {isCorrect ? '🎉 ' : '💡 '}{feedback}
             </div>
           )}
@@ -853,7 +860,7 @@ export default function VisualMathLabRedux({ onBack, initialDifficulty, initialN
                   Show Answer
                 </button>
                 <button onClick={() => submitAns()} disabled={loading||!answer}
-                  style={{ flex:1, background: loading||!answer?'rgba(255,255,255,0.07)':`linear-gradient(135deg,${C.orange},${C.orange2})`, border:'none', borderRadius:'16px', padding:'16px 20px', color: loading||!answer?C.muted:'white', fontFamily:FONT, fontWeight:800, fontSize:'1rem', cursor: loading||!answer?'not-allowed':'pointer', boxShadow: loading||!answer?'none':'0 8px 24px rgba(249,115,22,0.32)' }}>
+                  style={{ flex:1, background: loading||!answer?T.tint:`linear-gradient(135deg,${C.orange},${C.orange2})`, border:'none', borderRadius:'16px', padding:'16px 20px', color: loading||!answer?T.muted:'white', fontFamily:FONT, fontWeight:800, fontSize:'1rem', cursor: loading||!answer?'not-allowed':'pointer', boxShadow: loading||!answer?'none':'0 8px 24px rgba(249,115,22,0.32)' }}>
                   Submit ✓
                 </button>
               </>
@@ -867,7 +874,7 @@ export default function VisualMathLabRedux({ onBack, initialDifficulty, initialN
 
           {/* Mini results */}
           {results.length > 0 && (
-            <div style={{ marginTop:'22px', borderTop:`1px solid ${C.border}`, paddingTop:'18px' }}>
+            <div style={{ marginTop:'22px', borderTop:`1px solid ${T.border}`, paddingTop:'18px' }}>
               <ResultsTable results={results}/>
             </div>
           )}
@@ -876,11 +883,11 @@ export default function VisualMathLabRedux({ onBack, initialDifficulty, initialN
 
       {/* ── FINISH ──────────────────────────────────────────────── */}
       {finished && (
-        <div style={{ maxWidth:'870px', width:'100%', background:C.card, border:`1px solid ${C.border}`, borderRadius:'28px', padding:'40px 44px', boxShadow:'0 25px 60px rgba(0,0,0,0.65)', position:'relative', marginTop:'8vh', textAlign:'center', zIndex:1 }}>
+        <div style={{ maxWidth:'870px', width:'100%', background:T.card, border:`1px solid ${T.border}`, borderRadius:'28px', padding:'40px 44px', boxShadow:'0 25px 60px rgba(0,0,0,0.25)', position:'relative', marginTop:'8vh', textAlign:'center', zIndex:1 }}>
           <motion.div animate={{ y:[0,-18,0], rotate:[0,8,-8,0] }} transition={{ duration:1.4, repeat:Infinity }} style={{ fontSize:'5rem', marginBottom:'14px' }}>🏆</motion.div>
-          <h1 style={{ fontSize:'2.8rem', fontWeight:900, color:C.white, margin:'0 0 8px' }}>Lab Complete!</h1>
-          <p style={{ fontSize:'1.25rem', color:C.muted, margin:'0 0 12px' }}>Final Score: <span style={{ color:C.orange, fontWeight:900 }}>{score} / {totalQ}</span></p>
-          <div style={{ background:'rgba(255,255,255,0.07)', borderRadius:'99px', height:'12px', overflow:'hidden', maxWidth:'400px', margin:'0 auto 30px' }}>
+          <h1 style={{ fontSize:'2.8rem', fontWeight:900, color:T.text, margin:'0 0 8px' }}>Lab Complete!</h1>
+          <p style={{ fontSize:'1.25rem', color:T.muted, margin:'0 0 12px' }}>Final Score: <span style={{ color:C.orange, fontWeight:900 }}>{score} / {totalQ}</span></p>
+          <div style={{ background:T.tint, borderRadius:'99px', height:'12px', overflow:'hidden', maxWidth:'400px', margin:'0 auto 30px' }}>
             <motion.div initial={{ width:0 }} animate={{ width:`${(score/totalQ)*100}%` }} transition={{ duration:1.2, delay:0.3 }}
               style={{ height:'100%', background:`linear-gradient(90deg,${C.orange},${C.green})`, borderRadius:'99px' }}/>
           </div>
@@ -891,7 +898,7 @@ export default function VisualMathLabRedux({ onBack, initialDifficulty, initialN
               Play Again 🔄
             </button>
             <button onClick={onBack}
-              style={{ background:'rgba(255,255,255,0.05)', border:`2px solid ${C.border}`, borderRadius:'16px', padding:'16px 24px', color:C.muted, fontFamily:FONT, fontWeight:700, fontSize:'1rem', cursor:'pointer' }}>
+              style={{ background:T.tint, border:`2px solid ${T.border}`, borderRadius:'16px', padding:'16px 24px', color:T.muted, fontFamily:FONT, fontWeight:700, fontSize:'1rem', cursor:'pointer' }}>
               ← Home
             </button>
           </div>
