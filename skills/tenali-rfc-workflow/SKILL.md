@@ -29,7 +29,7 @@ flowchart TD
     Approved --> Stage1["Step 3: RFC-Only Pull Request<br/>(docs/rfcs/<module>/000X-feature.md - NO CODE)"]
     Stage1 --> RFCReview["Step 4: Design Review & RFC Merge"]
     RFCReview --> Stage2["Step 5: Implementation Pull Request<br/>(Code + tests + docs update referencing RFC)"]
-    Stage2 --> Merged["Step 6: Code Merged to demo"]
+    Stage2 --> Merged["Step 6: Code Merged to main"]
 ```
 
 ### Stage 1: The RFC-Only PR

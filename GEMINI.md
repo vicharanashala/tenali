@@ -9,7 +9,7 @@
 ### 1. Mandatory Pre-Flight
 - Always run `git status` and `git branch -vv` to verify the working tree and active branch before editing files.
 - Work only on the authorized branch; never push directly to remotes or open PRs.
-- Active PR target branch for development contributions is **`demo`**.
+- Active PR target branch for development contributions is **`main`**.
 
 ### 2. Architecture & Modularity
 - **Never append new components to `client/src/App.jsx`**.

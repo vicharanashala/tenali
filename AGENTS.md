@@ -19,7 +19,7 @@ Every agent—regardless of vendor, model, or interface—must strictly follow t
    - Substantial product or architectural features follow a **two-stage workflow**: an RFC-only PR (under `docs/rfcs/`), formal approval, followed by a separate implementation PR.
    - Small bug fixes and routine documentation updates use the standard issue-linked PR workflow.
    - Every PR must link to an open, tracked issue (`Closes #N`). Never invent issue numbers.
-   - The primary PR target for development contributions is **`demo`**.
+   - The primary PR target for development contributions is **`main`**.
 9. **Security & Boundary Protection**:
    - Never commit credentials, private keys, API tokens, or personal environment details.
    - Never render hardcoded/mock data as if it were live production API responses (FLN #449 policy).

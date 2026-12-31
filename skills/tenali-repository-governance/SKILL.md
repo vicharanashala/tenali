@@ -23,7 +23,7 @@ Before inspecting or modifying any file:
 3. Check for protected user commits (such as the division-module commits on local `main`). Never touch or alter protected commits.
 
 ### Step 2: Branch Safety & Naming Conventions
-- All development work must be performed on a dedicated branch created from the verified base branch (standard base is `upstream/demo`).
+- All development work must be performed on a dedicated branch created from the verified base branch (standard base is `upstream/main`).
 - Branch prefixes must strictly use:
   - `feat/<short-description>` (new features or modules)
   - `fix/<short-description>` (bug fixes)

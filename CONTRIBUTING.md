@@ -73,13 +73,13 @@ CI runs automated checks on every PR (see `.github/workflows/test.yml`). Run the
    ```bash
    git push origin feat/<short-description>
    ```
-2. **Open a Pull Request** against upstream `demo`.
+2. **Open a Pull Request** against upstream `main`.
 3. Complete the [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) checklist:
    - Include `Closes #N` linking your approved issue.
-   - Confirm branch targets `demo`.
+   - Confirm branch targets `main`.
    - List verification commands executed.
    - Include clear manual testing instructions and UI screenshots/recordings.
-4. **Keep your branch mergeable.** PRs with merge conflicts against `demo` will require local rebase/merge before review.
+4. **Keep your branch mergeable.** PRs with merge conflicts against `main` will require local rebase/merge before review.
 5. **Never substitute fake/hardcoded data for live production state.** If an API call fails or returns empty, show authentic loading, error, or empty UI states.
 6. Await maintainer review. Be prepared to demo or discuss changes at standups.
 

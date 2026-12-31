@@ -71,7 +71,7 @@ Presenting at standups focuses on gathering early feedback:
 
 ## 5. Pull Request Guidelines
 
-- **Target branch:** All PRs must target **`demo`** (the active upstream development branch), **not** `main`.
+- **Target branch:** All PRs must target **`main`** (the canonical upstream branch).
 - **Branch naming:** Use standard prefixes:
   - `feat/<short-description>`
   - `fix/<short-description>`
@@ -81,7 +81,7 @@ Presenting at standups focuses on gathering early feedback:
   *(Do not use `feature/...`)*
 - **Commits:** Small, atomic, logically scoped commits with descriptive messages following Conventional Commits (`feat:`, `fix:`, `docs:`, etc.).
 - **PR Description:** Fill out `.github/PULL_REQUEST_TEMPLATE.md` completely, including `Closes #N`, test verification, and UI screenshots/recordings.
-- **Mergeability:** Keep your branch up to date with `upstream/demo`. Resolve merge conflicts locally.
+- **Mergeability:** Keep your branch up to date with `upstream/main`. Resolve merge conflicts locally.
 
 ---
 
@@ -97,10 +97,10 @@ Presenting at standups focuses on gathering early feedback:
 - [ ] Read [`specs/problem-statements.md`](../specs/problem-statements.md) and identified the target problem statement.
 - [ ] Checked [`docs/case-studies/`](../case-studies/) for relevant precedents.
 - [ ] Created a Feature Proposal Issue (`.github/ISSUE_TEMPLATE/feature_proposal.md`) and obtained maintainer approval.
-- [ ] Created feature branch `feat/<feature-name>` off latest `upstream/demo`.
+- [ ] Created feature branch `feat/<feature-name>` off latest `upstream/main`.
 - [ ] Drafted RFC in `docs/rfcs/<module>/` per `docs/templates/0000-rfc-template.md`.
 - [ ] Implemented feature modularly without editing `App.jsx` or `server/index.js`.
 - [ ] Verified local tests: `cd client && npm test` and `node server/lib/bkt.test.js`.
 - [ ] Verified lint and build: `cd client && npm run lint` and `npm run build`.
 - [ ] Manually tested flow in browser.
-- [ ] Opened PR targeting `demo` with complete checklist and `Closes #N`.
+- [ ] Opened PR targeting `main` with complete checklist and `Closes #N`.

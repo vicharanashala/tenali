@@ -11,7 +11,7 @@ All Cursor agent and editing sessions must strictly adhere to [`AGENTS.md`](../.
 ## Key Guidelines
 1. **Never edit `client/src/App.jsx` to add new components.** Create dedicated modules in `client/src/apps/` or `client/src/<feature>/`.
 2. **Never push directly to remotes or open PRs.** Humans retain exclusive publication responsibility.
-3. **Target branch for PRs is `demo`**.
+3. **Target branch for PRs is `main`**.
 4. **Local Verification**:
    - `node server/lib/bkt.test.js`
    - `cd client && npm run build`

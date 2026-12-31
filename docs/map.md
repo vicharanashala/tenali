@@ -134,11 +134,11 @@ There is no unified root-level `npm test` script. Run tests within their respect
 ## 5. Development & Contribution Workflows
 
 1. **Bug Fixes & Routine Docs**:
-   - Issue filed -> Branch `fix/<short-description>` or `docs/<short-description>` -> Implement -> Verify -> PR targeting **`demo`** linking `Closes #N`.
+   - Issue filed -> Branch `fix/<short-description>` or `docs/<short-description>` -> Implement -> Verify -> PR targeting **`main`** linking `Closes #N`.
 2. **Substantial Features & Architecture Changes**:
    - Follow the **Two-Stage RFC Workflow** detailed in [`docs/contributing/rfc-process.md`](contributing/rfc-process.md):
      - Stage 1: Issue -> `docs/rfcs/<module>/000X-name.md` -> RFC-only PR -> Maintainer approval.
-     - Stage 2: Feature branch `feat/<name>` -> Implementation + tests -> PR targeting **`demo`**.
+     - Stage 2: Feature branch `feat/<name>` -> Implementation + tests -> PR targeting **`main`**.
 
 ---
 

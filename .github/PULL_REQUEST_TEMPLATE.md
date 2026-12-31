@@ -6,10 +6,10 @@
 Closes #
 
 ## PR Target Branch Confirmation
-- [ ] This PR targets the `demo` branch (not `main`).
+- [ ] This PR targets the `main` branch.
 
 ## Contributor Checklist
-- [ ] My PR targets the `demo` branch (canonical upstream default for contributions).
+- [ ] My PR targets the `main` branch (canonical upstream branch for contributions).
 - [ ] My PR closes an approved issue (`Closes #N`).
 - [ ] I have run client tests (`cd client && npm test`) and verified they pass.
 - [ ] I have run BKT unit tests (`node server/lib/bkt.test.js`) and verified they pass.

@@ -9,7 +9,7 @@ This document details the **Issue-to-PR Funnel** and the **Two-Stage RFC Workflo
 ## 1. Scope & Applicability
 
 - **Major Features & Educational Modules:** Require the full Two-Stage RFC Workflow (Issue Proposal -> RFC Spec -> Implementation PR).
-- **Bug Fixes, Docs, & Small Refactors:** Can bypass the RFC document stage, but must still reference an authorized issue or task on the tracker (`Closes #N`) and target `demo`.
+- **Bug Fixes, Docs, & Small Refactors:** Can bypass the RFC document stage, but must still reference an authorized issue or task on the tracker (`Closes #N`) and target `main`.
 
 ---
 
@@ -19,14 +19,14 @@ This document details the **Issue-to-PR Funnel** and the **Two-Stage RFC Workflo
 flowchart TD
     A["Stage 1: Open GitHub Issue<br/>(.github/ISSUE_TEMPLATE/feature_proposal.md)"] --> B{"Maintainer Triage & Approval"}
     B -- "Needs Adjustment" --> A
-    B -- "Approved & Assigned" --> C["Stage 2: Create Branch<br/>(feat/<name> off upstream/demo)"]
+    B -- "Approved & Assigned" --> C["Stage 2: Create Branch<br/>(feat/<name> off upstream/main)"]
     C --> D["Write RFC Document<br/>(docs/rfcs/<module>/000X-name.md)"]
     D --> E["Implement Modular Code<br/>(client/src/apps/<module>/)"]
     E --> F["Run Quality Checks & Tests<br/>(npm test, bkt test, lint, build)"]
-    F --> G["Open Pull Request to demo<br/>(.github/PULL_REQUEST_TEMPLATE.md)"]
+    F --> G["Open Pull Request to main<br/>(.github/PULL_REQUEST_TEMPLATE.md)"]
     G --> H{"Code & RFC Review"}
     H -- "Revisions Requested" --> E
-    H -- "Approved" --> I["Merged to demo branch"]
+    H -- "Approved" --> I["Merged to main branch"]
 ```
 
 ### Stage 1: The Feature Proposal (GitHub Issue)
@@ -38,9 +38,9 @@ flowchart TD
 3. Maintainers and peers discuss the proposal on the issue thread. Once consensus is reached, a maintainer assigns the issue with an `approved` label.
 
 ### Stage 2: RFC Specification & Implementation PR
-1. Create a branch from `upstream/demo`:
+1. Create a branch from `upstream/main`:
    ```bash
-   git checkout -b feat/<short-description> upstream/demo
+   git checkout -b feat/<short-description> upstream/main
    ```
 2. Copy [`docs/templates/0000-rfc-template.md`](../templates/0000-rfc-template.md) to `docs/rfcs/<module>/000X-<short-description>.md`.
 3. Detail the technical design: component structure, state management, BKT integration, and UI design compliance.
@@ -52,7 +52,7 @@ flowchart TD
    npm run lint
    npm run build
    ```
-6. Open a Pull Request targeting **`demo`** using [`.github/PULL_REQUEST_TEMPLATE.md`](../../.github/PULL_REQUEST_TEMPLATE.md).
+6. Open a Pull Request targeting **`main`** using [`.github/PULL_REQUEST_TEMPLATE.md`](../../.github/PULL_REQUEST_TEMPLATE.md).
 7. Link the approved proposal issue with `Closes #N`.
 
 ---
@@ -61,4 +61,4 @@ flowchart TD
 
 - Reviewers verify both the RFC document and the implementation against Tenali's architecture and design system.
 - Contributors present progress at standups, demonstrating working software and gathering user feedback.
-- Upon final maintainer approval and clean CI checks, the PR is merged into `demo`, archiving the RFC as a permanent record of design decisions.
+- Upon final maintainer approval and clean CI checks, the PR is merged into `main`, archiving the RFC as a permanent record of design decisions.
