@@ -95,6 +95,8 @@ import 'chart.js/auto'
 import { Line } from 'react-chartjs-2'
 
 import './App.css'
+import { TenaliAvatar } from './TenaliAvatar'
+import MindReaderApp2 from './MindReaderApp2'
 import TreasureHuntApp from './treasurehunt/TreasureHuntApp.jsx'
 import EnhancedMathDetectiveApp from './detective-app'
 import GlossaryText from './components/GlossaryText'
@@ -159,20 +161,19 @@ function SimulConceptMode({ onBack }) {
 import DiagnosticQuiz from './lib/DiagnosticQuiz.jsx';
 import { useI18n } from './lib/i18n.jsx';
 import CuriosityApp from './Curiosity.jsx';
-import ProctoredQuiz from './proctor/ProctoredQuiz'
-import useProctor from './proctor/useProctor'
-import ProctorDashboard from './proctor/ProctorDashboard'
-import ProctorPanel from './proctor/ProctorPanel'
-import PlaygroundApp from './PlaygroundApp'
-import LocalCompilerApp from './LocalCompilerApp'
-import BattleApp from './BattleApp'
-import SudokuApp from './SudokuApp'
-import WaterJugLab from './WaterJugLab'
-import EquationCraftingLab from './EquationCraftingLab'
-import { getLearnContent } from './data/learnContent.js'
-import AnglesLearnPage from './components/learning/AnglesLearnPage'
-import GSTLearnPage from './components/learning/GSTLearnPage'
-import FractionsLearnPage from './components/learning/FractionsLearnPage'
+import ProctoredQuiz from './proctor/ProctoredQuiz';
+import ProctorDashboard from './proctor/ProctorDashboard';
+import ProctorPanel from './proctor/ProctorPanel';
+import PlaygroundApp from './PlaygroundApp';
+import LocalCompilerApp from './LocalCompilerApp';
+import BattleApp from './BattleApp';
+import SudokuApp from './SudokuApp';
+import WaterJugLab from './WaterJugLab';
+import EquationCraftingLab from './EquationCraftingLab';
+import { getLearnContent } from './data/learnContent.js';
+import AnglesLearnPage from './components/learning/AnglesLearnPage';
+import GSTLearnPage from './components/learning/GSTLearnPage';
+import FractionsLearnPage from './components/learning/FractionsLearnPage';
 
 // API base URL from environment variables (Vite)
 export const API = import.meta.env.VITE_API_BASE_URL || '';
@@ -250,7 +251,7 @@ window.fetch = function (url, options) {
 
 // App version — increment with each commit
 const TENALI_VERSION = '1.0.87'
-const TENALI_BUILD_DATE = '2026-07-08 12:52 IST'
+const TENALI_BUILD_DATE = '2026-07-14 17:49 IST'
 // ─── Auth helpers ───────────────────────────────────────────────────────────
 // Tiny pub/sub on top of localStorage so AuthMenu and AuthGate stay in sync.
 const AUTH_TOKEN_KEY = 'tenali-auth-token'
@@ -41334,6 +41335,11 @@ function TenthApp({ onBack }) {
   )
 }
 
+function MindReaderWrapper({ onBack }) {
+  return <MindReaderApp2 onBack={onBack} />;
+}
+
+
 
 const isStage3Completed = (topicKey, completedTopics) => {
   if (!completedTopics || !Array.isArray(completedTopics)) return false;
@@ -42795,6 +42801,18 @@ function App() {
     )
   }
 
+  if (pathname === '/mindreader') {
+    return (
+      <>
+        <button className="theme-toggle" onClick={toggleTheme} title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
+          {theme === 'dark' ? '☀️' : '🌙'}
+        </button>
+        <AuthGate><MindReaderWrapper onBack={() => { window.location.href = withBase('/') }} /></AuthGate>
+      </>
+    )
+  }
+
+
   // Route: /geocraft → Kids Geometry Workspace
   if (pathname === '/geocraft') {
     return (
@@ -43833,7 +43851,9 @@ function App() {
     tatsavit: TatsavitApp,         // Tatsavit (progressive math drill)
     language: LanguageDashboard,   // Language Puzzles Dashboard
     randommix: RandomMixApp,       // Random Mix (adaptive)
-    custom: ExtractedCustomApp, // Custom lesson builder
+    custom: ExtractedCustomApp,    // Custom lesson builder
+    mindreader: MindReaderWrapper,     // Read Tenali's Mind
+    mindreader_you: MindReaderApp2,   // You guess
     gym: GymApp,                   // Unified adaptive Gym — bundles all 7 below
     curiosity: CuriosityApp,       // Curiosity Mode — experiment with "what if" variations
     guess: GuessNumberApp,         // Binary magic — guess a number 0–31
@@ -44645,7 +44665,10 @@ function Home({ onSelect, onBackToLanding, completedTopics = [], goldMastery = [
   const [menuOpen, setMenuOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [pmOpen, setPmOpen] = useState(false)
-  const featuredApps = FEATURED_TILES
+  const featuredApps = [
+    ...FEATURED_TILES,
+    { key: 'mindreader', name: 'Mind Reader', subtitle: "Read Tenali's mind!", color: 'featured' },
+  ]
   const mathLabEntry = MATH_LAB_ENTRY
   const geocraftEntry = GEOCRAFT_ENTRY
 
@@ -64203,6 +64226,8 @@ const RIYA_UNITS = [
   },
 ]
 
+export { TenaliAvatar } from './TenaliAvatar';
+
 /**
  * RiyaApp — adaptive lesson ladder for /riya.
  * For each unit in RIYA_UNITS, the student first sees a short lesson
@@ -66435,3 +66460,4 @@ export function changeXp(delta) {
 
 export default App
 export { AuthMenu }
+
