@@ -44,7 +44,26 @@ if (JWT_SECRET === DEFAULT_DEV_SECRET) {
 const UserSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true, index: true, lowercase: true, trim: true },
   passwordHash: { type: String, required: true },
+  mrr: { type: Number, default: 1000 },
+  mindReaderGamesToday: { type: Number, default: 0 },
+  lastMindReaderGameDate: { type: String, default: "" },
+  unlockedSkins: [{ type: String, default: ["Classic Tenali"] }],
+  equippedSkin: { type: String, default: 'classic' },
+  equippedTitle: { type: String, default: 'Novice Reader' },
+  reverseMindReaderWinStreak: { type: Number, default: 0 },
+  guessMindWinStreak: { type: Number, default: 0 },
   xp: { type: Number, default: 500 },
+  worldProgress: [{
+    worldId: { type: String, required: true },
+    unlocked: { type: Boolean, default: false }
+  }],
+  levelProgress: [{
+    worldId: { type: String },
+    levelNum: { type: Number, required: true },
+    conceptId: { type: String, required: true },
+    starsEarned: { type: Number, default: 0 }, // 0 to 3 stars
+    completedAt: { type: Date, default: Date.now }
+  }],
   hintLogs: [{
     concept: String,
     questionId: String,
@@ -110,35 +129,19 @@ const UserSchema = new mongoose.Schema({
     }
   ],
   gradeLevel: { type: String, default: 'Grade 3' },
-  coinBalance: { type: Number, default: 500 },
-  xpScore: { type: Number, default: 500 },
   role: { type: String, default: 'user', enum: ['user', 'admin'] }
 });
 
 // Mongoose 9 removed the `next` callback from document middleware: the hook is
 // awaited instead, so it takes no arguments and this body just runs to
 // completion. Do not reintroduce a `next` parameter — calling it throws.
+// Note: coins <-> xp mirroring is intentionally preserved (#88 tracks central
+// reward rules separately from the #89 schema deduplication).
 UserSchema.pre('save', function () {
   if (this.isModified('coins')) {
-    const val = this.coins;
-    this.xp = val;
-    this.coinBalance = val;
-    this.xpScore = val;
+    this.xp = this.coins;
   } else if (this.isModified('xp')) {
-    const val = this.xp;
-    this.coins = val;
-    this.coinBalance = val;
-    this.xpScore = val;
-  } else if (this.isModified('coinBalance')) {
-    const val = this.coinBalance;
-    this.coins = val;
-    this.xp = val;
-    this.xpScore = val;
-  } else if (this.isModified('xpScore')) {
-    const val = this.xpScore;
-    this.coins = val;
-    this.xp = val;
-    this.coinBalance = val;
+    this.coins = this.xp;
   }
 });
 
@@ -196,7 +199,7 @@ const UserStatsSchema = new mongoose.Schema({
   lastActiveDate: { type: String, default: "" },
   totalSolved: { type: Number, default: 0 },
   coins: { type: Number, default: 0 },
-  xpScore: { type: Number, default: 0 },
+  xp: { type: Number, default: 0 },
   updatedAt: { type: Date, default: Date.now }
 });
 const UserStats = mongoose.model('UserStats', UserStatsSchema);
@@ -236,6 +239,21 @@ const UserCollectionProgressSchema = new mongoose.Schema({
 UserCollectionProgressSchema.index({ userId: 1, collectionId: 1 }, { unique: true });
 const UserCollectionProgress = mongoose.model('UserCollectionProgress', UserCollectionProgressSchema);
 
+const MindReaderAnalyticSchema = new mongoose.Schema({
+  outcome: { type: String, enum: ['win', 'loss'], required: true },
+  concept: { type: String, required: true },
+  questionsCount: { type: Number, required: true },
+  scope: { type: String, required: true },
+  predictionsMade: [{ type: String }],
+  questionsAsked: [{ type: String }],
+  hintsRequested: { type: Number, default: 0 },
+  completionTime: { type: Number }, // in seconds
+  incorrectGuessesCount: { type: Number, default: 0 },
+  createdAt: { type: Date, default: Date.now }
+});
+
+const MindReaderAnalytic = mongoose.model('MindReaderAnalytic', MindReaderAnalyticSchema);
+
 // ─── Connection + seeding ────────────────────────────────────────────────────
 
 let connected = false;
@@ -269,6 +287,7 @@ const ENV_SEED_USERS = (process.env.TENALI_SEED_USERS || '')
   })
   .filter((u) => u && u.username && u.password);
 
+// Always include the admin account for proctor dashboard access
 const SEED_USERS = [...ENV_SEED_USERS];
 
 if (ENV_SEED_USERS.length === 0) {
@@ -373,4 +392,4 @@ router.get('/me', requireAuth, (req, res) => {
   res.json({ user: req.user });
 });
 
-module.exports = { connectMongo, seedUsers, router, requireAuth, requireAdmin, JWT_SECRET, User, Progress, ContrastProgress, StudentAttemptLog, UserStats, UserMilestone, UserTopicProgress, UserCollectionProgress };
+module.exports = { connectMongo, seedUsers, router, requireAuth, requireAdmin, JWT_SECRET, User, Progress, ContrastProgress, StudentAttemptLog, UserStats, UserMilestone, UserTopicProgress, UserCollectionProgress, MindReaderAnalytic };

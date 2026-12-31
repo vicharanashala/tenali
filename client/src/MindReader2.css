@@ -1,0 +1,2361 @@
+/**
+ * TENALI REVERSE MIND READER — CSS STYLES
+ * ═════════════════════════════════════════
+ * Implements a modern, responsive, premium dark-themed layout
+ * featuring glassmorphism, glowing micro-animations, and chat bubble styling.
+ */
+
+.mr2-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+/* Glassmorphism Card Style */
+.mr2-card {
+  background: #2c2622;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 245, 230, 0.18);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+/* HUD Panel */
+.mr2-hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  padding: 16px 24px;
+  background: linear-gradient(135deg, rgba(74, 144, 226, 0.08) 0%, rgba(142, 68, 173, 0.08) 100%);
+  border: 1px solid rgba(74, 144, 226, 0.15);
+}
+
+.mr2-hud-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--clr-text);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.mr2-hud-pill strong {
+  color: var(--clr-accent);
+}
+
+/* Horizontal Character Hub (Setup Screen) */
+.mr2-char-hub-horizontal {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+  .mr2-char-hub-horizontal {
+    flex-direction: column;
+    text-align: center;
+    gap: 20px;
+  }
+}
+
+/* Vertical Character Hub (Playing Screen) */
+.mr2-char-hub-vertical {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  margin: 15px 0;
+  width: 100%;
+}
+
+/* Dialogue Speech Bubble */
+.mr2-speech-bubble {
+  position: relative;
+  background: #2c2622;
+  border: 2px solid var(--clr-accent);
+  border-radius: 24px;
+  padding: 18px 24px;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: 0 8px 24px rgba(232, 134, 74, 0.12);
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.mr2-speech-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -15px;
+  left: calc(50% - 10px);
+  border-width: 15px 10px 0;
+  border-style: solid;
+  border-color: rgba(30, 39, 46, 0.85) transparent;
+  display: block;
+  width: 0;
+}
+
+.mr2-speech-bubble::before {
+  content: '';
+  position: absolute;
+  bottom: -18px;
+  left: calc(50% - 11px);
+  border-width: 16px 11px 0;
+  border-style: solid;
+  border-color: var(--clr-accent) transparent;
+  display: block;
+  width: 0;
+  z-index: -1;
+}
+
+.mr2-speech-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.mr2-char-name {
+  font-weight: 700;
+  color: var(--clr-accent);
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.mr2-char-title {
+  background: rgba(74, 144, 226, 0.15);
+  color: var(--clr-accent);
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid rgba(74, 144, 226, 0.3);
+}
+
+.mr2-dialogue-text {
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: var(--clr-text);
+  font-style: italic;
+}
+
+/* Category Grid & Concept Chips */
+.mr2-concept-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin: 15px 0;
+}
+
+.mr2-concept-chip {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  color: var(--clr-text-soft);
+  transition: all 0.2s;
+}
+
+.mr2-concept-chip:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--clr-text);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Split Pane Grid for Gameplay */
+.mr2-gameplay-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 20px;
+}
+
+@media (max-width: 768px) {
+  .mr2-gameplay-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mr2-control-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ─── GUESS WHAT'S ON TENALI'S MIND (SEQUENTIAL STYLES) ──────────────────────── */
+
+.gm-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  min-height: auto;
+  flex: 1;
+  box-sizing: border-box;
+  animation: gm-fade-in 0.3s ease-out;
+}
+
+.mr2-page-header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-sizing: border-box;
+}
+
+[data-theme="light"] .royal-mystery-arena .mr2-page-header {
+  border-bottom-color: rgba(31, 25, 20, 0.12);
+}
+
+.mr2-xp-pill {
+  font-size: 0.88rem;
+  color: var(--clr-text);
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.04);
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
+}
+
+[data-theme="light"] .royal-mystery-arena .mr2-xp-pill {
+  background: rgba(31, 25, 20, 0.05);
+  border-color: rgba(31, 25, 20, 0.12);
+}
+
+.mr2-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--clr-border, rgba(255, 245, 230, 0.18));
+  color: var(--clr-text-soft, #a89e94);
+  border-radius: 20px;
+  padding: 6px 14px 6px 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  line-height: 1.2;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+
+.mr2-back-btn:hover {
+  border-color: var(--clr-accent, #e8864a);
+  color: var(--clr-text, #ede8e3);
+  background: rgba(232, 134, 74, 0.12);
+}
+
+.mr2-back-btn .tmr-icon {
+  width: 16px;
+  height: 16px;
+}
+
+[data-theme="light"] .royal-mystery-arena .mr2-back-btn {
+  background: #fffdf9;
+  border-color: rgba(31, 25, 20, 0.18);
+  color: #5c5047;
+}
+
+[data-theme="light"] .royal-mystery-arena .mr2-back-btn:hover {
+  border-color: #c86428;
+  color: #1f1914;
+  background: rgba(200, 100, 40, 0.08);
+}
+
+.mr2-star-tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 260px;
+  background: var(--tmr-bubble-bg, var(--clr-card));
+  color: var(--tmr-text, var(--clr-text));
+  border: 1px solid var(--tmr-accent, var(--clr-accent));
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 0.8rem;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  z-index: 20;
+  pointer-events: none;
+  line-height: 1.35;
+}
+
+[data-theme="light"] .royal-mystery-arena .mr2-star-tooltip {
+  background: #fffdf9;
+  color: #1f1914;
+  border-color: #c86428;
+  box-shadow: 0 6px 18px rgba(31, 25, 20, 0.16);
+}
+
+.mr2-setup-stage {
+  justify-content: center;
+  padding: 20px 0 32px;
+}
+
+.mr2-worlds-stage {
+  padding: 8px 0 28px;
+}
+
+.mr2-worlds-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  width: 100%;
+  max-width: 960px;
+  margin: 12px auto 0;
+  box-sizing: border-box;
+}
+
+.mr2-levels-stage {
+  max-width: 680px;
+  padding: 8px 0 56px;
+}
+
+@keyframes gm-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* World Carousel Select */
+.gm-carousel-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  margin: 30px 0;
+}
+
+.gm-world-card {
+  flex: 1;
+  max-width: 420px;
+  background: var(--clr-card);
+  border: 2px solid var(--clr-border);
+  border-radius: 20px;
+  padding: 30px 24px;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.gm-world-card.active-world {
+  border-color: var(--theme-accent, var(--clr-accent));
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), 0 0 15px rgba(232, 134, 74, 0.1);
+}
+
+.gm-world-card.locked-world {
+  opacity: 0.65;
+  filter: grayscale(40%);
+}
+
+.gm-world-header {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+  color: var(--clr-text-soft);
+}
+
+.gm-world-title {
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+  margin: 0 0 15px 0;
+  color: var(--clr-text);
+}
+
+.gm-world-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--clr-border);
+  margin-bottom: 20px;
+}
+
+.gm-world-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform 0.2s;
+  border: none;
+}
+
+.gm-world-btn:active {
+  transform: scale(0.98);
+}
+
+/* Level Selection Map */
+.gm-level-track {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 40px 0;
+  position: relative;
+}
+
+.gm-level-line {
+  position: absolute;
+  width: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  top: 60px;
+  bottom: 60px;
+  z-index: 1;
+}
+
+.gm-level-node-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 20px 0;
+  position: relative;
+  z-index: 2;
+}
+
+.gm-level-node {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--clr-card);
+  border: 3px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--clr-text-soft);
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+.gm-level-node.unlocked {
+  border-color: var(--clr-accent);
+  color: var(--clr-text);
+  background: radial-gradient(circle, var(--clr-surface) 0%, var(--clr-card) 100%);
+}
+
+.gm-level-node.unlocked:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 20px rgba(232, 134, 74, 0.2);
+}
+
+.gm-level-node.active-node {
+  background: var(--clr-accent);
+  color: #fff;
+  border-color: #fff;
+  box-shadow: 0 0 15px var(--clr-accent);
+}
+
+.gm-level-stars {
+  display: flex;
+  gap: 3px;
+  margin-top: 6px;
+  color: #f1c40f;
+  font-size: 0.75rem;
+}
+
+/* Gameplay Clue Card */
+.gm-clue-card {
+  width: 100%;
+  background: var(--clr-card);
+  border: 1.5px solid var(--clr-border);
+  border-radius: 20px;
+  padding: 35px 25px;
+  box-sizing: border-box;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+  position: relative;
+  margin: 20px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+}
+
+.gm-clue-text {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  line-height: 1.5;
+  color: var(--clr-text);
+  margin: 0;
+  font-style: italic;
+}
+
+.gm-dot-timeline {
+  display: flex;
+  gap: 8px;
+  margin-top: 25px;
+}
+
+.gm-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all 0.3s;
+}
+
+.gm-dot.active {
+  background: var(--clr-accent);
+  box-shadow: 0 0 8px var(--clr-accent);
+  transform: scale(1.2);
+}
+
+/* Notebook slide-out Drawer overlay */
+.gm-notebook-overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 320px;
+  background: var(--clr-surface);
+  border-left: 1.5px solid var(--clr-border);
+  box-shadow: -10px 0 30px rgba(0, 0, 0, 0.3);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  animation: gm-slide-in 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes gm-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+.gm-notebook-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--clr-border);
+}
+
+.gm-notebook-textarea {
+  flex: 1;
+  background: transparent;
+  border: none;
+  padding: 20px;
+  color: var(--clr-text);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  resize: none;
+  outline: none;
+}
+
+/* Fullscreen Autocomplete Search Guess modal */
+.gm-guess-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--clr-bg);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 20px;
+  box-sizing: border-box;
+  animation: gm-fade-in 0.25s ease-out;
+}
+
+.gm-search-input {
+  width: 100%;
+  max-width: 500px;
+  background: var(--clr-input);
+  border: 2px solid var(--clr-border);
+  border-radius: 12px;
+  padding: 16px 20px;
+  color: var(--clr-text);
+  font-family: var(--font-body);
+  font-size: 1.15rem;
+  outline: none;
+  transition: border-color 0.2s;
+  box-sizing: border-box;
+  margin: 30px 0 15px 0;
+}
+
+.gm-search-input:focus {
+  border-color: var(--clr-accent);
+}
+
+.gm-results-list {
+  width: 100%;
+  max-width: 500px;
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 5px;
+}
+
+.gm-concept-row {
+  width: 100%;
+  background: var(--clr-card);
+  border: 1px solid var(--clr-border);
+  border-radius: 10px;
+  padding: 14px 20px;
+  box-sizing: border-box;
+  text-align: left;
+  color: var(--clr-text);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.gm-concept-row:hover {
+  background: var(--clr-surface);
+  border-color: var(--clr-accent);
+}
+
+.gm-concept-row.selected {
+  border-color: var(--clr-accent);
+  background: rgba(232, 134, 74, 0.08);
+}
+
+/* Educational Cards */
+.gm-educational-card {
+  width: 100%;
+  background: var(--clr-card);
+  border: 1.5px solid var(--clr-border);
+  border-radius: 20px;
+  padding: 30px;
+  box-sizing: border-box;
+  box-shadow: var(--shadow-card);
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  text-align: left;
+}
+
+.gm-edu-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gm-edu-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--clr-accent);
+  letter-spacing: 0.5px;
+}
+
+.gm-edu-value {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--clr-text);
+}
+
+
+/* ─── VIEWPORT & ZOOM 100% COMPACTNESS OVERRIDES ───────────────────────────── */
+
+.gm-container .tenali-avatar-wrapper {
+  width: 70px !important;
+  height: 84px !important;
+}
+
+.gm-container .mr2-char-hub-vertical,
+.gm-container .mr2-char-hub-horizontal {
+  gap: 8px !important;
+  margin: 4px 0 !important;
+}
+
+.gm-container .mr2-speech-bubble {
+  padding: 10px 15px !important;
+  border-radius: 16px !important;
+  max-width: 360px !important;
+  box-shadow: 0 4px 12px rgba(232, 134, 74, 0.06) !important;
+}
+
+/* Hide speech bubble pointers to maximize vertical space */
+.gm-container .mr2-speech-bubble::before,
+.gm-container .mr2-speech-bubble::after {
+  display: none !important;
+}
+
+.gm-carousel-wrapper {
+  margin: 10px 0 !important;
+  gap: 10px !important;
+}
+
+.gm-world-card {
+  padding: 18px 14px !important;
+  max-width: 290px !important;
+}
+
+.gm-world-title {
+  font-size: 1.35rem !important;
+  margin-bottom: 6px !important;
+}
+
+.gm-world-badge {
+  margin-bottom: 12px !important;
+  padding: 3px 10px !important;
+  font-size: 0.75rem !important;
+}
+
+.gm-level-track {
+  padding: 10px 0 !important;
+}
+
+.gm-level-node-wrapper {
+  margin: 10px 0 !important;
+}
+
+.gm-level-node {
+  width: 44px !important;
+  height: 44px !important;
+  font-size: 1.05rem !important;
+}
+
+.gm-level-line {
+  top: 30px !important;
+  bottom: 30px !important;
+}
+
+.gm-dot-timeline {
+  margin-top: 6px !important;
+}
+
+.gm-dot {
+  width: 8px !important;
+  height: 8px !important;
+}
+
+/* Extend container background height naturally to fit content and eliminate internal scrollbar */
+.mr2-container {
+  max-height: none !important;
+  height: auto !important;
+  min-height: auto !important;
+  overflow: visible !important;
+}
+
+
+/* ─── WORD CREATOR INSPIRATION SPECIFIC STYLES ──────────────────────────────── */
+
+.gm-serif-display {
+  font-family: Georgia, 'Times New Roman', serif !important;
+  font-weight: 700;
+  color: var(--clr-text) !important;
+}
+
+.gm-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 600px;
+  margin-bottom: 20px;
+}
+
+.gm-pill-btn {
+  background: var(--clr-accent-soft) !important;
+  border: 1px solid var(--clr-border) !important;
+  color: var(--clr-text-soft) !important;
+  border-radius: 20px !important;
+  padding: 6px 16px !important;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.gm-pill-btn:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: var(--clr-accent) !important;
+}
+
+.gm-pill-badge {
+  background: var(--clr-accent-soft) !important;
+  border: 1px solid var(--clr-border) !important;
+  color: var(--clr-text-soft) !important;
+  border-radius: 12px !important;
+  padding: 4px 12px !important;
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+  display: inline-block;
+}
+
+.gm-orange-text {
+  color: var(--clr-accent) !important;
+  font-weight: 700;
+}
+
+.gm-charcoal-input {
+  background: var(--clr-input) !important;
+  border: 1.5px solid var(--clr-border) !important;
+  color: var(--clr-text) !important;
+  border-radius: 10px !important;
+  padding: 10px 14px !important;
+  font-size: 0.88rem !important;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.gm-charcoal-input:focus {
+  border-color: var(--clr-accent) !important;
+  box-shadow: 0 0 0 2px var(--clr-accent-soft);
+}
+
+.gm-primary-action-btn {
+  background: var(--clr-accent-soft) !important;
+  border: 1.5px solid var(--clr-accent) !important;
+  color: var(--clr-text) !important;
+  border-radius: 12px !important;
+  padding: 12px 28px !important;
+  font-size: 0.95rem !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: none;
+}
+
+.gm-primary-action-btn:hover {
+  background: var(--clr-accent) !important;
+  color: #fff !important;
+}
+
+.gm-primary-action-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.gm-footer-nav {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 400px;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid var(--clr-border);
+}
+
+/* Grid of Level Cards matching User Screenshot */
+.gm-level-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  width: 100%;
+  max-width: 800px;
+  margin: 20px 0;
+  box-sizing: border-box;
+}
+
+.gm-level-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-sizing: border-box;
+}
+
+.gm-level-card.unlocked {
+  cursor: pointer;
+}
+
+.gm-level-card.unlocked:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.2);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 255, 255, 0.05);
+}
+
+.gm-level-card.locked {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.gm-level-pill {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  padding: 6px 18px;
+  font-size: 0.9rem;
+  font-weight: bold;
+  color: var(--clr-text);
+  text-align: center;
+  width: 100%;
+  box-sizing: border-box;
+  transition: background 0.2s ease;
+}
+
+.gm-level-card.unlocked:hover .gm-level-pill {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.gm-level-subtitle {
+  font-size: 0.78rem;
+  color: var(--clr-text-soft);
+  text-align: center;
+  line-height: 1.3;
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gm-level-card-stars {
+  display: flex;
+  gap: 2px;
+  color: #f1c40f;
+  font-size: 0.75rem;
+  min-height: 12px;
+}
+
+/* Responsive columns for standard mobile views */
+@media (max-width: 768px) {
+  .gm-level-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .gm-level-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .gm-level-card {
+    padding: 16px 12px;
+  }
+}
+
+@keyframes dashMove {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+@keyframes flyPlane {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  15% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  85% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* World Grid Card Hover Effects */
+.gm-world-grid-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--clr-accent) !important;
+  box-shadow: 0 8px 24px rgba(232, 134, 74, 0.15);
+}
+
+/* Level Node Always-Visible Label */
+.gm-node-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-top: 2px;
+  text-align: left;
+  white-space: normal;
+  word-wrap: break-word;
+  line-height: 1.3;
+  letter-spacing: 0.2px;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.9);
+}
+
+.gm-node-label.locked {
+  color: rgba(255, 255, 255, 0.5);
+  opacity: 0.7;
+}
+
+/* Gamified Result Screen Styles & Animations */
+@keyframes starPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-30deg);
+  }
+  70% {
+    transform: scale(1.4) rotate(10deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.gm-star-animated {
+  display: inline-block;
+  animation: starPop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.gm-wisdom-scroll {
+  background: var(--clr-card);
+  border: 1.5px solid var(--clr-accent);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 8px 24px rgba(232, 134, 74, 0.12);
+  margin: 14px 0;
+  text-align: left;
+}
+
+.gm-mastery-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(232, 134, 74, 0.12);
+  border: 1px solid var(--clr-accent);
+  color: var(--clr-text);
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Flying XP Particle Animation to Top-Right Header */
+@keyframes flyXpToTopRight {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.35);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    top: 25px;
+    left: calc(100% - 80px);
+    transform: translate(0, 0) scale(0.35);
+  }
+}
+
+.gm-flying-xp {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(135deg, #e8864a 0%, #f39c12 100%);
+  color: #ffffff;
+  padding: 8px 20px;
+  border-radius: 24px;
+  font-weight: 800;
+  font-size: 1.15rem;
+  box-shadow: 0 0 24px rgba(232, 134, 74, 0.9), 0 0 12px #f1c40f;
+  border: 2px solid #ffffff;
+  z-index: 9999;
+  pointer-events: none;
+  animation: flyXpToTopRight 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+/* Top Navigation Bar XP Pill Bounce Effect */
+@keyframes xpPillBounce {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.3); border-color: var(--clr-accent); box-shadow: 0 0 16px var(--clr-accent); }
+  100% { transform: scale(1); }
+}
+
+.gm-xp-pill-pulse {
+  animation: xpPillBounce 0.45s ease-out;
+}
+
+/* ─── 3-COLUMN SYMMETRICAL ARENA LAYOUT ───────────────────────────────────── */
+.royal-arena-3col-layout {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto 16px auto;
+  box-sizing: border-box;
+}
+
+.arena-col-left,
+.arena-col-right {
+  flex: 0 0 170px;
+  width: 170px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+}
+
+.arena-col-center {
+  flex: 1 1 380px;
+  min-width: 320px;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 24px;
+  box-sizing: border-box;
+}
+
+.arena-quiz-card {
+  background: #231b14;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 22px;
+  padding: 24px 20px;
+  width: 100%;
+  box-sizing: border-box;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+}
+
+.arena-quiz-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.06);
+  margin: 22px 0 16px 0;
+  width: 100%;
+}
+
+.arena-avatar-name {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #d99843;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-top: 6px;
+  text-align: center;
+}
+
+/* Shared circular avatar frame — same on both sides */
+.arena-avatar-frame {
+  width: 135px;
+  height: 135px;
+  border-radius: 50%;
+  border: 2px solid #735934;
+  background: #1a130e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+  flex-shrink: 0;
+}
+
+/* ─── CLOUD SPEECH BUBBLES ─────────────────────────────────────────────────── */
+@keyframes mindCloudFloat {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+  100% { transform: translateY(0px); }
+}
+
+.tenali-speech-cloud-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  width: 100%;
+  margin-bottom: 6px;
+  animation: mindCloudFloat 4s ease-in-out infinite;
+}
+
+.speech-cloud-box {
+  background: #251d16;
+  border: 2px solid #443527;
+  border-radius: 28px;
+  padding: 16px 14px;
+  width: 100%;
+  min-height: 120px;
+  box-sizing: border-box;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+}
+
+.speech-cloud-text {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #ffffff;
+  font-weight: 600;
+  text-align: center;
+}
+
+.thought-circle-top {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #251d16;
+  border: 1.5px solid #443527;
+  margin-top: 4px;
+}
+
+.thought-circle-bottom {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #251d16;
+  border: 1.5px solid #443527;
+  margin-top: 3px;
+}
+
+.mind-cloud-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.mind-cloud-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mind-cloud-emoji {
+  font-size: 1.2rem;
+}
+
+.mind-cloud-speaker {
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: #f97316;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.mind-cloud-round-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #ffffff;
+  background: #34251b;
+  padding: 2px 10px;
+  border-radius: 10px;
+  border: 1px solid #ea580c;
+}
+
+.mind-cloud-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mind-cloud-text {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #ffffff;
+  font-weight: 600;
+  text-align: center;
+}
+
+.mind-cloud-voice-btn {
+  align-self: flex-end;
+  background: #34251b;
+  color: #f97316;
+  border: 1px solid #ea580c;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mind-cloud-voice-btn:hover {
+  background: #f97316;
+  color: #ffffff;
+}
+
+.mind-cloud-voice-btn.speaking {
+  background: #f97316;
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(249, 115, 22, 0.8);
+}
+
+.detective-cloud-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.detective-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* ─── ROYAL MYSTERY ARENA SOLID COLOR THEME (NO GRADIENTS) ─────────────────────────── */
+.royal-mystery-arena {
+  --mr-bg: #302723;
+  --mr-card: #302723;
+  background-color: var(--mr-bg) !important;
+  color: var(--clr-text, #ede8e3) !important;
+  min-height: auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.kingdom-select-title {
+  font-family: Georgia, serif;
+  color: #ffffff !important;
+  font-size: 2.2rem;
+  font-weight: 700;
+  text-align: center;
+  margin: 0 0 10px 0;
+}
+
+.kingdom-grid-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  width: 100%;
+  max-width: 800px;
+}
+
+.kingdom-card-outer {
+  background: #241a13 !important;
+  border: 1px solid #3d281a !important;
+  border-radius: 20px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  height: 130px;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.kingdom-card-outer:hover {
+  transform: translateY(-2px);
+  border-color: #ea580c !important;
+}
+
+.kingdom-title-box {
+  background: #34251b !important;
+  border-radius: 12px;
+  padding: 8px 12px;
+  width: 100%;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.kingdom-title-text {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #ffffff !important;
+  text-align: center;
+}
+
+.kingdom-subtext-started {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #f97316 !important;
+}
+
+.kingdom-subtext-unstarted {
+  font-size: 0.82rem;
+  font-style: italic;
+  color: #8c7b6f !important;
+}
+
+/* ─── TENALI MIND READER — ROUND SCREEN ────────────────────────────────────
+   Two mirrored rows: Tenali speaks on the left, the student answers on the
+   right. Every box is fluid — bubbles flex, text wraps, and the tails are
+   anchored at 50% height so they stay on target as content grows. */
+
+/* The app shell wraps every mode in a global `.card` capped at 900px with 40px
+   of side padding, which squeezed the board and cropped the bubbles. Widen the
+   shell for this screen only. */
+.card:has(> .royal-mystery-arena) {
+  width: min(100% - 32px, 1080px);
+  max-width: 1080px;
+  margin: 24px auto 40px;
+  padding: 28px 32px 36px;
+  box-sizing: border-box;
+  background-color: #302723 !important;
+}
+
+.royal-mystery-arena {
+  --tmr-panel: #302723;
+  --tmr-bubble-bg: #2c2622;
+  --tmr-surface: #362f2a;
+  --tmr-line: rgba(255, 245, 230, 0.18);
+  --tmr-line-soft: rgba(255, 245, 230, 0.12);
+  --tmr-text: #ede8e3;
+  --tmr-dim: #a89e94;
+  --tmr-accent: #e8864a;
+  padding: 0;
+  min-height: 560px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+/* Matches .tmr-round-container so the top bar, stepper and board share one
+   left/right edge inside the standardized card. */
+.gm-container-playing {
+  max-width: 960px;
+  padding: 8px 8px 24px;
+}
+
+/* ── Top bar ────────────────────────────────────────────────────────────── */
+.tmr-top-bar {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 26px;
+}
+
+.tmr-top-left {
+  display: flex;
+  justify-content: flex-start;
+  min-width: 0;
+}
+
+.tmr-top-right {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.tmr-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  background: transparent;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.tmr-pill-quit {
+  border: 1.5px solid var(--tmr-line);
+  color: var(--tmr-text);
+  padding-left: 16px;
+}
+
+.tmr-pill-quit:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: #3d3d45;
+}
+
+.tmr-pill-hint {
+  border: 1.5px solid var(--tmr-accent);
+  color: var(--tmr-accent);
+}
+
+.tmr-pill-hint:hover:not(:disabled) {
+  background: rgba(245, 146, 30, 0.12);
+}
+
+.tmr-pill-hint:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.tmr-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.tmr-level-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.tmr-level-title {
+  color: var(--tmr-text);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.tmr-level-rule {
+  display: block;
+  width: 76px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--tmr-accent);
+}
+
+/* ── Round stepper ──────────────────────────────────────────────────────── */
+.tmr-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin-bottom: 34px;
+}
+
+.tmr-step-line {
+  width: 34px;
+  height: 1.5px;
+  background: var(--tmr-line);
+  flex: 0 0 auto;
+}
+
+.tmr-step {
+  position: relative;
+  /* flex-basis + zeroed padding keep these perfect circles; the app's global
+     button rules would otherwise stretch them into ovals */
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  border-radius: 50%;
+  background: transparent;
+  border: 1.5px solid var(--tmr-line);
+  color: var(--tmr-dim);
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tmr-step:hover:not(:disabled) {
+  border-color: #45454e;
+  color: var(--tmr-text);
+}
+
+/* A round already read */
+.tmr-step.is-done {
+  color: var(--tmr-text);
+  border-color: #3a3a43;
+}
+
+/* The round on screen */
+.tmr-step.is-active {
+  background: var(--tmr-accent);
+  border-color: var(--tmr-accent);
+  color: #17120a;
+  box-shadow: 0 0 0 5px rgba(245, 146, 30, 0.14), 0 6px 18px rgba(245, 146, 30, 0.35);
+}
+
+.tmr-step.is-locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Marks a round where the student committed at least one pick */
+.tmr-step-dot {
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--tmr-accent);
+}
+
+/* ── Board ──────────────────────────────────────────────────────────────── */
+.tmr-round-container {
+  width: 100%;
+  max-width: 1060px;
+  margin: 0 auto 16px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+  box-sizing: border-box;
+  padding: 0 16px;
+}
+
+.tmr-question-row,
+.tmr-options-row {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  width: 100%;
+}
+
+/* Avatar column — fixed, so the bubble absorbs every width change.
+   The column's box is just the circle: the label is taken out of flow so the
+   row's centre line runs through the avatar itself, which is what the bubble
+   tails point at. In flow, the label would drag the centre ~13px low. */
+.tmr-avatar-col {
+  position: relative;
+  flex: 0 0 auto;
+  width: 112px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.tmr-avatar-circle {
+  width: 106px;
+  height: 106px;
+  border-radius: 50%;
+  border: 2px solid var(--tmr-accent);
+  background: #2c2622;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.tmr-avatar-label {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 9px;
+  color: var(--tmr-accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* ── Speech bubbles ─────────────────────────────────────────────────────── */
+.tmr-bubble {
+  position: relative;
+  /* flex-basis 0 + min-width 0 lets the bubble shrink below its content's
+     intrinsic width instead of overflowing the row */
+  flex: 1 1 0;
+  min-width: 0;
+  background: var(--tmr-bubble-bg);
+  border: 1.5px solid var(--tmr-line);
+  border-radius: 24px;
+  padding: 34px 40px;
+  box-sizing: border-box;
+}
+
+/* Tails are two stacked triangles — the outer one paints the border colour,
+   the inner one covers all but a hairline of it. Pinned to 50% so they keep
+   pointing at the avatar however tall the bubble grows. */
+.tmr-bubble::before,
+.tmr-bubble::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-top: 15px solid transparent;
+  border-bottom: 15px solid transparent;
+}
+
+.tmr-bubble::after {
+  border-top-width: 12px;
+  border-bottom-width: 12px;
+}
+
+.tmr-bubble-clue {
+  border-color: var(--tmr-accent);
+}
+
+.tmr-bubble-clue::before {
+  left: -15px;
+  border-right: 15px solid var(--tmr-accent);
+}
+
+.tmr-bubble-clue::after {
+  left: -12.5px;
+  border-right: 12px solid var(--tmr-bubble-bg);
+}
+
+.tmr-bubble-options::before {
+  right: -15px;
+  border-left: 15px solid var(--tmr-line);
+}
+
+.tmr-bubble-options::after {
+  right: -12.5px;
+  border-left: 12px solid var(--tmr-bubble-bg);
+}
+
+/* Decorative stars off the clue bubble's top-right corner */
+.tmr-sparkles {
+  position: absolute;
+  top: -22px;
+  right: -6px;
+  width: 48px;
+  height: 40px;
+  color: var(--tmr-accent);
+  pointer-events: none;
+}
+
+.tmr-clue-text {
+  color: var(--tmr-text);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  margin: 0;
+  /* wrap long clues rather than stretching the bubble */
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+/* ── Options ────────────────────────────────────────────────────────────── */
+/* minmax(0, 1fr) — without the 0 floor, a long concept name would force the
+   column wider than the bubble */
+.tmr-options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+}
+
+/* Option card. min-width:0 + wrapping label keep long concept names inside
+   the card instead of pushing the grid column wider. */
+.candidate-quiz-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+  min-height: 84px;
+  padding: 18px 22px;
+  box-sizing: border-box;
+  text-align: left;
+  background: var(--tmr-surface);
+  border: 1.5px solid var(--tmr-line);
+  border-radius: 14px;
+  color: #e9e9ee;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.candidate-quiz-card:hover {
+  border-color: #45454e;
+  background: #1c1c22;
+}
+
+.candidate-badge {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid var(--tmr-accent);
+  background: transparent;
+  color: var(--tmr-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.candidate-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.candidate-count {
+  flex: 0 0 auto;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--tmr-accent);
+  background: rgba(245, 146, 30, 0.14);
+  border: 1px solid rgba(245, 146, 30, 0.3);
+  border-radius: 999px;
+  padding: 3px 9px;
+  line-height: 1;
+}
+
+.candidate-quiz-card.card-state-selected {
+  border-color: var(--tmr-accent);
+  background: rgba(245, 146, 30, 0.1);
+  color: #ffffff;
+}
+
+.candidate-quiz-card.card-state-selected .candidate-badge {
+  background: var(--tmr-accent);
+  color: #17120a;
+}
+
+.candidate-quiz-card.card-state-rejected {
+  opacity: 0.55;
+}
+
+.candidate-quiz-card.card-state-rejected .candidate-badge {
+  border-color: #6b2121;
+  color: #f87171;
+}
+
+.tmr-hint-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(245, 146, 30, 0.35);
+  background: rgba(245, 146, 30, 0.1);
+  color: #f3d3ad;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.tmr-hint-note .tmr-icon {
+  color: var(--tmr-accent);
+  margin-top: 1px;
+}
+
+/* Bulb on Tenali's 'hinting' face — pulses while the hint is on screen */
+.tenali-hint-bulb {
+  transform-origin: 86px 30px;
+  animation: tmrHintBulbGlow 1.4s ease-in-out infinite;
+}
+
+@keyframes tmrHintBulbGlow {
+  0%, 100% { opacity: 0.75; transform: scale(0.94); }
+  50%      { opacity: 1;    transform: scale(1.06); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tenali-hint-bulb {
+    animation: none;
+  }
+}
+
+/* ── Final guess step ───────────────────────────────────────────────────── */
+.tmr-final-heading {
+  width: 100%;
+  max-width: 620px;
+  margin: 4px auto 26px auto;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--tmr-text);
+}
+
+.tmr-final-grid {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto 26px auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.tmr-final-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 18px 22px;
+  box-sizing: border-box;
+  text-align: left;
+  background: var(--tmr-surface);
+  border: 1.5px solid var(--tmr-line);
+  border-radius: 14px;
+  color: #e9e9ee;
+  font-size: 1.02rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.tmr-final-card:hover {
+  border-color: var(--tmr-accent);
+  background: rgba(245, 146, 30, 0.08);
+  color: #ffffff;
+}
+
+.tmr-final-label {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.tmr-final-count {
+  flex: 0 0 auto;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--tmr-accent);
+  background: rgba(245, 146, 30, 0.14);
+  border: 1px solid rgba(245, 146, 30, 0.3);
+  border-radius: 999px;
+  padding: 4px 10px;
+  line-height: 1;
+}
+
+/* ── Bottom controls ────────────────────────────────────────────────────── */
+.tmr-bottom-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.tmr-btn-prev,
+.tmr-btn-next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 170px;
+  gap: 10px;
+  padding: 14px 28px;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  box-sizing: border-box;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tmr-btn-prev {
+  background: transparent;
+  border: 1.5px solid var(--tmr-line);
+  color: #c4c4cc;
+}
+
+.tmr-btn-prev:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--tmr-text);
+  border-color: #45454e;
+}
+
+.tmr-btn-prev:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.tmr-btn-next {
+  background: var(--tmr-accent);
+  border: 1.5px solid var(--tmr-accent);
+  color: #17120a;
+  box-shadow: 0 6px 20px rgba(245, 146, 30, 0.3);
+}
+
+.tmr-btn-next:hover {
+  background: #ffa338;
+  border-color: #ffa338;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(245, 146, 30, 0.42);
+}
+
+/* ── Narrow screens ─────────────────────────────────────────────────────── */
+/* Desktop-first for now; mobile gets a proper pass separately. This block
+   only keeps the board from breaking outright on small viewports. */
+@media (max-width: 860px) {
+  .card:has(> .royal-mystery-arena) {
+    width: calc(100% - 16px);
+    margin: 12px auto 24px;
+    padding: 16px 14px 24px;
+  }
+
+  .royal-mystery-arena {
+    padding: 0;
+    min-height: auto;
+  }
+
+  .gm-container-playing {
+    padding: 8px 0 16px;
+  }
+
+  .tmr-round-container {
+    padding: 0 4px;
+    gap: 16px;
+  }
+
+  /* Gap must clear the 15px tail overhang and leave room for the
+     out-of-flow avatar label below each circle */
+  .tmr-question-row,
+  .tmr-options-row {
+    gap: 20px;
+  }
+
+  .tmr-avatar-col {
+    width: 62px;
+  }
+
+  .tmr-avatar-circle {
+    width: 62px;
+    height: 62px;
+  }
+
+  .tmr-avatar-label {
+    font-size: 0.66rem;
+  }
+
+  .tmr-bubble {
+    padding: 18px 20px;
+    border-radius: 18px;
+  }
+
+  .tmr-clue-text {
+    font-size: 1rem;
+  }
+
+  .tmr-level-title {
+    font-size: 1.5rem;
+  }
+
+  .tmr-step {
+    width: 36px;
+    height: 36px;
+    font-size: 0.9rem;
+  }
+
+  .tmr-step-line {
+    width: 14px;
+  }
+
+  .tmr-options-grid,
+  .tmr-final-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .tmr-btn-prev,
+  .tmr-btn-next {
+    padding: 12px 22px;
+    font-size: 0.92rem;
+  }
+
+  .tmr-sparkles {
+    display: none;
+  }
+}
+/* Pen Writing Animation */
+.tmr-writing-pen {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 1.15rem;
+  animation: penWritingScratch 0.16s ease-in-out infinite alternate;
+  vertical-align: middle;
+}
+
+@keyframes penWritingScratch {
+  0% { transform: translateY(0) rotate(0deg); }
+  100% { transform: translateY(-3px) rotate(-14deg); }
+}
+
+/* Circular Hint Button & Scratch Card Modal Animations */
+.tmr-circular-hint-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(232, 134, 74, 0.12);
+  border: 1.5px solid var(--tmr-accent);
+  color: #f5a623;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.tmr-hint-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background: var(--tmr-accent);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--tmr-bubble-bg);
+}
+
+.tmr-hint-badge.is-empty {
+  background: var(--tmr-dim);
+}
+
+.tmr-hint-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--tmr-accent);
+}
+
+.tmr-hint-label.is-empty {
+  color: var(--tmr-dim);
+}
+
+.tmr-circular-hint-btn:hover:not(:disabled) {
+  background: rgba(232, 134, 74, 0.24);
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 0 16px rgba(217, 125, 56, 0.5);
+}
+
+.tmr-circular-hint-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  border-color: rgba(255, 255, 255, 0.15);
+  color: #7a7067;
+  box-shadow: none;
+}
+
+@keyframes scratchFadeIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes scratchPromptPulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.9; }
+  50% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+}
+
+/* ─── SCOPED LIGHT-MODE OVERRIDES FOR READ TENALI'S MIND ─────────────────── */
+[data-theme="light"] .card:has(> .royal-mystery-arena) {
+  background-color: var(--clr-card, #fffdf9) !important;
+}
+
+[data-theme="light"] .royal-mystery-arena {
+  --mr-bg: var(--clr-card, #fffdf9);
+  --mr-card: var(--clr-card, #fffdf9);
+  --tmr-panel: #f5f0eb;
+  --tmr-bubble-bg: #fffdf9;
+  --tmr-surface: #f5f0eb;
+  --tmr-line: rgba(31, 25, 20, 0.18);
+  --tmr-line-soft: rgba(31, 25, 20, 0.12);
+  --tmr-text: #1f1914;
+  --tmr-dim: #5c5047;
+  --tmr-accent: #c86428;
+  background-color: var(--mr-bg) !important;
+  color: #1f1914 !important;
+}
+
+/* Headings & titles */
+[data-theme="light"] .royal-mystery-arena .kingdom-select-title,
+[data-theme="light"] .royal-mystery-arena .kingdom-title-text,
+[data-theme="light"] .royal-mystery-arena .tmr-level-title,
+[data-theme="light"] .royal-mystery-arena .tmr-final-heading {
+  color: #1f1914 !important;
+}
+
+/* Kingdom selection cards */
+[data-theme="light"] .royal-mystery-arena .kingdom-card-outer {
+  background: #f5f0eb !important;
+  border-color: rgba(31, 25, 20, 0.16) !important;
+}
+
+[data-theme="light"] .royal-mystery-arena .kingdom-card-outer:hover {
+  border-color: #c86428 !important;
+}
+
+[data-theme="light"] .royal-mystery-arena .kingdom-title-box {
+  background: #fffdf9 !important;
+}
+
+[data-theme="light"] .royal-mystery-arena .kingdom-subtext-started {
+  color: #c2410c !important;
+}
+
+[data-theme="light"] .royal-mystery-arena .kingdom-subtext-unstarted {
+  color: #5c5047 !important;
+}
+
+/* Cards, speech bubbles, HUD */
+[data-theme="light"] .royal-mystery-arena .mr2-card,
+[data-theme="light"] .royal-mystery-arena .mr2-speech-bubble {
+  background: #fffdf9;
+  border-color: rgba(31, 25, 20, 0.16);
+  color: #1f1914;
+}
+
+[data-theme="light"] .royal-mystery-arena .mr2-hud-pill {
+  background: rgba(31, 25, 20, 0.05);
+  border-color: rgba(31, 25, 20, 0.12);
+  color: #1f1914;
+}
+
+/* Top bar pills (Quit / Back / Hint) & round stepper */
+[data-theme="light"] .royal-mystery-arena .tmr-pill,
+[data-theme="light"] .royal-mystery-arena .tmr-pill-quit {
+  background: #f5f0eb;
+  border-color: rgba(31, 25, 20, 0.2);
+  color: #1f1914;
+}
+
+[data-theme="light"] .royal-mystery-arena .tmr-pill-quit:hover {
+  background: #ebe2d8;
+  border-color: #c86428;
+  color: #1f1914;
+}
+
+[data-theme="light"] .royal-mystery-arena .tmr-step {
+  background: #f5f0eb;
+  border-color: rgba(31, 25, 20, 0.18);
+  color: #4a3f37;
+}
+
+[data-theme="light"] .royal-mystery-arena .tmr-step.is-active {
+  background: rgba(200, 100, 40, 0.12);
+  border-color: #c86428;
+  color: #1f1914;
+}
+
+[data-theme="light"] .royal-mystery-arena .tmr-step.is-done {
+  color: #1f1914;
+}
+
+[data-theme="light"] .royal-mystery-arena .tmr-step-line {
+  background: rgba(31, 25, 20, 0.18);
+}
+
+/* Level cards & nodes */
+[data-theme="light"] .royal-mystery-arena .gm-level-card {
+  background: #f5f0eb;
+  border-color: rgba(31, 25, 20, 0.16);
+  color: #1f1914;
+}
+
+[data-theme="light"] .royal-mystery-arena .gm-level-subtitle {
+  color: #4a3f37;
+}
+
+[data-theme="light"] .royal-mystery-arena .gm-level-node.active-node {
+  color: #1f1914;
+  border-color: #c86428;
+}
+
+/* Candidate choices, hint note, final guess cards */
+[data-theme="light"] .royal-mystery-arena .candidate-quiz-card,
+[data-theme="light"] .royal-mystery-arena .tmr-final-card {
+  background: #f5f0eb;
+  border-color: rgba(31, 25, 20, 0.18);
+  color: #1f1914;
+}
+
+[data-theme="light"] .royal-mystery-arena .candidate-quiz-card:hover,
+[data-theme="light"] .royal-mystery-arena .candidate-quiz-card.card-state-selected,
+[data-theme="light"] .royal-mystery-arena .tmr-final-card:hover {
+  background: rgba(200, 100, 40, 0.12);
+  border-color: #c86428;
+  color: #1f1914;
+}
+
+[data-theme="light"] .royal-mystery-arena .tmr-hint-note {
+  background: rgba(200, 100, 40, 0.1);
+  border-color: rgba(200, 100, 40, 0.35);
+  color: #4a2a12;
+}
+
+[data-theme="light"] .royal-mystery-arena .tmr-circular-hint-btn:disabled {
+  border-color: rgba(31, 25, 20, 0.2);
+  color: #7a6e64;
+}
+
+
+
+
+
