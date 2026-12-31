@@ -38,6 +38,7 @@ import CrossSectionApp from './CrossSectionApp';
 import DailyWarmupCard from './components/DailyWarmupCard';
 import IntervalSchedulingApp from './apps/IntervalSchedulingApp'
 import ExtendedEuclidApp from './apps/ExtendedEuclidApp'
+import { resolveAdaptiveRedirect } from './lib/addition/misconceptions'
 import GuessNumberApp from './apps/GuessNumberApp.jsx'
 import BasicArithmeticLabApp from './apps/BasicArithmeticLabApp.jsx'
 import ComicAdditionApp from './apps/ComicAdditionApp.jsx'
@@ -59,6 +60,12 @@ import { TILES, FEATURED_TILES, MATH_LAB_ENTRY, GEOCRAFT_ENTRY } from './feature
 import LandingPage from './components/LandingPage/LandingPage.jsx'
 import LandingNavbar from './components/LandingPage/LandingNavbar.jsx'
 import { createDynamicWeightBank } from './balanceScaleBank.js';
+import ChooseModeScreen from './components/ChooseModeScreen'
+import MissionCard from './components/MissionCard'
+import TryItAssessment from './components/TryItAssessment'
+import PreSymbolAddition from './components/PreSymbolAddition'
+import NumeralDiscovery from './components/NumeralDiscovery'
+import LearningLevelSelection from './components/LearningLevelSelection'
 
 
 /**
@@ -49389,6 +49396,18 @@ function AdditionApp({ onBack, completedTopics = [], goldMastery = [], markTopic
   const [started, setStarted] = useState(initialStarted || false)
   // Has quiz finished (all questions answered)?
   const [finished, setFinished] = useState(false)
+  const [phase, setPhase] = useState('welcome')
+  const [missionCompleted, setMissionCompleted] = useState([false, false, false])
+  const [lastCharacterType, setLastCharacterType] = useState('apple')
+  const [failedCharacterType, setFailedCharacterType] = useState(null)
+  const [learningCompleted, setLearningCompleted] = useState(() => {
+    try { return localStorage.getItem('addition-learning-completed') === 'true' } catch { return false }
+  })
+  const [preSymbolStartStageB, setPreSymbolStartStageB] = useState(false)
+  const [isRemediationFlow, setIsRemediationFlow] = useState(false)
+  const [returnMission, setReturnMission] = useState(null)
+
+  const shownPhase = finished ? 'finished' : (phase === 'finished' ? 'welcome' : phase)
   // Current question object: {a, b, prompt}
   const [question, setQuestion] = useState(null)
   // User's text input (numeric answer)
@@ -49542,17 +49561,19 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
   /**
    * startQuiz(): Transition to playing phase
    */
-  const startQuiz = async () => {
+  const startQuiz = async (overrideDifficulty) => {
+    const diff = typeof overrideDifficulty === 'string' ? overrideDifficulty : difficulty
     const count = numQuestions !== '' && Number(numQuestions) > 0 ? Number(numQuestions) : DEFAULT_TOTAL
     setTotalQ(count)
     setStarted(true)
+    setPhase('playing')
     setFinished(false)
     setScore(0)
     setQuestionNumber(1)
     setResults([])
     setAdaptScore(0)
     adaptScoreRef.current = 0
-    await fetchQuestion(difficulty)
+    await fetchQuestion(diff)
   }
 
   // Keyboard shortcuts for Standard Mode numeric entry
@@ -49758,7 +49779,7 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
     return <ComicAdditionApp onBack={() => setShowComicAddition(false)} />
   }
 
-  if (!started && !finished) {
+  if (!started && !finished && shownPhase === 'welcome') {
     return (
       <div style={{ minHeight: '100vh', background: '#181512', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', fontFamily: 'Inter, sans-serif' }}>
         <div style={{
@@ -49786,7 +49807,7 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
             </h3>
             <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '12px' }}>
               {['easy', 'medium', 'hard', ...(additionMode === 'standard' ? ['extrahard'] : [])].map(d => (
-                <button key={d} onClick={() => { setDifficulty(d); setIsAdaptive(false); }} style={{
+                <button key={d} onClick={() => { if (d === 'easy') { setDifficulty('easy'); setIsAdaptive(false); setPhase('choose-mode'); } else { setDifficulty(d); setIsAdaptive(false); } }} style={{
                   background: (!isAdaptive && difficulty === d) ? '#F08C46' : 'transparent',
                   border: (!isAdaptive && difficulty === d) ? '1px solid #F08C46' : '1px solid #5B5048',
                   borderRadius: '50px', padding: '8px 16px',
@@ -49865,16 +49886,140 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
   }
 
   return (
-    <QuizLayout title="Addition" onBack={onBack} timer={timer}>
-      {started && !finished && <>
-        {/* Progress Display */}
+    <QuizLayout title="Addition" subtitle="Choose a level and solve addition questions" onBack={onBack} timer={shownPhase === 'playing' ? timer : null}>
+      {shownPhase === 'choose-mode' && (
+        <ChooseModeScreen
+          learningCompleted={learningCompleted}
+          onChooseLearning={() => {
+            setPhase('learning-level-selection')
+          }}
+          onChooseAssessment={() => {
+            setDifficulty('easy')
+            setIsAdaptive(false)
+            startQuiz('easy')
+          }}
+        />
+      )}
+
+      {shownPhase === 'learning-level-selection' && (
+        <LearningLevelSelection
+          onChooseLevel={(levelKey) => {
+            if (levelKey === 'single-digit') {
+              setMissionCompleted([false, false, false])
+              setPhase('mission-card')
+            }
+          }}
+          onBack={() => setPhase('choose-mode')}
+        />
+      )}
+
+      {shownPhase === 'mission-card' && (
+        <MissionCard
+          title="Today's Mission"
+          items={[
+            "Let's count",
+            "Put two groups together",
+            "Discover + and ="
+          ]}
+          completedStates={missionCompleted}
+          onContinue={() => {
+            if (missionCompleted.every(Boolean)) {
+              setPhase('choose-mode')
+            } else if (missionCompleted.every(v => !v)) {
+              setPhase('try-it')
+            } else if (missionCompleted[1]) {
+              setPhase('numeral-discovery')
+            } else {
+              setPhase('pre-symbol-addition')
+            }
+          }}
+          buttonText={missionCompleted.every(v => !v) ? "Start Mission" : "Continue"}
+        />
+      )}
+
+      {shownPhase === 'try-it' && (
+        <TryItAssessment
+          initialCharacter={failedCharacterType}
+          onFinished={(charType) => {
+            setLastCharacterType(charType)
+            setFailedCharacterType(null)
+            setMissionCompleted(prev => { const n = [...prev]; n[0] = true; return n; })
+            if (isRemediationFlow && returnMission) {
+              const target = returnMission
+              setIsRemediationFlow(false)
+              setReturnMission(null)
+              setPhase(target)
+            } else {
+              setPhase('mission-card')
+            }
+          }}
+        />
+      )}
+
+      {shownPhase === 'pre-symbol-addition' && (
+        <PreSymbolAddition
+          initialCharacter={lastCharacterType}
+          startAtStageB={preSymbolStartStageB}
+          onFinished={() => {
+            setPreSymbolStartStageB(false);
+            setMissionCompleted(prev => { const n = [...prev]; n[1] = true; return n; })
+            if (isRemediationFlow && returnMission) {
+              const target = returnMission
+              setIsRemediationFlow(false)
+              setReturnMission(null)
+              setPhase(target)
+            } else {
+              setPhase('mission-card')
+            }
+          }}
+          onFailed={(failedChar, misclass) => {
+            setPreSymbolStartStageB(false);
+            setFailedCharacterType(failedChar)
+            if (!isRemediationFlow) {
+              setIsRemediationFlow(true)
+              setReturnMission('pre-symbol-addition')
+            }
+            const adaptiveTarget = resolveAdaptiveRedirect(misclass, 'pre-symbol-addition')
+            setPhase(adaptiveTarget || 'try-it')
+          }}
+        />
+      )}
+
+      {shownPhase === 'numeral-discovery' && (
+        <NumeralDiscovery
+          initialCharacter={lastCharacterType}
+          onFinished={() => {
+            setMissionCompleted(prev => { const n = [...prev]; n[2] = true; return n; })
+            setLearningCompleted(true)
+            try { localStorage.setItem('addition-learning-completed', 'true') } catch { /* storage unavailable */ }
+            if (isRemediationFlow) {
+              setIsRemediationFlow(false)
+              setReturnMission(null)
+            }
+            setPhase('mission-card')
+          }}
+          onFailed={(failedChar, misclass) => {
+            setPreSymbolStartStageB(true);
+            if (!isRemediationFlow) {
+              setIsRemediationFlow(true)
+              setReturnMission('numeral-discovery')
+            }
+            const adaptiveTarget = resolveAdaptiveRedirect(misclass, 'numeral-discovery')
+            if (adaptiveTarget === 'try-it') {
+              setFailedCharacterType(failedChar)
+            }
+            setPhase(adaptiveTarget || 'pre-symbol-addition');
+          }}
+        />
+      )}
+
+      {shownPhase === 'playing' && <>
         <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.3rem' }}>
           <div className="progress-pill center">Question {questionNumber}/{totalQ}</div>
           {isAdaptive && additionMode === 'standard' && <div className="progress-pill" style={{ background: ADAPT_COLORS[curAdaptLevel], color: '#fff' }}>{ADAPT_LABELS[curAdaptLevel]}</div>}
         </div>
         {isAdaptive && additionMode === 'standard' && <DifficultySlider pct={adaptivePct(adaptScore)} onChange={(p) => { const v = (p / 100) * 3; setAdaptScore(v); adaptScoreRef.current = v }} />}
 
-        {/* Standard Mode View */}
         {additionMode === 'standard' && question && (
           <>
             <div className="question-box" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
@@ -49885,13 +50030,11 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
           </>
         )}
 
-        {/* Visual Counting Mode View */}
         {additionMode === 'counting' && question && (
           <div className="dnd-container" style={{ margin: '15px 0' }}>
             <h3 style={{ textAlign: 'center', margin: '0 0 10px 0' }}>
               Put {question.a} + {question.b} apples in the basket!
             </h3>
-
             <div
               className="dnd-source"
               onDragOver={handleDragOver}
@@ -49911,7 +50054,6 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
                 </div>
               ))}
             </div>
-
             <div
               className="dnd-target"
               onDragOver={handleDragOver}
@@ -49919,7 +50061,7 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
               style={{ minHeight: '120px', padding: '20px', borderRadius: '10px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}
             >
               <div style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--clr-accent)', marginBottom: '8px' }}>
-                🍎 Basket (Total: {targetItems.length})
+                Basket (Total: {targetItems.length})
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'center' }}>
                 {targetItems.map(item => (
@@ -49939,7 +50081,6 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
           </div>
         )}
 
-        {/* Balance Scale Mode View */}
         {additionMode === 'scale' && question && (() => {
           const targetTotal = Number(question.a) + Number(question.b)
           const rTotal = rightBlocks.reduce((acc, b) => acc + b.val, 0)
@@ -50067,16 +50208,21 @@ const fetchQuestion = async (selectedDifficulty = difficulty) => {
         {results.length > 0 && <ResultsTable results={results} />}
       </>}
 
-      {finished && <div className="welcome-box">
+      {shownPhase === 'finished' && <div className="welcome-box">
         <p className="welcome-text">Quiz complete.</p>
         <p className="final-score">Final score: {score}/{totalQ}</p>
         {isAdaptive && additionMode === 'standard' && <p style={{ fontSize: '0.9rem', color: 'var(--clr-dim)' }}>Reached level: <strong style={{ color: ADAPT_COLORS[curAdaptLevel] }}>{ADAPT_LABELS[curAdaptLevel]}</strong></p>}
         <ResultsTable results={results} />
-        <button onClick={() => { setStarted(false); setFinished(false) }}>Play Again</button>
+        <button onClick={() => {
+          setStarted(false)
+          setFinished(false)
+          setPhase('welcome')
+        }}>Play Again</button>
       </div>}
     </QuizLayout>
   )
 }
+
 
 /* ─── Gym puzzle infrastructure (shared by GymArithmetic, GymAlgebra, BasicGym) ─── */
 
