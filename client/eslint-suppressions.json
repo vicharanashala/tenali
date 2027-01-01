@@ -6,9 +6,6 @@
     "no-restricted-syntax": {
       "count": 1
     },
-    "no-unexpected-multiline": {
-      "count": 5
-    },
     "no-unused-vars": {
       "count": 194
     },

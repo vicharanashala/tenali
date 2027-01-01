@@ -1,0 +1,13 @@
+{
+  "name": "tenali-ui-check",
+  "private": true,
+  "description": "Checks every module on a live Tenali site with Playwright, with an optional Claude screenshot review",
+  "scripts": {
+    "crawl": "node crawl.cjs",
+    "review": "node judge.cjs",
+    "report": "node report.cjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.61.0"
+  }
+}
