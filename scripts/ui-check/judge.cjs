@@ -22,13 +22,17 @@ function ask(content) {
       '--tools', '', '--strict-mcp-config', '--setting-sources', '', '--disable-slash-commands', '--no-session-persistence', '--system-prompt', SYSTEM],
       { cwd: os.tmpdir(), env, timeout: 180000 });
     let out = '', err = '';
+    p.on('error', e => reject(new Error('could not run claude: ' + e.message)));
+    p.stdin.on('error', () => {});
     p.stdout.on('data', d => out += d);
     p.stderr.on('data', d => err += d);
     p.on('close', () => {
       const last = out.trim().split('\n').map(l => { try { return JSON.parse(l); } catch { return {}; } }).find(e => e.type === 'result');
       if (!last || last.is_error) return reject(new Error((last?.result || err || 'no reply').slice(0, 300)));
-      try { resolve(JSON.parse(last.result.match(/\{[\s\S]*\}/)[0]).findings); }
-      catch { reject(new Error('unreadable reply: ' + last.result.slice(0, 200))); }
+      let findings;
+      try { findings = JSON.parse(last.result.match(/\{[\s\S]*\}/)[0]).findings; } catch {}
+      if (Array.isArray(findings)) resolve(findings);
+      else reject(new Error('unreadable reply: ' + String(last.result).slice(0, 200)));
     });
     p.stdin.end(JSON.stringify({ type: 'user', message: { role: 'user', content } }) + '\n');
   });

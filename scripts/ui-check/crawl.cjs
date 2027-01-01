@@ -18,7 +18,7 @@ const VIEWPORTS = {
 // Never started: they affect other people or run code on the server.
 const SKIP = /battle|duel|playground|multiplayer/i;
 const NEVER_CLICK = /log ?in|sign ?(in|up|out)|register|account|feedback|report|share|delete|reset all|home|back|quit|exit/i;
-const BLOCKED_WRITES = /auth|login|register|signup|feedback|report|battle|room/i;
+const BLOCKED_WRITES = /auth|login|register|signup|feedback|report|battle|room|proctor|playground|progress|profile|emotions|award|merge-guest|unlock|complete/i;
 
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'x';
 
@@ -28,9 +28,9 @@ async function openList(page) {
     try { await page.goto(BASE + '?view=puzzles', { waitUntil: 'networkidle', timeout: 45000 }); break; }
     catch (e) { if (attempt === 5) throw e; await new Promise(r => setTimeout(r, attempt * 10000)); }
   }
-  const skip = page.locator('button.tour-skip-btn');
-  if (await skip.isVisible().catch(() => false)) await skip.click();
   await page.locator('button.menu-card').first().waitFor({ timeout: 20000 });
+  const skip = page.locator('button.tour-skip-btn');
+  if (await skip.waitFor({ timeout: 3000 }).then(() => true, () => false)) await skip.click();
 }
 
 const inspect = page => page.evaluate(() => {
@@ -65,15 +65,15 @@ async function tryStep(page) {
   const click = async loc => { await loc.click({ timeout: 5000 }); await page.waitForTimeout(1500); };
   // Some modules open on a menu: pick the quiz, or else the first sub-card.
   const startRe = /^\W*(start|play|begin|let'?s|continue|go\b)/i;
-  if (!await page.locator('input:visible, button:visible', { hasText: startRe }).count() && !await page.locator('input:visible').count()) {
-    let pick = page.locator('button:visible, [role=button]:visible, [class*=card]:visible', { hasText: /^\W*(test|quiz|practi[cs]e)\b/i }).first();
-    if (!await pick.count()) pick = page.locator('button[class*=card]:visible, button[class*=tile]:visible, button[class*=mode]:visible, button[class*=level]:visible, div[class*=card][class*=choice]:visible').first();
+  if (!await page.locator('button:visible:enabled', { hasText: startRe }).count() && !await page.locator('input:visible').count()) {
+    let pick = page.locator('button:visible:enabled, [role=button]:visible, [class*=card]:visible', { hasText: /^\W*(test|quiz|practi[cs]e)\b/i }).first();
+    if (!await pick.count()) pick = page.locator('button[class*=card]:visible:enabled, button[class*=tile]:visible:enabled, button[class*=mode]:visible:enabled, button[class*=level]:visible:enabled, div[class*=card][class*=choice]:visible').first();
     if (await pick.count()) {
       const label = (await pick.innerText()).replace(/\s+/g, ' ').trim().slice(0, 30);
       if (!NEVER_CLICK.test(label)) { await click(pick); done.push(`opened "${label}"`); }
     }
   }
-  const start = page.locator('button:visible', { hasText: startRe }).first();
+  const start = page.locator('button:visible:enabled', { hasText: startRe }).first();
   if (await start.count()) {
     const label = (await start.innerText()).trim();
     if (!NEVER_CLICK.test(label)) { await click(start); done.push(`clicked "${label}"`); }
@@ -85,7 +85,7 @@ async function tryStep(page) {
     await page.waitForTimeout(1500);
     done.push('typed 1 and pressed Enter');
   } else {
-    const option = page.locator('[class*=option]:visible, [class*=choice]:visible').locator('xpath=self::button').first();
+    const option = page.locator('button[class*=option]:visible:enabled, button[class*=choice]:visible:enabled').first();
     if (await option.count()) {
       const label = (await option.innerText()).trim().slice(0, 30);
       if (!NEVER_CLICK.test(label)) { await click(option); done.push(`chose "${label}"`); }
@@ -94,20 +94,34 @@ async function tryStep(page) {
   return done;
 }
 
-async function testModule(context, tile, dir) {
+// A new context for every module, so that nothing one module stored can affect the next.
+// (Routing requests turns the browser cache off, so reusing a context would save nothing.)
+async function testModule(browser, viewport, tile, dir) {
+  const context = await browser.newContext({ ...viewport, serviceWorkers: 'block' });
+  const errors = [], failed = [], blocked = new Set();
+  // Guest only: block writes to accounts, reports, rooms, saved progress and server-side code runs.
+  await context.route('**/*', route => {
+    const r = route.request();
+    const p = new URL(r.url()).pathname;
+    if (r.method() !== 'GET' && BLOCKED_WRITES.test(p)) { blocked.add(`${r.method()} ${p}`); return route.abort('blockedbyclient'); }
+    return route.continue();
+  });
   const page = await context.newPage();
-  const errors = [], failed = [];
   page.on('pageerror', e => errors.push('uncaught: ' + e.message.slice(0, 200)));
-  page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text().slice(0, 200)); });
+  // ERR_BLOCKED_BY_CLIENT is this script's own blocking, not a fault of the site.
+  page.on('console', m => { if (m.type() === 'error' && !m.text().includes('ERR_BLOCKED_BY_CLIENT')) errors.push('console: ' + m.text().slice(0, 200)); });
   page.on('response', r => { if (r.status() >= 400) failed.push(`${r.status()} ${r.request().method()} ${r.url().slice(0, 140)}`); });
   page.on('dialog', d => d.dismiss());
   const res = { errors, failed, steps: [], status: 'tested' };
   try {
     await openList(page);
-    await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
-    await page.locator('button.menu-card').nth(tile.index).click();
+    const card = page.locator('button.menu-card').nth(tile.index);
+    const found = (await card.innerText()).split('\n').filter(Boolean)[0]?.trim();
+    if (found !== tile.name) throw new Error(`tile list changed: expected "${tile.name}", found "${found}"`);
+    await card.click();
     await page.waitForTimeout(2500);
     res.url = page.url();
+    if (res.url.endsWith('view=puzzles') && await card.isVisible()) throw new Error('clicking the tile did not open anything');
     res.open = await inspect(page);
     await page.screenshot({ path: path.join(dir, `${tile.slug}-1-open.jpg`), type: 'jpeg', quality: 60 });
     try { res.steps = await tryStep(page); }
@@ -119,7 +133,8 @@ async function testModule(context, tile, dir) {
     res.reason = e.message.split('\n')[0];
   }
   if (failed.some(f => f.startsWith('429'))) { res.status = 'not tested'; res.reason = 'server rate limit (429)'; }
-  await page.close();
+  res.blocked = [...blocked];
+  await context.close();
   return res;
 }
 
@@ -138,23 +153,13 @@ async function testModule(context, tile, dir) {
   if (ONLY.length) tiles = tiles.filter(t => ONLY.some(o => t.name.toLowerCase().includes(o.toLowerCase())));
   if (LIMIT) tiles = tiles.slice(0, LIMIT);
 
-  const contexts = {};
-  for (const [vp, opts] of Object.entries(VIEWPORTS)) {
-    fs.mkdirSync(path.join(OUT, vp), { recursive: true });
-    contexts[vp] = await browser.newContext(opts);
-    // Guest only: block anything that would create accounts, reports or rooms.
-    await contexts[vp].route('**/*', route => {
-      const r = route.request();
-      if (r.method() !== 'GET' && BLOCKED_WRITES.test(new URL(r.url()).pathname)) return route.abort();
-      return route.continue();
-    });
-  }
+  for (const vp of Object.keys(VIEWPORTS)) fs.mkdirSync(path.join(OUT, vp), { recursive: true });
 
   for (const tile of tiles) {
     const mod = { name: tile.name, slug: tile.slug, views: {} };
     if (SKIP.test(tile.name)) mod.skipped = 'needs other players or runs code on the server';
     else for (const vp of Object.keys(VIEWPORTS)) {
-      mod.views[vp] = await testModule(contexts[vp], tile, path.join(OUT, vp));
+      mod.views[vp] = await testModule(browser, VIEWPORTS[vp], tile, path.join(OUT, vp));
       await new Promise(r => setTimeout(r, DELAY));
     }
     results.modules.push(mod);

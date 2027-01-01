@@ -39,7 +39,7 @@ jobs:
           BASE: ${{ inputs.base || 'https://tenali.fun/summership/' }}
         run: node crawl.cjs --base "$BASE" --out run
       - name: Write the report
-        if: always()
+        if: always() && hashFiles('scripts/ui-check/run/results.json') != ''
         run: node report.cjs run && cat run/report.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()

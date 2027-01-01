@@ -32,7 +32,7 @@ The one step it tries: open "Test" or the first sub-card if the module starts on
 
 ## Safety on a live site
 
-Guest only, one page at a time with a pause between modules. Requests that write to login, account, feedback, report, battle or room paths are blocked. Battle and playground modules are skipped.
+Guest only, one page at a time with a pause between modules, each module in a fresh browser profile. Requests that write to login, account, feedback, report, battle, room, proctoring, saved progress or code-run paths are blocked, and the report lists what was blocked. Quiz answers are still sent, because that is what is being tested. Battle and playground modules are skipped.
 
 ## Limits
 

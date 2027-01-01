@@ -43,10 +43,12 @@ section('Page errors', group(v => v.errors.filter(e => !isNetwork(e))));
 section('Network errors (check they repeat before blaming the site)', group(v => v.errors.filter(isNetwork)));
 section('Blank screen', group(v => [v.open, v.after].some(p => p && p.textLength < 20 && p.graphics === 0) ? ['Almost nothing on the screen'] : []));
 section('Failed requests', group(v => v.failed));
+section('Step could not be completed (may be the script, not the site)', group(v => v.stepError ? [v.stepError] : []));
 section('Sideways scrolling', group(v => Math.max(v.open?.overflowPx || 0, v.after?.overflowPx || 0) > 2 ? ['Page is wider than the screen'] : []));
 section('Controls hidden under a floating element', group(v => [...(v.open?.covered || []), ...(v.after?.covered || [])]));
 
 const list = (title, items) => { if (items.length) out.push('', `## ${title} (${items.length})`, '', ...items.map(i => `- ${cell(i)}`)); };
+list('Requests the script blocked on purpose', [...new Set(views.flatMap(v => v.blocked || []))]);
 list('Not tested', views.filter(v => v.status !== 'tested').map(v => `${v.name} (${v.view}): ${v.reason}`));
 list('Skipped', results.modules.filter(m => m.skipped).map(m => `${m.name}: ${m.skipped}`));
 list('No step tried', tested.filter(v => !v.steps.length).map(v => `${v.name} (${v.view})`));
