@@ -535,3 +535,15 @@
 @media (prefers-reduced-motion: reduce) {
   .lm-card { animation: none !important; }
 }
+
+/* The topic card takes focus when it opens. */
+.lm-card:focus { outline: none; }
+.lm-card:focus-visible { outline: 2px solid var(--clr-accent); outline-offset: 2px; }
+
+/* Light theme: the yellow and green used for text are too faint on white. */
+[data-theme="light"] .learning-map-progress-stat,
+[data-theme="light"] .lm-card-state.is-mastered,
+[data-theme="light"] .lm-card-chip.is-done { color: #8a5a00; }
+[data-theme="light"] .learning-map-node.is-mastered .learning-map-node-sub { fill: #8a5a00; }
+[data-theme="light"] .lm-card-state.is-ready,
+[data-theme="light"] .learning-map-tour-nudge strong { color: #17703f; }

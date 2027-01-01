@@ -23,7 +23,7 @@
  * own answer streaks), and says so, rather than showing zero progress.
  */
 
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useState, useEffect, useMemo, useRef } from 'react';
 import { pmCatColor } from './pathMapHelpers';
 import {
   NODE_W,
@@ -67,6 +67,8 @@ export default function PathMapExplore({ known, goalId, onSetGoal, onShowGoalVie
   const [showKey, setShowKey] = useState(false);
   const [ready, setReady] = useState(false);
   const viewportRef = useRef(null);
+  const cardRef = useRef(null);
+  const nodeRefs = useRef({});
   const zoomRef = useRef(zoom);
   useEffect(() => { zoomRef.current = zoom; }, [zoom]);
 
@@ -201,8 +203,22 @@ export default function PathMapExplore({ known, goalId, onSetGoal, onShowGoalVie
     return 'plain';
   };
 
+  // Keyboard users go into the card when it opens, and back to the topic when
+  // it closes. Without this the card's buttons are dozens of Tab presses away.
+  useEffect(() => {
+    if (selectedId) cardRef.current?.focus({ preventScroll: true });
+  }, [selectedId]);
+  const closeCard = useCallback(() => {
+    const card = cardRef.current;
+    if (card?.contains(document.activeElement)) {
+      nodeRefs.current[card.dataset.topic]?.focus({ preventScroll: true });
+    }
+    setSelectedId(null);
+  }, []);
+
   const select = (id, { scroll = false } = {}) => {
     if (showTour) dismissTour();
+    if (id === selectedId) cardRef.current?.focus({ preventScroll: true });
     setSelectedId(id);
     if (!id) return;
     logEvent('explore_node_clicked', id, { state: nodeState(id), source: masterySource });
@@ -281,12 +297,12 @@ export default function PathMapExplore({ known, goalId, onSetGoal, onShowGoalVie
   useEffect(() => {
     const onKey = (e) => {
       if (e.key !== 'Escape') return;
-      setSelectedId(null);
+      closeCard();
       setHovered(null);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [closeCard]);
 
   const selected = selectedId ? {
     id: selectedId,
@@ -468,6 +484,7 @@ export default function PathMapExplore({ known, goalId, onSetGoal, onShowGoalVie
                     // lives on a nested inner <g> instead.
                     <g key={id} transform={`translate(${p.x}, ${p.y})`}>
                       <g
+                        ref={(el) => { nodeRefs.current[id] = el; }}
                         className={
                           'learning-map-node' +
                           ` is-${state}` +
@@ -518,8 +535,8 @@ export default function PathMapExplore({ known, goalId, onSetGoal, onShowGoalVie
         )}
 
         {selected && (
-          <aside key={selected.id} className={`lm-card is-${selected.state}`} aria-label={`${labelOf(selected.id)} details`}>
-            <button type="button" className="lm-card-close" onClick={() => setSelectedId(null)} aria-label="Close">✕</button>
+          <aside key={selected.id} ref={cardRef} tabIndex={-1} data-topic={selected.id} className={`lm-card is-${selected.state}`} aria-label={`${labelOf(selected.id)} details`}>
+            <button type="button" className="lm-card-close" onClick={closeCard} aria-label="Close">✕</button>
             <div className="lm-card-head">
               <span className="lm-card-emoji" aria-hidden="true">{emojiOf(selected.id)}</span>
               <div>

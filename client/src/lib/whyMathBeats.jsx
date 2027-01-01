@@ -247,9 +247,9 @@ export const BEATS = [
   {
     key: 'gps',
     emoji: '🛰️',
-    question: 'How many satellites does your phone need to find exactly where you are?',
+    question: 'Your phone finds you by measuring distances. How many distances does it need to find one spot on a flat map?',
     guess: { options: ['3', '1', '2'], answer: '3' },
-    label: 'Satellites',
+    label: 'Distances',
     min: 1, max: 3, initial: () => 1, aim: 3,
     visual: (n) => <Stage h={86} label="trilateration">
       {[[70, 40, 34], [130, 38, 30], [104, 70, 26]].slice(0, n).map((c, i) => (
@@ -260,7 +260,7 @@ export const BEATS = [
     </Stage>,
     read: (n) => ({ big: ['You are somewhere on this circle', 'Down to two possible spots', 'Exactly one spot: you!'][n - 1] }),
     reveal: 'Found you!',
-    why: 'Each satellite tells your phone how far away it is. One distance gives a circle and two give two spots. Three meet at exactly one spot, and that is you!',
+    why: 'One distance gives a circle and two give two spots. Three meet at exactly one spot, and that is you! A real phone measures to satellites, and needs at least four, because the fourth corrects its clock.',
   },
   {
     key: 'discount',

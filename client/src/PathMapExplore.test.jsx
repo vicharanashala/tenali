@@ -211,3 +211,30 @@ describe('signed in with an expired session', () => {
     expect(screen.queryByText(/0\/\d+ mastered/)).not.toBeInTheDocument();
   });
 });
+
+describe('keyboard focus and the topic card', () => {
+  const openWithKeyboard = async () => {
+    renderExplore();
+    const node = await screen.findByRole('button', { name: /^Ratio\./ });
+    node.focus();
+    fireEvent.keyDown(node, { key: 'Enter' });
+    const card = screen.getByRole('complementary', { name: 'Ratio details' });
+    await waitFor(() => expect(card).toHaveFocus());
+    return { node, card };
+  };
+
+  test('opening a topic moves focus into its card, and Esc puts it back', async () => {
+    const { node } = await openWithKeyboard();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('complementary')).toBeNull();
+    expect(node).toHaveFocus();
+  });
+
+  test('the close button also returns focus to the topic', async () => {
+    const { node } = await openWithKeyboard();
+    const close = screen.getByRole('button', { name: 'Close' });
+    close.focus();
+    fireEvent.click(close);
+    expect(node).toHaveFocus();
+  });
+});
