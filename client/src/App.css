@@ -8905,3 +8905,9 @@ mark.nudge-keyword {
   }
 }
 
+
+/* XP badge from the hint system. On phones it sits above the card's Home button, not over it. */
+.hint-xp-badge { top: 64px; }
+@media (max-width: 600px) {
+  .hint-xp-badge { top: 8px; }
+}

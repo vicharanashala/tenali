@@ -1,4 +1,7 @@
 .angles-learn-container {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
   max-width: 800px;
   margin: 0 auto;
   padding: 20px;

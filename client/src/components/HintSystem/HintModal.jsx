@@ -690,7 +690,7 @@ export function GlobalXpPanel() {
   }
 
   return (
-    <div style={{ position: 'fixed', top: '64px', left: '16px', zIndex: 10000, background: 'var(--clr-surface, #1e1e2f)', padding: '8px 16px', borderRadius: '20px', color: '#f5b041', fontWeight: 'bold', boxShadow: '0 4px 6px rgba(0,0,0,0.3)', border: '1px solid var(--clr-border, #333)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+    <div className="hint-xp-badge" style={{ position: 'fixed', left: '16px', zIndex: 10000, background: 'var(--clr-surface, #1e1e2f)', padding: '8px 16px', borderRadius: '20px', color: '#f5b041', fontWeight: 'bold', boxShadow: '0 4px 6px rgba(0,0,0,0.3)', border: '1px solid var(--clr-border, #333)', display: 'flex', alignItems: 'center', gap: '6px' }}>
       <span>{xp} 🪙</span>
     </div>
   );
